@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darts-WM 2027</title>
+<link href="fonts.css" rel="stylesheet">
+<style>
+/* VOICE a night at the Ally Pally, told with the hard precision of a TV scoreboard
+   IDEA printed match tickets + broadcast chyrons + the 501 scorer: flat fields, hairlines like the board's spider wire, no glow
+   PICTURE the schedule board itself: ticket strip for the days, chyron-headed session boards with tabular rows, a red oche line under the header
+   COLOUR flat aubergine night #150a20, violet field #6d38e0, neon green #3dff8a only for "active/now/result", paper #f1ede4 for tickets, oche red #e8323f
+   TYPE Big Shoulders Display (titles), Barlow Condensed uppercase (names, labels), JetBrains Mono (times, scores)
+   LAYOUT laptop: scoreboard header, register tabs, chyron, tickets, two session boards side by side; phone: same stack, ticket strip scrolls */
+:root{color-scheme:dark;--bg:#150a20;--board:#1d1029;--card:#241433;--line:#3b2752;--wire:#4d3569;--cream:#f4f0fa;--mute:#a99bbd;--red:#e8323f;--green:#3dff8a;--gold:#3dff8a;--violet:#6d38e0;--violet2:#8f5cff;--paper:#f1ede4;--ink:#17101f;--trophy:#f2c94c;--racing:#0b3b2e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--cream);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.sb{font-family:"Big Shoulders Display",Archivo,sans-serif}
+.mono,.tm,.cdt .sb,.sch .sb,.nxc .sb,.score b{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.cond{font-family:"Barlow Condensed",Archivo,sans-serif}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+/* Kopf: Anzeigetafel */
+.hero{background:var(--bg);border-bottom:1px solid var(--wire);position:relative}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:4px;background:linear-gradient(90deg,var(--red) 0 38%,transparent 38%)}
+.hin{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+.ttl{padding:22px 0 18px;border-right:1px solid var(--wire);padding-right:24px}
+h1{font-size:clamp(42px,6.4vw,78px);line-height:.9;margin:0;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+h1 span{background:var(--violet);color:#fff;padding:4px 12px 2px;font-size:.62em;line-height:1;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding-right:24px}
+.sub{color:var(--mute);margin:10px 0 0;font:600 15px/1.35 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.cd{display:flex;align-items:center;gap:18px;padding:16px 0 16px 24px}
+.cd svg{width:clamp(70px,8vw,96px);height:auto;flex:none}
+.cdt small{display:block;color:var(--mute);font:600 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.cdt .sb{display:block;font-size:clamp(30px,3.6vw,44px);line-height:1.05;font-weight:700;color:var(--green)}
+.cdt b{display:block;font:600 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.live{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.1em;padding:2px 8px}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.2}}
+/* Register */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--wire)}
+.tin{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:stretch}
+.tab{min-height:48px;padding:0 18px;border:0;border-right:1px solid var(--wire);background:none;cursor:pointer;font:700 17px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);position:relative}
+.tin>.tab:first-child{border-left:1px solid var(--wire)}
+.tab:hover{color:var(--cream)}
+.tab[aria-selected=true]{color:var(--cream);background:var(--board)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--green)}
+.tog{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 0}
+.chipb{min-height:40px;padding:0;border:0;background:none;cursor:pointer;font:600 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);display:flex;align-items:center;gap:8px}
+.chipb::before{content:"";width:16px;height:16px;border:1.5px solid var(--mute);flex:none}
+.chipb[aria-pressed=true]{color:var(--cream)}
+.chipb[aria-pressed=true]::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 3px var(--bg)}
+main{max-width:1280px;margin:0 auto;padding:16px max(4vw,16px) 40px}
+.view[hidden]{display:none}
+h2{font-size:34px;margin:0 0 4px;font-weight:800;text-transform:uppercase}
+.note{color:var(--mute);font-size:14px}
+/* Anleitung */
+.help{border-top:1px solid var(--wire);border-bottom:1px solid var(--wire);margin-bottom:14px;font-size:15px}
+.help summary{cursor:pointer;padding:10px 0;font:700 16px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.help[open]{padding-bottom:12px}
+.hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 24px}
+.hg h3{font-size:22px;margin:6px 0 2px;color:var(--green);text-transform:uppercase}
+.hg ul{margin:0;padding-left:18px}
+.hg li{margin:3px 0}
+/* Chyron "Als Nächstes" */
+.nx{position:sticky;top:49px;z-index:4;display:flex;gap:2px;overflow-x:auto;padding:8px 0;background:var(--bg)}
+.nxc{flex:none;display:flex;align-items:stretch;border:0;background:var(--board);cursor:pointer;text-align:left;max-width:min(88vw,520px);padding:0}
+.nxc .sb{flex:none;display:flex;align-items:center;background:var(--violet);color:#fff;font-size:22px;font-weight:700;padding:8px 24px 8px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);line-height:1}
+.nxc>span:last-child{padding:6px 14px 6px 8px}
+.nxc small{display:block;color:var(--green);font:700 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.nxc span.t{font:600 15px/1.25 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nxc.live .sb{background:var(--red)}
+/* Tickets */
+.days{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;position:relative;padding:4px 2px 12px}
+.day{scroll-snap-align:start;flex:none;width:92px;min-height:112px;border:0;background:var(--paper);color:var(--ink);cursor:pointer;padding:8px 6px 8px;text-align:center;position:relative;
+ -webkit-mask:radial-gradient(circle 6px at 0 76%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 76%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 6px at 0 76%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 76%,#0000 98%,#000) right/51% 100% no-repeat}
+.day::before{content:"";position:absolute;left:8px;right:8px;top:76%;border-top:1.5px dashed #b9b0a0}
+.day small{display:block;font:700 12px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#5d5468;line-height:1.2}
+.day .sb{display:block;font-size:36px;line-height:1;font-weight:900}
+.day small:last-child{position:absolute;left:0;right:0;bottom:5px}
+.day[aria-pressed=true]{background:var(--green)}
+.day[aria-pressed=true]::before{border-color:#1b6a3e}
+.day.past{opacity:.45}
+.day .dots{position:absolute;top:6px;right:6px;display:flex;gap:3px}
+.dot{width:7px;height:7px;background:var(--violet)}
+.dot.de{width:14px;height:9px;background:linear-gradient(#000 0 33.4%,#dd0000 33.4% 66.7%,#ffce00 66.7%);box-shadow:0 0 0 1px rgb(0 0 0 / 25%)}
+.day.today .sb{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:var(--red)}
+/* Session-Tafeln */
+.sess{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:18px;margin-top:6px}
+.sc{background:var(--board);border:1px solid var(--wire)}
+.sch{display:flex;align-items:stretch;gap:0;background:var(--card);border-bottom:1px solid var(--wire)}
+.sch .sb{display:flex;align-items:center;background:var(--violet);color:#fff;font-size:30px;font-weight:700;line-height:1;padding:10px 26px 10px 14px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.sch>span:last-child{padding:8px 12px}
+.sch b{font:800 20px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.sch small{color:var(--mute);font:600 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;display:block}
+.sc.now{border-color:var(--red)}
+.sc.now .sch .sb{background:var(--red)}
+.mt{display:grid;grid-template-columns:2em minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:4px 12px;border-top:1px solid var(--line)}
+.mt:first-of-type{border-top:0}
+.mt .no{color:var(--mute);font:500 13px "JetBrains Mono",monospace}
+.vs{font:500 13px "JetBrains Mono",monospace;color:var(--mute);text-align:center;width:4.2em}
+.score{display:flex;gap:2px}
+.score b{width:2em;text-align:center;background:var(--card);border:1px solid var(--wire);font-weight:700;padding:2px 0}
+.score b.hi{background:var(--green);color:var(--ink);border-color:var(--green)}
+.pl{background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;font:600 17px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;min-height:44px;display:flex;align-items:center;gap:6px}
+.pl.r{justify-content:flex-end;text-align:right}
+.pl:hover{color:var(--green)}
+.seed{font:700 12px "JetBrains Mono",monospace;color:var(--violet2);border:1px solid var(--violet2);padding:0 4px;flex:none;line-height:1.5}
+.de{display:inline-block;width:18px;height:12px;flex:none;font-size:0;color:transparent;background:linear-gradient(#000 0 33.4%,#dd0000 33.4% 66.7%,#ffce00 66.7%);box-shadow:0 0 0 1px rgb(255 255 255 / 25%)}
+.fav{color:var(--green)}
+.win{color:var(--cream)}
+.win::after{content:"";width:6px;height:6px;background:var(--green);flex:none}
+.lose{opacity:.45}
+.hl{background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.open{color:var(--mute);font-weight:500;text-transform:none;font-family:Archivo,sans-serif;font-size:14px}
+.co{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--mute);font:500 12px "JetBrains Mono",monospace}
+.co::before,.co::after{content:"";flex:1;border-top:1px solid var(--line)}
+.co span{border:1px solid var(--wire);padding:2px 8px}
+/* Turnierbaum */
+.qsel{display:flex;flex-wrap:wrap;margin:6px 0 12px;border-bottom:1px solid var(--wire)}
+.qsel .tab{border-left:0}
+.qsel .tab:first-child{border-left:1px solid var(--wire)}
+.bk{overflow-x:auto;padding-bottom:8px}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:16px;min-width:max-content}
+.col{display:flex;flex-direction:column}
+.col h3{font-size:20px;margin:0 0 6px;color:var(--cream);font-weight:800;white-space:nowrap;text-transform:uppercase;border-bottom:2px solid var(--violet);padding-bottom:2px}
+.col h3 small{font:500 12px "JetBrains Mono",monospace;display:block;color:var(--mute);text-transform:none}
+.colb{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:6px}
+.bx{background:var(--board);border:1px solid var(--wire)}
+.bx button{display:flex;width:100%;align-items:center;gap:6px;background:none;border:0;border-left:4px solid transparent;padding:6px 10px 6px 8px;min-height:40px;cursor:pointer;text-align:left;font:600 15px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.bx button+button{border-top:1px solid var(--line)}
+.bx button:hover:not(:disabled){background:var(--card)}
+.bx button:disabled{cursor:default}
+.bx button.w{border-left-color:var(--violet2);background:color-mix(in srgb,var(--violet) 18%,transparent)}
+.bx button.off{border-left-color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.bx .meta{display:block;font:500 11px "JetBrains Mono",monospace;color:var(--mute);padding:3px 10px;border-bottom:1px solid var(--line)}
+.champ{border:1px solid var(--trophy);padding:18px;text-align:center;background:var(--board)}
+.champ .sb{font-size:44px;font-weight:900;color:var(--trophy);line-height:1;text-transform:uppercase}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;min-height:44px;padding:0 16px;border:1px solid var(--wire);background:var(--board);cursor:pointer;font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.btn:hover{border-color:var(--cream)}
+.btn.pri{background:var(--green);color:var(--ink);border-color:var(--green)}
+/* Duell + Spieler */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;margin:10px 0 12px}
+label.f{display:grid;gap:4px;font:600 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+input.in{font:600 18px "Barlow Condensed",sans-serif;height:48px;padding:0 14px;border:1px solid var(--wire);background:var(--board);color:var(--cream);width:100%;border-radius:0}
+.res{background:var(--board);border:1px solid var(--wire);padding:18px}
+.res .sb{font-size:clamp(34px,4.4vw,54px);font-weight:900;line-height:1;color:var(--green);text-transform:uppercase}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:14px}
+.path h3{font-size:20px;text-transform:uppercase;margin:0 0 4px}
+.path ol{list-style:none;margin:0;padding:0}
+.path li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.path li b{font:800 17px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.path li small{display:block;color:var(--mute);font:500 12px "JetBrains Mono",monospace}
+.pg{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+.plist{background:var(--board);border:1px solid var(--wire);max-height:70vh;overflow:auto}
+.plist button{display:flex;width:100%;gap:8px;align-items:center;padding:8px 12px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;text-align:left;min-height:44px;font:600 16px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.plist button[aria-pressed=true]{background:var(--green);color:var(--ink)}
+.plist button[aria-pressed=true] .seed{color:var(--ink);border-color:var(--ink)}
+.star{background:none;border:1px solid var(--wire);width:44px;height:44px;cursor:pointer;font-size:20px;flex:none}
+.star[aria-pressed=true]{color:var(--ink);background:var(--green);border-color:var(--green)}
+.ph{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.sync{font-size:13px;color:var(--mute)}
+.info{margin-top:18px;border-top:1px solid var(--wire)}
+.info summary{cursor:pointer;color:var(--mute);font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:12px 0}
+.info p{margin:0 0 8px}
+
+.vfb{margin:-6px 0 14px;border-bottom:1px solid var(--wire)}
+.vfb summary{cursor:pointer;padding:8px 0 10px;font:700 16px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:10px;list-style:none}
+.vfb summary::-webkit-details-marker{display:none}
+.vfbm{background:#e3001b;color:#fff;font:900 16px "Big Shoulders Display",sans-serif;padding:3px 14px 3px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);letter-spacing:.02em}
+.vfb[open] summary{color:#fff}
+.vseg{display:grid;grid-template-columns:repeat(3,minmax(0,max-content));border-bottom:1px solid var(--wire);margin:2px 0 12px}
+.vt{min-height:44px;padding:0 16px;border:0;background:none;cursor:pointer;font:700 16px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);position:relative;line-height:1.1}
+.vt[aria-selected=true]{color:#fff}
+.vt[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#e3001b}
+.vtab .vst{margin-top:8px;color:#888}
+.vgrid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,1fr);gap:18px;padding:4px 0 16px}
+.vtab{background:#fff;color:#111;padding:14px;border-top:6px solid #e3001b}
+.vtab .sb{font-size:64px;line-height:.9;font-weight:900;color:#e3001b}
+.vtab small{display:block;font:700 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#555}
+.vtab b{font:700 18px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.vlist h3{font-size:18px;text-transform:uppercase;margin:0 0 4px;border-bottom:2px solid #e3001b;padding-bottom:2px}
+.vr{display:grid;grid-template-columns:5.6em 1.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font:600 16px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.vr .mono{font:500 12px "JetBrains Mono",monospace;color:var(--mute);text-transform:none}
+.vr .ha{font:700 11px "JetBrains Mono",monospace;color:var(--mute);border:1px solid var(--wire);text-align:center}
+.vr .res{font:700 15px "JetBrains Mono",monospace;padding:1px 6px;border:0;background:var(--card)}
+.vr .res.s{background:var(--green);color:var(--ink)}.vr .res.n{background:#e3001b;color:#fff}.vr .res.u{background:#cfc9bd;color:#111}
+@media(max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}}
+/* VfB-Auffrischung: Brustring-Motiv (roter Querstreifen auf Weiß), keine Logos */
+.vfb summary{background:linear-gradient(180deg,#fff 0 18%,#e3001b 18% 82%,#fff 82%);color:#fff;padding:12px 14px;margin:4px 0 10px;position:relative}
+.vfb summary::after{content:"▾"/"";margin-left:auto;font-size:18px;transition:transform .2s}
+.vfb summary{min-height:44px}
+.vfb summary:focus-visible,.vt:focus-visible{outline:3px solid #3dff8a;outline-offset:3px}
+.vr .ha{font-size:12px}
+.vr>span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vfb[open] summary::after{transform:rotate(180deg)}
+.vfb summary .vfbm{background:#fff;color:#e3001b}
+.vt[aria-selected=true]{background:#fff;color:#e3001b}
+.vtab{border-top:0;position:relative;overflow:hidden}
+.vtab .ring{background:#e3001b;margin:8px -14px 8px;padding:6px 14px 4px}
+.vtab .ring .sb{color:#fff}
+.vr.h,.vr.a{padding-left:8px}
+.vr.h{box-shadow:inset 3px 0 0 #e3001b}
+.vr.a{box-shadow:inset 3px 0 0 var(--wire)}
+.vr.h .ha{background:#e3001b;border-color:#e3001b;color:#fff}
+.vr.a .ha{color:var(--cream)}
+@media (prefers-reduced-motion:no-preference){.vfb[open] .ring{animation:ringIn .55s ease-out both}}
+@media (prefers-reduced-motion:reduce){.vfb summary::after{transition:none}}
+@keyframes ringIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media(max-width:760px){.vtab{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.vtab small:first-child{grid-column:1/-1}.vtab .ring{grid-row:2/5;grid-column:2;margin:0 -14px 0 0;align-self:stretch;display:flex;align-items:center;padding:6px 16px}.vtab .ring .sb{font-size:52px}}
+
+@media(max-width:760px){nav.tabs{position:static}.nx{top:0}.hin{grid-template-columns:minmax(0,1fr)}.ttl{border-right:0;padding-right:0;padding-bottom:8px}.cd{padding:8px 0 16px;border-top:1px solid var(--wire)}.pg{grid-template-columns:minmax(0,1fr)}.plist{max-height:300px}.duo{grid-template-columns:minmax(0,1fr)}.tin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}.tab{padding:0 2px;font-size:14px;letter-spacing:.02em;min-height:46px}.tin>.tab:first-child{border-left:0}.tin>.tab:nth-child(4){border-right:0}.tog{grid-column:1/-1;margin:0;border-top:1px solid var(--wire);padding:2px 16px;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:10px}.chipb{font-size:13px;min-height:40px}}
+@media(max-width:480px){.vseg{grid-template-columns:repeat(3,minmax(0,1fr))}.vt{padding:4px 6px;font-size:14px}.qsel{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--wire)}.qsel .tab,.qsel .tab:first-child{border-left:0;border-bottom:1px solid var(--wire);font-size:14px}.qsel .tab:last-child{grid-column:1/-1}.lg{display:none}.chipb{text-align:left}.mt{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:2px 8px}.mt .no{display:none}.pl{font-size:15px}.sch .sb{font-size:24px}.vs{width:2.4em}}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}}
+
+/* Feinschliff (Claude + Copilot + Google) */
+:root{--hair:rgb(241 237 228 / 14%);--hair2:rgb(241 237 228 / 22%)}
+.mono,.tm,.cdt .sb,.sch .sb,.nxc .sb,.score b,.flap b,.mt .no,.bx .meta,.path li small,.vr .mono{font-variant-numeric:tabular-nums slashed-zero;font-feature-settings:"zero" 1;letter-spacing:-.02em}
+.flaps{display:flex;gap:6px;margin:4px 0 6px}
+.flap{display:grid;justify-items:center;gap:3px}
+.flap b{position:relative;display:block;min-width:2.2ch;padding:4px 6px 2px;background:#0d0616;border:1px solid var(--wire);font:700 clamp(28px,3.4vw,40px)/1 "JetBrains Mono",monospace;color:var(--green);text-align:center}
+.flap b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgb(0 0 0 / 70%)}
+.flap i{font:600 11px "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.cd{gap:22px}
+.sess{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px}
+.sc{border:0;border-top:2px solid var(--violet);background:transparent}
+.sch{background:var(--board);border-bottom:2px solid var(--violet)}
+.mt{border-top:1px solid var(--hair);padding:2px 14px;transition:background-color 120ms steps(2)}
+@media(hover:hover){.mt:hover{background:var(--board);box-shadow:inset 3px 0 0 var(--green)}}
+.sc .mt:last-child{border-bottom:1px solid var(--hair)}
+.co{margin:22px 0 4px}
+.co::before,.co::after{border-top-color:var(--hair)}
+.co span{border-color:var(--hair2);letter-spacing:.04em}
+.sub,.sch small,.nxc small,.day small,.cdt small,.col h3 small,label.f,.help summary,.info summary,.chipb,.tab,.vt{letter-spacing:.08em}
+.pl{transition:color 120ms steps(2)}
+.bx{border-color:var(--hair2)}
+.bx button+button{border-top-color:var(--hair)}
+.bx button:hover:not(:disabled){box-shadow:inset 3px 0 0 var(--green)}
+.tab{transition:color 120ms steps(2),background-color 120ms steps(2)}
+.day{transition:transform 120ms steps(2)}
+@media(hover:hover){.day:hover{transform:translateY(-2px)}}
+.btn:focus-visible,.tab:focus-visible,.day:focus-visible,.pl:focus-visible,.vt:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.hin{padding-top:4px}
+.ttl{display:flex;flex-direction:column;justify-content:center}
+h1{line-height:.88}
+.res,.plist,.vlist,.paths{border-color:var(--hair2)}
+@media(max-width:480px){.mt{padding:6px 12px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a m" "b m";row-gap:0}.mt>:nth-child(2){grid-area:a}.mt>:nth-child(3){grid-area:m;align-self:center}.mt>:nth-child(4){grid-area:b}.mt .pl,.mt .pl.r{justify-content:flex-start;text-align:left;min-height:34px;padding:4px 0;font-size:16px}.flap b{font-size:26px}}
+/* Runde 8: Match-Center */
+.mcb{background:none;border:0;padding:4px 6px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;justify-content:center;font:inherit}
+.mcb:hover .mci,.mcb:focus-visible .mci{color:var(--green)}
+.mcb:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.mci{font:600 11px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.mcw{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px}.mcw[hidden]{display:none}
+.mcbg{position:absolute;inset:0;background:rgb(8 3 14/78%)}
+.mcd{position:relative;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--board);border:1px solid var(--violet);padding:18px 20px 20px;box-shadow:0 20px 60px rgb(0 0 0/60%)}
+.mcd:focus{outline:none}
+body.mcopen{overflow:hidden}
+.mch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.mch h2{margin:2px 0;font-size:30px;text-transform:uppercase}
+.mcx{min-width:44px}
+.mcp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin:16px 0 6px}
+.mcn{font:700 20px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mcn.r{justify-content:flex-end;text-align:right}
+.mcs{display:flex;align-items:center;gap:6px;font:700 44px/1 "JetBrains Mono",monospace}.mcs b{min-width:1.1ch;text-align:center}.mcs b.hi{color:var(--green)}.mcv{font-size:20px;color:var(--mute)}
+.mcst{text-align:center;color:var(--mute);margin:0 0 12px;font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.mct{width:100%;border-collapse:collapse;margin:6px 0 10px}.mct th{font:600 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:center;padding:7px 4px;border-top:1px solid var(--line)}
+.mct td{font:700 18px "JetBrains Mono",monospace;padding:7px 4px;border-top:1px solid var(--line);width:32%}.mct td:first-child{text-align:left}.mct td:last-child{text-align:right}.mct td.hi{color:var(--green)}
+.mch3{font-size:16px;text-transform:uppercase;margin:12px 0 0;color:var(--mute)}
+.mclive{display:flex;justify-content:center;margin:12px 0 10px;background:var(--green);color:var(--ink);border-color:var(--green);text-decoration:none}
+.mcfoot{margin:10px 0 0;font-size:13px}
+@media(max-width:480px){.mt .mcb{grid-area:m}.mci{font-size:0}.mci::after{content:"›";font-size:20px;color:var(--mute)}.mcs{font-size:34px}.mcn{font-size:17px}.mcd{padding:14px}.mct td{font-size:16px}}
+/* Match-Center v2: Anzeigetafel */
+.mch h2.mch2{font-size:17px;letter-spacing:.06em;margin:0 0 2px}
+.mcst2{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px;color:var(--mute);font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.mcst2 .rl{margin-left:0}
+.mcnm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end;margin:12px 0 0}
+.mcvs{text-align:center;font:700 22px "JetBrains Mono",monospace;color:var(--mute);margin:10px 0}
+.mcsb{margin-top:4px}.mcsb td{width:34%}.mcsb th small{display:block;font-size:11px;letter-spacing:.04em;opacity:.8}
+.mcsb tr.big td{font-size:60px;line-height:1;padding:10px 4px 12px;border-top:0}.mcsb tr.big th{border-top:0;font-size:15px}
+.mcsb tr.lgr td{font-size:32px;line-height:1.1}
+.mcwait{text-align:center;margin:0 0 8px}
+@media(max-width:480px){.mcsb tr.big td{font-size:52px}.mcsb tr.lgr td{font-size:28px}}
+/* Rundup 2: mehr Fakten */
+.lvl{display:block;line-height:1.25}.lvl b{display:block;color:var(--cream);font-size:1.15em}.lvl .lvi{display:inline-block;margin:3px 12px 0 0;color:var(--green);font-family:"JetBrains Mono",monospace;font-size:.85em;letter-spacing:0}
+.ztiles.z8{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.ztiles.z8{grid-template-columns:repeat(2,minmax(0,1fr))}.z8 .zt{padding:10px}.z8 .zt strong{font-size:24px}}
+/* Runde 6: Historie + Vergleich */
+.hist{margin:12px 0;border:1px solid var(--wire);padding:4px 12px 8px}
+.hist summary{cursor:pointer;font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:6px 0}
+.hr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.5em 7.5em;gap:8px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line);font:600 15px "Barlow Condensed",sans-serif}
+.hr .mono{font-size:13px}
+.cmp{margin-top:16px}.cmp h3{font-size:18px;text-transform:uppercase;margin:0 0 6px}
+.cmp table{width:100%;border-collapse:collapse;font:600 15px "Barlow Condensed",sans-serif}
+.cmp th,.cmp td{padding:6px 8px;border-top:1px solid var(--line);text-align:left}
+.cmp td{font-family:"JetBrains Mono",monospace;font-size:14px}
+.cmp thead th{color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.cmp td.hi{color:var(--green)}
+@media(max-width:480px){.hr{grid-template-columns:5.5em minmax(0,1fr) 5.5em}.hr>:last-child{display:none}}
+/* Runde 5: Averages + Live */
+.mid{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mavg{font-size:11px;color:var(--mute);white-space:nowrap}
+.fvs{display:flex;align-items:center;gap:5px;margin-top:4px;justify-content:center}
+.fv{position:relative;display:block;width:46px;height:4px;background:rgb(255 255 255 / 22%);overflow:hidden;border-radius:2px}
+.fv i{position:absolute;inset:0 auto 0 0;background:var(--green)}
+.fvs small{font:600 11px/1 "JetBrains Mono",monospace;opacity:.8;white-space:nowrap}
+.mcfav{margin:10px 0 4px;text-align:center}
+.fvbig{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:6px 0}
+.fvbig b{font:800 20px/1 "Big Shoulders Display",sans-serif;opacity:.75;white-space:nowrap}.fvbig b.hi{opacity:1;color:var(--green)}
+.fvbig .fv{width:100%;height:8px;border-radius:4px}
+.fvn{display:block;font-size:12px;margin-top:2px}
+.lgs{font-size:.8em;opacity:.85;font-weight:600;margin-left:4px}
+.livb{background:var(--red);color:#fff;font:700 13px "JetBrains Mono",monospace;padding:2px 6px}
+.livel{margin-left:auto;align-self:center;color:var(--green);font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px;border:1px solid var(--green);text-decoration:none;white-space:nowrap}
+.livel:hover{background:var(--green);color:var(--ink)}
+.sch>span:last-child{flex:1}
+.fg .psort{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wmev{margin:12px 0;border:1px solid var(--violet)}
+@media(max-width:480px){.mt .mid{grid-area:m}}
+/* Runde 4: Rückmeldungen */
+#toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);z-index:20;display:flex;align-items:center;gap:12px;max-width:min(92vw,560px);padding:10px 12px 10px 16px;background:var(--cream);color:var(--ink);font:600 15px/1.3 "Barlow Condensed",sans-serif;box-shadow:0 8px 24px rgb(0 0 0/45%);transition:transform .2s;pointer-events:none}
+#toast.show{transform:translate(-50%,0);pointer-events:auto}
+#toast .btn{background:var(--ink);color:var(--cream);border-color:var(--ink);min-height:36px;flex:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.derr{border-color:var(--red)}.derr p{margin:0 0 8px}
+/* Runde 3: schlanker + klar erkennbar, was klickbar ist */
+.ttl{padding:14px 24px 12px 0}
+h1{font-size:clamp(38px,5.2vw,64px)}
+.cd{padding:10px 0 10px 22px;gap:16px}
+.cd svg{width:clamp(56px,6vw,76px)}
+.flap b{font-size:clamp(24px,2.8vw,34px);padding:3px 5px 1px}
+.nxc{position:relative;padding-right:30px;transition:background-color .12s}
+.nxc::after{content:"›";position:absolute;right:10px;top:50%;transform:translateY(-50%);font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--green);opacity:.8}
+.nxc:hover{background:#2a1a3c}.nxc:hover::after{opacity:1}
+.day{min-height:84px;width:84px;padding:4px 6px 6px}
+.day .sb{font-size:28px;margin-top:-2px}
+.day::before{top:72%}
+.day small:last-child{bottom:3px;font-size:11px}
+.day[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--ink)}
+.sch .sb{font-size:24px;padding:8px 22px 8px 12px}
+.sch>span:last-child{padding:6px 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sch b{font-size:18px}
+.mt .pl{text-decoration:underline dotted var(--wire);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.mt .pl:hover,.mt .pl:focus-visible{text-decoration:underline solid var(--green);text-decoration-thickness:2px}
+.pl:focus-visible,.nxc:focus-visible,.day:focus-visible,.info summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.vs{font-size:12px;opacity:.7;text-transform:lowercase}
+.info summary{color:var(--cream);display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:8px 12px;border:1px solid var(--wire);margin:10px 0}
+.info summary:hover{border-color:var(--green)}
+@media(max-width:760px){.cd svg{display:none}.cd{padding:6px 0 12px}.day{width:76px;min-height:80px}.day .sb{font-size:26px}.sch .sb{font-size:22px}.sch b{font-size:17px}}
+@media(max-width:480px){.mt .vs{display:none}.mt{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"a m" "b m"!important}}
+
+/* Form */
+.fg{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+.plist .fl{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.fwl{font-size:13px;color:var(--mute)}
+.plist button[aria-pressed=true] .fwl{color:var(--ink)}
+.fcard .sb{font-size:clamp(32px,4vw,48px)}
+.ftop{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin:14px 0 6px;align-items:start}
+.fgrp small{display:block;margin-top:6px;font-size:12px}
+.grp{width:100%;height:auto;display:block}
+.dart circle{fill:#cfc9bd;stroke:#111;stroke-width:.6}
+.dart.w circle{fill:var(--green)}
+.dart .tip{fill:#111!important;stroke:none}
+.dart:hover circle:first-child,.dart:focus circle:first-child{stroke:#fff;stroke-width:1}
+.fstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--hair2);border:1px solid var(--hair2);align-content:start}
+.fkpi{background:var(--board);padding:10px 12px}
+.fkpi span{display:block;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fkpi strong{font-size:28px;font-weight:700;color:var(--cream)}
+.fstrip{grid-column:1/-1;background:var(--board);padding:10px 12px}
+.fstrip>div{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}
+.fs{display:grid;justify-items:center;width:40px;border:1px solid var(--wire)}
+.fs b{display:block;width:100%;text-align:center;font:700 16px "JetBrains Mono",monospace;padding:3px 0}
+.fs.w b{background:var(--green);color:var(--ink)}.fs.l b{background:var(--paper);color:var(--ink)}
+.fs i{font:500 11px "JetBrains Mono",monospace;font-style:normal;color:var(--mute);padding:2px 0}
+.fevs{margin-top:14px;border-top:2px solid var(--violet)}
+.fev{border-bottom:1px solid var(--hair)}
+.fev.none{opacity:.5}
+.feh{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0 6px}
+.feh b{font:800 18px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.fed{font-size:12px;color:var(--mute)}
+.fer{font:700 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--wire);color:var(--mute);white-space:nowrap}
+.fer.champ1{background:var(--trophy);color:var(--ink);border-color:var(--trophy)}
+.fer.fin{border-color:var(--green);color:var(--green)}
+.fm{display:grid;grid-template-columns:8em minmax(0,1fr) auto 9.5em;gap:10px;align-items:center;padding:2px 0 2px}
+.frn{font:600 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.fm .pl{min-height:36px;font-size:16px}
+.score b.lo{background:var(--card)}
+.favg{font-size:13px;text-align:right}.favg small{color:var(--mute)}
+@media(max-width:760px){.fg{grid-template-columns:minmax(0,1fr)}.ftop{grid-template-columns:minmax(0,1fr)}.fgrp{max-width:260px;margin:0 auto}}
+@media(max-width:480px){.feh{grid-template-columns:minmax(0,1fr) auto}.fed{grid-column:1/-1}.fm{grid-template-columns:minmax(0,1fr) auto;row-gap:0}.frn{grid-column:1/-1}.favg{grid-column:1/-1;text-align:left;margin-bottom:4px}.tin{grid-template-columns:repeat(4,minmax(0,1fr))}.tab{font-size:13px}.fs{width:calc((100% - 21px)/8)}.fs b{font-size:14px}.fs i{font-size:10px;letter-spacing:-.04em}.fcard .ph .btn{padding:0 10px}}
+
+.qm{width:34px;height:34px;border:1.5px solid var(--mute);background:none;color:var(--cream);font:800 18px "Big Shoulders Display",sans-serif;cursor:pointer;flex:none}
+.qm[aria-expanded=true]{background:var(--green);color:var(--ink);border-color:var(--green)}
+.help[hidden]{display:none}
+.psort{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--wire);margin:8px 0 0}
+.psort .vt{padding:0 6px;font-size:14px}
+.psort .vt[aria-selected=true]::after{background:var(--green)}
+.plist{margin-top:0;border-top:0}
+.first{font-size:17px;margin:10px 0 2px}
+.pl.inl{display:inline;min-height:0;padding:0;font-size:inherit}
+.pathd{margin-top:14px;border-top:1px solid var(--hair2)}
+.pathd summary{cursor:pointer;padding:12px 0;font:700 16px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.bm{font:900 14px "Big Shoulders Display",sans-serif;letter-spacing:.28em;color:var(--ink);background:var(--green);padding:3px 10px 2px 12px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.bt{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sig{margin:26px 0 0;display:flex;align-items:center;gap:10px;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.bnav{display:none}
+@media(max-width:760px){.bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--wire);padding-bottom:env(safe-area-inset-bottom)}
+.bnav .tab{border:0;min-height:56px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px}
+.bnav .tab i{font-style:normal;font-size:18px;line-height:1}
+.bnav .tab[aria-selected=true]::after{top:-1px;bottom:auto}
+.tin>.tab{display:none}.tin{display:block}.tog{border-top:0}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+.mcw{z-index:20}
+details.mcmore{margin-top:12px}details.mcmore>summary{cursor:pointer;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 0}
+.mcfmt{margin:6px 0 0}
+.gl dt{font-weight:700}.gl dd{margin:0 0 6px}
+.ztiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--hair2);border:1px solid var(--hair2);margin:14px 0}
+.zt{background:var(--board);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.zt>span{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.zt strong{font-size:30px;font-weight:700;color:var(--cream);line-height:1.1}.zt strong small{font-size:15px;color:var(--mute)}
+.zt>small{color:var(--mute);font-size:12px}
+.zg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.zc{background:var(--board);border:1px solid var(--wire);padding:14px 16px;margin-top:14px}.zg>.zc{margin-top:0}
+.zc h3{margin:0 0 10px;font:700 20px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.zr{padding:8px 0;border-top:1px solid var(--line)}.zr:first-of-type{border-top:0}
+.zrh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.zrh small{color:var(--mute)}
+.zbar{height:8px;background:var(--card);margin:6px 0 4px;border:1px solid var(--line)}.zbar i{display:block;height:100%;background:var(--violet2)}
+.zr.brk .zbar i{background:var(--green)}
+.zl{list-style:none;margin:0;padding:0;counter-reset:z}.zl li{counter-increment:z;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.zl li:first-child{border-top:0}.zl li>span::before{content:counter(z)".";display:inline-block;width:26px;color:var(--mute);font:700 14px "JetBrains Mono",monospace}
+.zl li:first-child b.mono{color:var(--green)}
+.zups{display:grid;gap:6px}.zup{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--cream);padding:8px 12px;cursor:pointer;font:500 16px "Barlow Condensed",sans-serif}
+.zup:hover{border-color:var(--violet2)}
+.zde{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.zde:first-child{border-top:0}
+.zde .st{font-size:14px;color:var(--cream)}.zde.out .st,.zde.out .pz{color:var(--mute)}.zde .pz{font-size:14px}.zde .pz small{color:var(--mute)}
+.zde i.ok{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+.zpt{width:100%;border-collapse:collapse}.zpt th{text-align:left;font-weight:600;padding:5px 0;border-top:1px solid var(--line)}.zpt td{text-align:right;border-top:1px solid var(--line)}
+.ups{display:inline-block;background:var(--red);color:#fff;font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px}
+.seen{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--violet2);padding:12px 14px;margin:0 0 14px}
+.seen ul{margin:6px 0 0;padding-left:18px}.seen li{margin:2px 0}
+.tipst{margin:10px 0 0}
+.zg4{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.ftop .fstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.ztiles{grid-template-columns:repeat(2,minmax(0,1fr))}.zup{grid-template-columns:minmax(0,1fr) auto}.zup>small{grid-column:1/-1}.zde{grid-template-columns:minmax(0,1fr) auto}.zde .st{grid-column:1/-1;order:3}.ftop .fstats{grid-template-columns:repeat(2,minmax(0,1fr))}}/* ===== Runde 11: ruhiger, auswählbar ===== */
+.mbtn{min-height:40px;padding:0 14px;border:1px solid var(--wire);background:none;color:var(--cream);font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;gap:8px;position:relative}
+.mbtn[aria-expanded=true]{background:var(--board);border-color:var(--violet2)}
+#menuDot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}#menuDot[hidden]{display:none}
+.menu{background:var(--board);border-bottom:1px solid var(--wire)}.menu[hidden]{display:none}
+.mnin{max-width:1280px;margin:0 auto;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.msep{flex:1}.mlink{background:none;border:0;color:var(--cream);font:600 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;min-height:40px;padding:0;text-decoration:underline dotted var(--mute);text-underline-offset:4px}
+.vfb[hidden]{display:none}
+.seg{display:flex;gap:0;border:1px solid var(--wire);margin:12px 0;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-height:42px;padding:0 14px;border:0;border-right:1px solid var(--wire);background:none;color:var(--mute);font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}.seg button[aria-selected=true]{background:var(--cream);color:var(--ink)}
+.seg button:hover:not([aria-selected=true]){color:var(--cream)}
+details.seen{background:var(--card);border:1px solid var(--violet2);padding:10px 14px;margin:0 0 14px}details.seen summary{cursor:pointer}details.seen ul{margin:8px 0;padding-left:18px}
+details.pool{margin-top:18px}details.pool>summary,details.tmenu>summary,details.cmore>summary{cursor:pointer;font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--cream);padding:10px 0;border-top:1px solid var(--wire)}
+details.tmenu{margin:6px 0 4px}.rsel{display:none}
+.qrow{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}.qrow::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--wire);background:var(--board);color:var(--cream);font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--violet2)}
+.cmp table{width:100%}.cmore{margin-top:6px}
+.ptab{min-height:120px}
+details.fev>summary{cursor:pointer;list-style:none}details.fev>summary::-webkit-details-marker{display:none}details.fev>summary::after{content:"▾";margin-left:8px;color:var(--mute)}details.fev[open]>summary::after{content:"▴"}
+.fstrip2{margin:12px 0}
+.z3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.zmore{margin-top:10px}.znine{margin-top:14px}
+.rl{background:none;border:1px solid var(--wire);color:var(--cream);width:30px;height:30px;cursor:pointer;margin-left:6px;font-size:15px;vertical-align:middle}
+.mcd .acts{margin-top:14px}
+@media(max-width:760px){
+ .brand,.sub{display:none}
+ .hin{display:flex!important;align-items:center;justify-content:space-between;gap:12px}
+ .ttl{padding:10px 0!important;border:0!important}
+ h1{font-size:34px!important;gap:8px}
+ .cd{border:0!important;padding:8px 0!important;gap:0!important}
+ .cdt small{font-size:10px}.cdt b{display:none}.cdt .sb{font-size:22px}
+ .flaps{margin:2px 0 0;gap:4px}.flap b{font-size:18px!important;padding:2px 4px 1px}.flap i{font-size:9px}
+ .tog{padding:6px 16px!important;justify-content:flex-end!important}
+ .rsel{display:block}.cols .col{display:none}.cols .col.sel{display:flex;flex-direction:column;width:100%;min-width:0;flex:1}
+ .cols{display:block!important}.bk{overflow:visible!important}
+ .z3 .zt{padding:10px}.z3 .zt strong{font-size:22px}
+ .seg button{padding:0 10px;font-size:14px}
+}
+
+@media(max-width:760px){
+ .cd{display:none!important}
+ nav.tabs{position:absolute!important;top:6px;right:16px;border:0!important;background:none!important;z-index:6}
+ nav.tabs .tin{padding:0!important}.tog{padding:4px 0!important;border:0!important}
+ .mbtn{min-height:38px;padding:0 10px;font-size:14px}
+ .seg button{flex:1 1 auto;padding:0 6px;font-size:13px;letter-spacing:.03em}
+ .menu{margin-top:0}
+}
+
+.mcd .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.mcd .acts .btn{min-height:40px;padding:0 8px;font-size:14px;justify-content:center;text-align:center}
+a.btn{color:var(--cream);text-decoration:none;display:inline-flex;align-items:center}
+
+.mh{font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);width:100%}
+.afil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.afil[hidden]{display:none}
+.slab{margin:12px 0 4px;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.rsel .seg{margin-top:0}
+.qrow .note{align-self:center;flex:none}
+.back{display:none;background:none;border:0;color:var(--cream);font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;padding:0 0 10px;min-height:36px}
+.mcl{display:flex!important;justify-content:center;width:100%;margin-top:14px;min-height:46px}
+details.mcmore{margin-top:8px;border-top:1px solid var(--wire)}
+details.mcmore>summary{padding:10px 0 4px}
+@media(max-width:760px){
+ .fg:not(.prof) .fcard{display:none}
+ .fg.prof>div:first-child{display:none}
+ .fg.prof .back{display:block}
+ .plist{max-height:62vh!important}
+}
+
+@media(max-width:480px){.lg2{display:none}h1{font-size:30px!important}nav.tabs{right:12px}}
+.pl.inl{display:inline-flex;align-items:center;min-height:32px;padding:0 2px}
+@media(max-width:760px){#toast{bottom:calc(72px + env(safe-area-inset-bottom))!important}.mcb{min-width:48px}}
+
+.opn{display:none;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:480px){.opn{display:block}}
+.sfh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 10px}
+.tipbar{display:flex;flex-wrap:wrap;gap:6px 18px;background:var(--board);border:1px solid var(--wire);padding:10px 14px;margin:10px 0;font:600 16px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.tipbar b{color:var(--green);font-family:"JetBrains Mono",monospace}
+.lgv{color:var(--violet2);font-weight:700}.lgg{color:var(--green);font-weight:700}
+.clr{display:flex;justify-content:flex-end;margin:4px 0 8px}
+.btn.danger{border-color:var(--red);color:#ffb3b8;min-height:36px;font-size:14px}
+
+.mci{font-size:11px!important;color:var(--green)!important}.mci::after{content:none!important}
+.opn{font-size:14px;letter-spacing:.04em}
+.mst{display:block;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:2px;text-align:center}
+.mst.nxt{color:#ffb547}.mst .ld,.livb .ld{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:middle}
+.livb .ld{background:#fff}
+.mt.islive{box-shadow:inset 4px 0 0 var(--red);background:rgb(232 50 63 / 8%)}
+.mt.isopen .mcb{cursor:default}
+.mt.isend .mci{color:var(--mute)!important}
+.mt.islive .mci{color:#ff8a92!important}
+
+@media(max-width:480px){.mt .vs{display:block!important;text-align:center}}
+
+/* Runde 17: Feinschliff */
+@keyframes mcIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}
+.mcw:not([hidden]) .mcd{animation:mcIn .18s ease-out}.mcw:not([hidden]) .mcbg{animation:bgIn .18s ease-out}
+@keyframes vIn{from{opacity:0}to{opacity:1}}
+.view:not([hidden]){animation:vIn .14s ease-out}
+.star:active{transform:scale(1.25)}.star{transition:transform .16s}
+@keyframes flashG{0%{background:rgb(61 255 138 / 28%)}100%{background:transparent}}
+.mt.flash{animation:flashG 1.6s ease-out 2}
+.day{transition:transform .12s}.day[aria-pressed=true]{transform:translateY(-3px);box-shadow:0 6px 14px rgb(0 0 0/45%)}
+.fresh{display:flex;align-items:center;gap:6px;margin:0 0 10px;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.fresh .ld{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
+.fresh.old{color:#ffb547}
+.cd{padding-left:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.seg{max-width:720px}
+/* Runde 18: echter Turnierbaum mit Linien */
+.colb{gap:0!important;justify-content:stretch!important}
+.pr{flex:1;display:flex;flex-direction:column;position:relative}
+.bxw{flex:1;display:flex;align-items:center;position:relative;padding:5px 0}
+.bxw>.bx,.bxw>.champ{width:100%}
+.col.hasn .bxw::after{content:"";position:absolute;right:-9px;top:50%;width:9px;border-top:2px solid var(--wire)}
+.col.hasn .pr:not(.one)::before{content:"";position:absolute;right:-9px;top:25%;bottom:25%;border-right:2px solid var(--wire)}
+.col.hasn .pr.one::before{content:none}
+.col+.col .bxw::before{content:"";position:absolute;left:-9px;top:50%;width:9px;border-top:2px solid var(--wire)}
+.cols{gap:18px!important}
+.bxw:has(.bx button.off)::after,.bxw:has(.bx button.off)::before{border-color:var(--green)!important}
+.bxw:has(.bx button.w:not(.off))::after{border-color:var(--violet2)!important}
+@media(max-width:760px){
+ .cols{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px!important;min-width:0!important}
+ .cols .col{display:none!important}
+ .cols .col.sel,.cols .col.sel2{display:flex!important;flex-direction:column;min-width:0}
+ .cols .col.sel:last-child{grid-column:1/-1}
+ .col.sel:not(.hasn) .bxw::after{content:none}
+ .bx button{font-size:14px;padding:6px 6px;min-height:38px}
+ .bx .meta{font-size:10px;padding:2px 6px}
+ .col h3{font-size:17px}
+}
+
+/* Runde 18b: Details */
+.path ol{position:relative;padding-left:24px!important}
+.path ol::before{content:"";position:absolute;left:6px;top:14px;bottom:14px;border-left:2px solid var(--wire)}
+.path li{position:relative;grid-template-columns:7.5em minmax(0,1fr)!important;border-top:0!important;padding:7px 0!important}
+.path li::before{content:"";position:absolute;left:-24px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--violet2)}
+.path li.won::before{background:var(--green);border-color:var(--green)}
+.path li.lost::before{background:var(--red);border-color:var(--red)}
+.path li b{font-size:15px!important;color:var(--mute)}
+details.fev>summary.feh{display:grid;grid-template-columns:minmax(0,1fr) auto 18px!important;align-items:center}
+details.fev>summary.feh::after{grid-column:3;grid-row:2;margin:0!important;text-align:right}
+details.fev>summary .fed{grid-column:1/-1}
+.wmev .feh{grid-template-columns:minmax(0,1fr)!important}
+.wmev .feh .fer{justify-self:start;white-space:normal}
+@media(max-width:760px){
+ .duo{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)!important;gap:8px!important}
+ .duo #swap{min-height:46px;padding:0}
+ .duo .in{font-size:15px;padding-left:10px;padding-right:6px}
+}
+
+.bnav .bic{display:block;margin:0 auto}
+/* Runde 20: Leiste am Handy oben fixiert (iPhone-Safari verdeckt unten fixierte Leisten im Artifact-Rahmen) */
+@media(max-width:760px){
+ .bnav{position:sticky!important;top:0!important;bottom:auto!important;z-index:15;border-top:0!important;border-bottom:1px solid var(--wire);padding-bottom:0!important;box-shadow:0 6px 16px rgb(0 0 0/35%)}
+ .bnav .tab{min-height:52px!important}
+ .bnav .tab[aria-selected=true]::after{top:auto!important;bottom:-1px!important}
+ body{padding-bottom:0!important}
+ #toast{bottom:calc(16px + env(safe-area-inset-bottom))!important}
+ .nx{position:static!important}
+}
+
+/* ===== Runde 21: Design „Ally Pally After Dark“ (ChatGPT + Perplexity, Elemente aus Copilots Broadcast-Variante) ===== */
+:root{--bg:#100817;--board:#21132d;--card:#30203e;--line:#4a3560;--wire:#5d4775;--mute:#bdafcc;--green:#48ff9a;--red:#ff3448;--trophy:#f5c96b;--violet2:#8f5cff;--hair:rgb(255 249 240 / 12%);--hair2:rgb(255 249 240 / 20%);--r:6px}
+body{background:radial-gradient(1100px 520px at 50% -220px,rgb(120 71 255 / 26%),transparent 62%),radial-gradient(700px 400px at 100% 0,rgb(255 52 72 / 8%),transparent 60%),var(--bg) fixed}
+.hero{background:linear-gradient(115deg,#291536 0%,#130b1c 75%)!important;border-bottom-color:var(--wire)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgb(255 255 255 / 2.5%) 0 2px,transparent 2px 9px)}
+.hero::after{height:3px!important;background:linear-gradient(90deg,var(--red) 0 38%,transparent 38%)!important}
+h1 span{background:linear-gradient(135deg,#8f5cff,#5b2fd0)!important;box-shadow:0 6px 18px rgb(109 56 224 / 35%)}
+/* Session-Karten */
+.sc{border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,rgb(255 255 255 / 3%),transparent 140px),var(--board)!important;border:1px solid var(--line)!important;box-shadow:0 10px 28px rgb(0 0 0 / 35%),inset 0 1px 0 rgb(255 255 255 / 5%)}
+.sch{background:linear-gradient(90deg,var(--card),var(--board))!important;border-bottom:1px solid var(--wire)!important}
+.sch>.sb{background:linear-gradient(135deg,#7847ff,#4a20b8)!important}
+.sc.now .sch>.sb{background:linear-gradient(135deg,#ff3448,#c21a2e)!important;box-shadow:0 0 22px rgb(255 52 72 / 40%)}
+/* Spielzeilen: Ergebnis als Hauptfokus */
+.mt{min-height:64px}
+.score b{font-size:20px!important;min-width:1.7em;padding:3px 0!important;border-radius:4px;background:#170d21!important;border-color:var(--wire)!important}
+.score b.hi{background:var(--green)!important;color:#08140d!important;border-color:var(--green)!important;box-shadow:0 0 14px rgb(72 255 154 / 30%)}
+@media(max-width:760px){.mt.isend .pl.win{box-shadow:inset 3px 0 0 var(--green);padding-left:6px}}
+.mt.islive{box-shadow:inset 4px 0 0 var(--red)!important;background:linear-gradient(90deg,rgb(255 52 72 / 12%),transparent 70%)!important}
+.livb{border-radius:4px;box-shadow:0 0 16px rgb(255 52 72 / 35%)}
+/* Karten, Kacheln, Fenster */
+.nxc,.res,.zc,.zt,.ztiles,.fcard,.seg,.tipbar,details.seen,.afil .chip,.cmp table{border-radius:var(--r)}
+.nxc{overflow:hidden;box-shadow:0 8px 22px rgb(0 0 0 / 30%)}
+.nxc>.sb{background:linear-gradient(135deg,#7847ff,#4a20b8)!important}
+.nxc.live>.sb{background:linear-gradient(135deg,#ff3448,#c21a2e)!important}
+.ztiles{overflow:hidden}
+.zt{background:linear-gradient(180deg,var(--card),var(--board))!important}
+.zt strong{color:var(--trophy)!important}
+.zc,.res{background:linear-gradient(180deg,rgb(255 255 255 / 3%),transparent 120px),var(--board)!important;border-color:var(--line)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / 5%)}
+.mcd{border-radius:12px!important;background:rgb(33 19 45 / 94%)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--wire)!important;box-shadow:0 20px 60px rgb(0 0 0 / 60%),inset 0 1px 0 rgb(255 255 255 / 6%)!important}
+.mcs b{border-radius:6px}
+.seg{overflow:hidden;background:rgb(0 0 0 / 18%)}
+.seg button[aria-selected=true]{background:linear-gradient(180deg,#fff9f0,#e9e0f3)!important;color:#140a1d!important}
+.btn{border-radius:4px}
+.btn.pri,.mcl.pri{box-shadow:0 6px 18px rgb(72 255 154 / 25%)}
+.day{border-radius:4px}
+.bx{border-radius:4px;overflow:hidden}
+.bnav{background:rgb(16 8 23 / 92%)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bnav .tab[aria-selected=true]{background:linear-gradient(180deg,rgb(143 92 255 / 22%),transparent)!important}
+/* Lesbarkeit (Pflicht aller drei KIs) */
+.note,small.note{color:var(--mute)}
+.mst{font-size:12.5px!important}
+@media(max-width:760px){.score b{font-size:18px!important}.sch>.sb{font-size:30px!important}}
+
+.zt>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== Runde 22: weg vom KI-Look (ChatGPT, Perplexity, Copilot – gegenseitig kritisiert) =====
+   Regeln: harte Kanten (Radien 0/4/12), kein Milchglas, kein Glow, keine Deko-Verläufe;
+   drei Darts-Eigenheiten: LED-Bande, Oche-Linie, 180-Pappschild; Bewegung nur mit Bedeutung */
+:root{--r:0px;--tape:#efe6d2;--card-c:#e8dfc7}
+body{background:var(--bg)!important}
+.hero{background:#1b0f26!important}
+.hero::before{display:none!important}
+h1 span{background:#6a35e6!important;box-shadow:none!important;border-radius:0!important}
+.sc{border-radius:0!important;box-shadow:none!important;background:var(--board)!important}
+.sch{background:var(--card)!important}
+.sch>.sb,.nxc>.sb{background:#5a2fd6!important;box-shadow:none!important}
+.sc.now .sch>.sb,.nxc.live>.sb{background:var(--red)!important;box-shadow:none!important}
+.nxc{box-shadow:none!important;border-radius:0!important}
+.zt,.zc,.res{background:var(--board)!important;box-shadow:none!important}
+.zt strong{font-size:clamp(26px,4vw,40px)!important;line-height:1!important;letter-spacing:-.03em}
+.score b{font-size:24px!important;border-radius:0!important}
+.score b.hi{box-shadow:none!important}
+.livb{box-shadow:none!important;border-radius:0!important}
+.btn.pri,.mcl.pri{box-shadow:none!important}
+.seg button[aria-selected=true]{background:#fff9f0!important}
+.day[aria-pressed=true]{box-shadow:none!important}
+.mcd{background:#1d1128!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:12px!important}
+.bnav{background:#100817!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid var(--wire)}
+.bnav .tab[aria-selected=true]{background:none!important;box-shadow:inset 0 -3px 0 var(--green)!important;color:#fff!important}
+@media(max-width:760px){.score b{font-size:21px!important}.z3 .zt strong{font-size:24px!important}.zt .sign{padding:1px 7px 3px 6px}}
+
+/* LED-Bande */
+.led{position:relative;height:26px;overflow:hidden;background:#07050a;border-bottom:1px solid #000;color:#3dff8a;font:700 12px/26px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.led::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 48%,rgb(7 5 10 / 42%) 62%) 0 0/3px 3px}
+.led .lt{display:inline-flex;animation:ledRun var(--ld,40s) linear infinite}
+.led .lr{display:inline-flex;gap:14px;padding-right:14px}
+.led .lr>span{color:#d8ffe8}
+.led b{color:#3dff8a;font-weight:800}.led b.r{color:#ff4a5c}.led b.g{color:#fff}.led b.de{color:#ffcf3a}
+.led i{color:#5d4775;font-style:normal}
+.led.blitz{animation:ledBlitz .12s steps(1) 2}
+@keyframes ledRun{to{transform:translateX(-50%)}}
+@keyframes ledBlitz{50%{background:#3a0910}}
+.led:hover .lt{animation-play-state:paused}
+
+/* Oche-Linie vor der aktiven Session */
+.sc.act{overflow:visible!important;position:relative;margin-top:22px}
+.oche{position:absolute;left:-6px;right:-6px;top:-13px;height:3px;background:var(--tape);transform-origin:left center}
+.oche span{position:absolute;right:6px;top:-15px;font:700 10px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tape);opacity:.75}
+.oche.go{animation:ocheIn .24s ease-out both}
+@keyframes ocheIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* 180-Pappschild */
+.p180{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px 2px 5px;background:var(--card-c);color:#111;font:700 15px/1 "Permanent Marker","Barlow Condensed",sans-serif;letter-spacing:0;text-transform:none;transform:rotate(-5deg);clip-path:polygon(0 6%,97% 0,100% 92%,4% 100%)}
+.p180 small{font:700 11px "Barlow Condensed",sans-serif;color:#c8102e;margin-left:2px}
+.p180.pop{animation:popSign .18s ease-out both}
+@keyframes popSign{from{transform:rotate(-16deg) scale(0)}to{transform:rotate(-5deg) scale(1)}}
+.zt .sign{display:inline-block;padding:2px 10px 4px 8px;background:var(--card-c);color:#111!important;font-family:"Permanent Marker","Barlow Condensed",sans-serif;transform:rotate(-4deg);clip-path:polygon(0 5%,98% 0,100% 94%,3% 100%)}
+
+/* Ergebnis-Wechsel: Zahl klappt um statt Glow */
+.mt.flash .score b{animation:flipIn .45s ease-out both}
+@keyframes flipIn{from{transform:rotateX(90deg)}to{transform:none}}
+
+/* Tipp umgesteckt: Kreidestrich */
+#toast s.chalk{text-decoration:none;background:linear-gradient(#fff9f0,#fff9f0) no-repeat 0 55%/0 2px;animation:chalk .16s ease-out .05s forwards;opacity:.75}
+@keyframes chalk{to{background-size:100% 2px}}
+
+@media(prefers-reduced-motion:reduce){.led .lt,.led.blitz,.oche.go,.p180.pop,.mt.flash .score b{animation:none!important}#toast s.chalk{animation:none;background-size:100% 2px}}
+/* ===== Runde 23: Grundstruktur auflockern – offener Tageszeitstrahl (ChatGPT, Perplexity, Copilot; gegenseitig kritisiert) ===== */
+/* Hero „Als Nächstes“: offene Bühne statt Karte */
+.nx{position:static!important;flex-direction:column;gap:18px;padding:6px 0 4px!important;background:none!important;overflow:visible!important}
+.nxc{display:flex!important;flex-direction:column;align-items:flex-start;max-width:none!important;width:100%;background:none!important;border:0!important;border-left:4px solid #6a35e6!important;padding:2px 34px 4px 14px!important;border-radius:0!important}
+.nxc.live{border-left-color:var(--red)!important}
+.nxc>span:last-child{display:contents}
+.nxc small{order:-1;font-size:12.5px!important;margin-bottom:2px}
+.nxc .sb{background:none!important;clip-path:none!important;padding:0!important;font:800 48px/1 "Big Shoulders Display",sans-serif!important;letter-spacing:.01em!important;color:#fff!important}
+.nxc.live .sb{color:var(--red)!important}
+.nxc span.t{display:block!important;-webkit-line-clamp:unset!important;margin-top:6px;font:600 16px/1.35 "Barlow Condensed",sans-serif!important;color:#e9e0f3}
+.nxc::after{top:auto!important;bottom:4px;transform:none!important}
+.nxc:hover{background:none!important}.nxc:hover .sb{color:var(--green)!important}
+.nxc+.nxc{border-left-color:#ffcf3a!important}.nxc+.nxc .sb{font-size:32px!important}
+.fresh{margin:12px 0 0!important}
+/* Filter als Textchips */
+.sfw{margin:22px 0 4px}
+.sfw .seg{border:0!important;background:none!important;gap:6px;max-width:none}
+.sfw .seg button{flex:0 0 auto!important;min-height:44px;border:1px solid var(--line)!important;border-radius:22px!important;padding:0 16px!important;background:none!important;color:var(--mute)!important;font-size:14px!important}
+.sfw .seg button[aria-selected=true]{border-color:#fff9f0!important;color:#fff9f0!important;background:none!important}
+.sfw .seg button[aria-selected=true]::before{content:"✓ ";color:var(--green)}
+/* Spieltage: gleiche Breite, Auswahl ohne Hochspringen */
+.day[aria-pressed=true]{transform:none!important}
+/* Sprungmarken */
+.jump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px}
+.jump button{flex:none;min-height:44px;min-width:64px;padding:0 12px;border:0;border-bottom:2px solid var(--line);background:none;color:#fff9f0;font:700 18px "Big Shoulders Display",sans-serif;letter-spacing:.04em;cursor:pointer}
+.jump button.pa{color:var(--mute)}.jump button.lv{color:var(--red);border-bottom-color:var(--red)}
+.jump button:hover{border-bottom-color:var(--green)}
+/* Zeitstrahl */
+.sess.tl{display:block!important;max-width:860px;margin-top:22px}
+.tl .sc{position:relative;display:block;margin:0 0 28px!important;padding-left:60px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;scroll-margin-top:72px}
+.tl .sc::before{content:"";position:absolute;left:19px;top:12px;width:12px;height:12px;border-radius:50%;border:2px solid #8f5cff;background:var(--bg);box-sizing:border-box;z-index:1}
+.tl .sc.past::before{background:#8f5cff;border-color:#8f5cff}
+.tl .sc.now::before{background:var(--red);border-color:var(--red)}
+.tl .sc::after{content:"";position:absolute;left:24.5px;top:28px;bottom:-26px;width:1px;background:var(--wire)}
+.tl .sc:last-child::after{display:none}
+.tl .sch{display:block!important;background:none!important;border:0!important;padding:0 0 6px!important}
+.tl .sch .sb{position:absolute;left:0;top:32px;width:52px;text-align:center;background:none!important;clip-path:none!important;box-shadow:none!important;padding:0!important;font:800 21px/1 "Big Shoulders Display",sans-serif!important;color:#fff9f0;letter-spacing:.01em}
+.tl .sc.past .sch .sb{color:var(--mute)}
+.tl .sc.now .sch .sb{color:var(--red)}
+.tl .sch>span:last-child{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:6px 0 0!important}
+.tl .sch b{font-size:19px!important}
+.tl .sch small{flex-basis:100%;font-size:12.5px!important}
+.tl .sc.act{margin-top:34px!important}
+.tl .oche{left:-60px;right:0;top:-16px}
+/* Spielzeilen ohne Kästen */
+.tl .mt{border-top:1px solid rgb(77 53 105 / 60%)!important;border-bottom:0!important;padding:8px 0!important;background:none}
+.tl .mt:first-of-type{border-top:0!important}
+.tl .mt.islive{padding-left:10px!important}
+.sess .score{gap:0;align-items:baseline}
+.sess .score b{width:auto!important;min-width:0!important;background:none!important;border:0!important;padding:0!important;font:700 23px/1 "JetBrains Mono",monospace!important;color:#b8acc5!important}
+.sess .score b.hi{color:var(--green)!important;font-weight:800!important}
+.sess .score b:first-child::after{content:":";margin:0 6px;color:var(--wire);font-weight:400}
+.sess .pl.lose{opacity:1;color:#b8acc5}
+.sess .mt.isend .pl.win{box-shadow:none!important;padding-left:0!important;font-weight:700}
+@media(max-width:760px){
+ .nxc .sb{font-size:46px!important}
+ .tl .sc{padding-left:52px}
+ .tl .sch .sb{width:44px;font-size:19px!important}
+ .tl .sc::before{left:15px}.tl .sc::after{left:20.5px}
+ .tl .oche{left:-52px}
+ .tl .mt{grid-template-columns:minmax(0,1fr) 88px!important;grid-template-areas:"a m" "b m";gap:0 8px!important;min-height:68px}
+ .tl .mt .no{display:none}
+ .tl .mt>.pl:not(.r){grid-area:a}
+ .tl .mt>.pl.r{grid-area:b;justify-content:flex-start!important;text-align:left!important;flex-direction:row}
+ .tl .mt>.mcb{grid-area:m;align-items:flex-end;padding-right:0}
+ .tl .mt .pl{min-height:40px;padding:2px 0;font-size:16px}
+ .tl .mt .mid{align-items:flex-end}
+ .sess .score b{font-size:21px!important}
+}
+/* Zahlen: eine Zahl als Poster */
+.zt:has(.sign){grid-column:1/-1;order:-1;align-items:center;text-align:center;padding:18px 10px!important}
+.zt:has(.sign) strong{font-size:0!important}
+.zt .sign{font-size:clamp(56px,14vw,72px)!important;line-height:1.05;padding:4px 18px 8px 14px!important}
+@media(prefers-reduced-motion:reduce){.jump button{transition:none}}
+.nx .nxc>.sb,.nx .nxc.live>.sb{background:none!important;box-shadow:none!important}
+.nx .nxc{max-width:560px!important}
+.tl .sc .sch>.sb,.tl .sc.now .sch>.sb{background:var(--bg)!important;box-shadow:none!important;padding:3px 0!important}
+.tl .mt .mst.nxt{white-space:nowrap}
+@media(max-width:760px){.tl .mt{grid-template-columns:minmax(0,1fr) 104px!important}}
+.tl .sc .sch>.sb{z-index:2}
+.ztiles.z3:has(.sign){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.ztw{overflow-x:auto;margin:6px -4px 0;-webkit-overflow-scrolling:touch}.ztab{width:100%;border-collapse:collapse;font:600 15px "Barlow Condensed",sans-serif;min-width:560px}.ztab th,.ztab td{padding:6px 6px;border-bottom:1px solid var(--wire);text-align:right;white-space:nowrap}.ztab th:first-child,.ztab td:first-child,.ztab th:nth-child(2),.ztab td:nth-child(2){text-align:left}.ztab thead th{position:sticky;top:0;background:var(--board);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.ztab thead th button{all:unset;cursor:pointer}.ztab thead th.on{color:var(--green)}.ztab td.mono{font-family:"JetBrains Mono",monospace;font-size:13px}.ztab .pl.inl{font-weight:700}.zkv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 4px}.zkv div{background:var(--board);border:1px solid var(--wire);border-radius:var(--r);padding:8px 10px}.zkv b{display:block;font:800 22px/1.1 "JetBrains Mono",monospace;color:var(--green)}.zkv span{font:600 14px "Barlow Condensed",sans-serif;color:var(--mute)}.legal p{margin:6px 0}#v-zahlen .seg{flex-wrap:wrap}#v-zahlen .seg button{flex:1 0 24%;border-bottom:1px solid var(--wire);font-size:14px;white-space:normal;line-height:1.1;padding:4px 6px}.ztab td:nth-child(2),.ztab th:nth-child(2){position:sticky;left:0;background:var(--board);z-index:1}.ztab thead th:nth-child(2){z-index:2}
+.fbox{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:22px 0 8px}.fbox>details{flex:0 1 auto;margin:0!important;border:0!important;padding:0!important;background:none}.fbox>details>summary{padding:8px 12px!important;font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);cursor:pointer;list-style:none}.fbox>details>summary::-webkit-details-marker{display:none}.fbox>details[open]{flex-basis:100%}.fbox>details[open]>summary{color:var(--cream)}.fbox>details>:not(summary){padding:0 12px 12px}.fbox .vfb{margin-left:auto!important}.fbox dl.gl{margin:4px 0}.fbox dl.gl dt{font-weight:700;color:var(--cream);margin-top:6px}.fbox dl.gl dd{margin:0}.tvh{display:block;margin-top:4px;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.05em;color:var(--mute);text-transform:uppercase}.led{cursor:pointer}.led.paused .lt{animation-play-state:paused!important}.zlead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 10px}@media(min-width:760px){.zlead{grid-template-columns:repeat(4,minmax(0,1fr))}}.zlead button{all:unset;cursor:pointer;background:var(--board);border:1px solid var(--wire);border-radius:var(--r);padding:8px 10px;display:flex;flex-direction:column;gap:2px}.zlead button[aria-pressed=true]{border-color:var(--green)}.zlead small{font:600 13px "Barlow Condensed",sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.zlead b{font:800 20px/1.1 "JetBrains Mono",monospace;color:var(--green)}.zlead span{font:700 15px "Barlow Condensed",sans-serif;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== Veredelung (Claude + ChatGPT + Gemini + Copilot, 20.12.2026) ===== */
+:root{--champ:#d9b76e;--surf:#1c1027;--surf2:#251832;--hairc:rgb(244 240 250 / 9%);--r:8px}
+/* Typo: Großbuchstaben nur noch für Navigation, Reiter, Knöpfe, Titel, LIVE */
+.pl,.bx button,.plist button,.nxc span.t,.mst,.fresh,.ztab thead th,.zt>span,.zlead small,.fkpi span,.mct th,.cmp thead th,.feh b,.frn,.fer,.tvh,.slab,.chip,.sch small,.mch3,.zc h3,.sig .bt,.fbox>details>summary,.info summary,.livel,details.pool>summary,details.mcmore>summary,.hist summary,.cdt small,.nxc small,.day small,.sub,.vtab small,.mcst,.mcst2,.mci,.col h3 small,.meta,.zups .note,.ups{text-transform:none!important;letter-spacing:.01em!important}
+.pl,.bx button,.plist button{font-weight:600!important}
+.zc h3{font:700 21px/1.2 "Barlow Condensed",sans-serif!important}
+.zt>span,.zlead small,.fkpi span{font-size:14px!important;color:var(--mute)!important}
+.ztab thead th{font-size:14px!important}
+.tab,.seg button,.btn,.vt,.mbtn{letter-spacing:.04em!important}
+/* Farben: Grün = live/aktiv/Sieger, Champagner = Bestwerte & Rekorde, Rot nur LIVE */
+.zt strong{color:var(--cream)!important}
+.zlead b,.zr.brk .mono,.champ .sb{color:var(--champ)!important}
+.nxc+.nxc{border-left-color:var(--champ)!important}
+.seed{color:var(--mute)!important;border-color:rgb(244 240 250 / 22%)!important;border-radius:3px}
+.sc.now .sch>.sb,.nxc{box-shadow:none!important}
+/* Flächen statt Rahmen */
+.zc{border:0!important;background:var(--surf)!important;border-radius:var(--r)!important;padding:16px 18px!important}
+.ztiles{border:0!important;background:transparent!important;gap:8px!important}
+.zt{border-radius:var(--r);background:var(--surf2)!important}
+.zlead button{border-color:transparent!important;background:var(--surf2)!important}
+.zlead button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--green)}
+.seg{border-color:var(--hairc)!important;border-radius:var(--r)!important;overflow:hidden}
+.seg button{border-right-color:var(--hairc)!important}
+#v-zahlen .seg button{border-bottom-color:var(--hairc)!important}
+.btn,.in,.chip{border-radius:6px!important}
+.ztab th,.ztab td{border-bottom-color:var(--hairc)!important}
+.ztab thead th{background:var(--surf)!important}
+.ztab td:nth-child(2),.ztab th:nth-child(2){background:var(--surf)!important}
+/* Tageskarten: dunkle Tickets mit Champagner-Kante, gewählter Tag in Papier */
+.day{background:var(--surf2)!important;color:var(--cream)!important;box-shadow:inset 0 0 0 1px rgb(217 183 110 / 32%)!important;border-radius:6px!important}
+.day small{color:var(--mute)!important}
+.day::before{border-top-color:rgb(217 183 110 / 30%)!important}
+.day[aria-pressed=true]{background:var(--paper)!important;color:var(--ink)!important;box-shadow:none!important}
+.day[aria-pressed=true] small{color:#5d5468!important}
+.day[aria-pressed=true]::before{border-top-color:#b9b0a0!important}
+.day.today .sb{text-decoration-color:var(--green)!important}
+/* Fußbereich als ruhige Textleiste */
+.fbox{gap:4px 20px!important;padding-top:14px;border-top:1px solid var(--hairc)}
+.fbox>details>summary{border:0!important;background:none!important;padding:4px 0!important;font:500 15px "Barlow Condensed",sans-serif!important;color:var(--mute)!important;text-decoration:underline;text-decoration-color:rgb(244 240 250 / 25%);text-underline-offset:4px}
+.fbox>details>summary:hover,.fbox>details[open]>summary{color:var(--cream)!important}
+.fbox>details>:not(summary){padding:6px 0 10px!important}
+.fbox .vfb{margin-left:0!important}
+.fbox .vfb>summary{color:var(--mute)!important}
+.sig{opacity:.8}
+.fcard{border-color:var(--hairc)!important;background:var(--surf)!important;border-radius:var(--r)!important}
+.fstats,.fkpi{border-color:var(--hairc)!important}
+.fstats{border-radius:var(--r);overflow:hidden}
+.bx{border-color:var(--hairc)!important;border-radius:6px;overflow:hidden}
+.res,.cmp,.mcd{border-color:var(--hairc)!important}
+.res{background:var(--surf)!important;border-radius:var(--r)}
+.qsel,.qsel .tab{border-color:var(--hairc)!important}.qsel{border-radius:var(--r);overflow:hidden}
+/* Runde 3 (alle drei einig): Grün nur live/aktiv/Sieger, Rekorde Champagner, Reiter ruhiger */
+.zkv div{border:0!important;background:var(--surf2)!important}
+.zkv b{color:var(--cream)!important}
+.zbar{border:0!important;background:rgb(244 240 250 / 8%)!important;border-radius:4px;overflow:hidden}
+.zbar i{background:var(--champ)!important}
+.seg button[aria-selected=true],.qsel .tab[aria-selected=true]{background:var(--surf2)!important;color:var(--cream)!important;box-shadow:inset 0 -2px 0 var(--green)!important}
+.psort .vt[aria-selected=true]{background:var(--surf2)!important;color:var(--cream)!important}
+.mt .pl{text-decoration:none!important}
+.pl:hover,.pl:focus-visible{text-decoration:underline!important;text-decoration-color:var(--champ)!important;text-underline-offset:4px;color:var(--cream)}
+.mono,.ztab td,.zt strong,.zlead b,.zkv b,.score,.sb{font-variant-numeric:tabular-nums}
+.zc+.zc{margin-top:20px!important}
+@media (prefers-reduced-motion:reduce){.led .lt{animation:none!important}}
+/* Runde 4: Mindestgrößen und Touchflächen */
+.day small{font-size:12px!important}
+.bx .meta{font-size:12px!important;padding:3px 8px!important}
+.livel{min-height:40px;display:inline-flex!important;align-items:center;border-radius:6px}
+.ztab thead th button{padding:10px 2px;display:inline-block}
+.tvh,.mst,.mci{font-size:12px!important}
+.seg button,.chipb,.btn,.vt{min-height:44px}
+.sfw .seg{flex-wrap:wrap}
+.sfw .seg button{padding:0 14px!important}
+.sfw .seg button[aria-selected=true]{box-shadow:none!important;background:none!important}
+@media (max-width:360px){.rsel .seg button{font-size:11px!important;padding:0 3px!important;letter-spacing:0!important}.bx .meta{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sfw .seg button{padding:0 11px!important;font-size:13px!important}}
+/* Turnierbaum: Bereichs-Übersicht als Mini-Baum */
+.bkin{margin:4px 0 12px}
+.bfind{margin:0 0 12px}.bfind .in{width:100%}
+.qmap{display:grid!important;grid-template-columns:1fr minmax(96px,.9fr) 1fr!important;grid-template-rows:auto auto;gap:6px!important;border:0!important;overflow:visible!important;margin:0 0 14px!important}
+.qmap .tab{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:1px solid var(--hairc)!important;border-radius:var(--r)!important;background:var(--surf)!important;padding:6px 4px!important;text-transform:none!important;letter-spacing:.02em!important}
+.qmap .tab b{font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.qmap .tab small{font:500 12px "Barlow Condensed",sans-serif;color:var(--mute)}
+.qmap .qb0{grid-area:1/1}.qmap .qb1{grid-area:2/1}.qmap .qb2{grid-area:1/3}.qmap .qb3{grid-area:2/3}
+.qmap .qf{grid-area:1/2/3/3;border-color:rgb(217 183 110 / 35%)!important}
+.qmap .qf b{text-align:center;line-height:1.1}
+.qmap .tab[aria-selected=true]{background:var(--surf2)!important;box-shadow:inset 0 -2px 0 var(--green)!important;border-color:rgb(72 255 154 / 45%)!important}
+.qmap .tab:last-child{grid-column:auto}
+.bx button.found{outline:2px solid var(--champ);outline-offset:-2px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hin">
+  <div class="ttl">
+    <div class="brand"><span class="bm">IRONLEE</span><span class="bt">Darts-Statistik</span></div>
+    <h1>Darts-WM <span>2027</span></h1>
+    <p class="sub">Alexandra Palace · Great Hall · 11.12.2026 – 03.01.2027 · alle Zeiten deutsche Zeit</p>
+  </div>
+  <div class="cd"><div class="cdt" id="cdt"></div></div>
+</div></header>
+<div class="led" id="led" role="marquee" aria-label="Laufband: aktuelle Infos"></div>
+<nav class="tabs" aria-label="Bereiche"><div class="tin">
+  <button class="tab" data-v="spielplan">Spielplan</button>
+  <button class="tab" data-v="baum">Turnier<span class="lg">baum</span></button>
+  <button class="tab" data-v="duell">Duell<span class="lg">-Rechner</span></button>
+  <button class="tab" data-v="spieler">Spieler<span class="lg"> &amp; Form</span></button>
+  <button class="tab" data-v="zahlen">Statistik</button>
+  <div class="tog"><button class="mbtn" id="menuBtn" aria-label="Spieler suchen"><span aria-hidden="true">⌕</span> <span class="lg2">Spieler </span>suchen<i id="menuDot" hidden></i></button></div>
+</div></nav>
+<div class="menu" id="menu" hidden><div class="mnin"><b class="mh">Filter</b><button class="chipb" id="tDE" aria-pressed="false">Deutsche hervorheben</button><button class="chipb" id="tFav" aria-pressed="false">Nur meine Spieler</button><span class="msep"></span><b class="mh">Mehr</b><button class="mlink" id="helpBtn" aria-expanded="false" aria-controls="help">So geht’s</button><button class="mlink" data-open="vfb">VfB-Ecke</button><button class="mlink" data-open="info">Infos &amp; Datenstand</button></div></div>
+<nav class="bnav" aria-label="Bereiche (unten)"><button class="tab" data-v="spielplan"><i aria-hidden="true">◷</i>Spielplan</button><button class="tab" data-v="baum"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 2.5H7V7.5H1M7 5H13"/><path d="M1 12.5H7V17.5H1M7 15H13"/><path d="M13 5V15M13 10H22"/></svg></i>Baum</button><button class="tab" data-v="duell"><i aria-hidden="true">⇄</i>Duell</button><button class="tab" data-v="spieler"><i aria-hidden="true">◎</i>Spieler</button><button class="tab" data-v="zahlen"><i aria-hidden="true">∑</i>Statistik</button></nav>
+<main>
+  <div class="afil" id="afil" hidden></div>
+  <section class="view" id="v-spielplan"></section>
+  <section class="view" id="v-baum"></section>
+  <section class="view" id="v-duell"></section>
+  <section class="view" id="v-spieler"></section>
+  <section class="view" id="v-zahlen"></section>
+  <p class="sig"><span class="bm">IRONLEE</span> Ein Darts-Projekt von Flo</p>
+  <div class="fbox" role="group" aria-label="Infos zur Seite"><details class="info" id="begriffe"><summary>Begriffe</summary><div class="note legal"><dl class="gl"><dt>3-Dart-Average (Ø)</dt><dd>Durchschnittliche Punkte pro Aufnahme mit 3 Darts. Ab etwa 95 sehr stark, über 100 Weltklasse.</dd><dt>Checkout-Quote</dt><dd>Anteil der Würfe auf ein Doppel, die das Leg beenden.</dd><dt>Sätze und Legs</dt><dd>Ein Leg geht von 501 auf null, das letzte Dart muss ein Doppel treffen. Wer zuerst 3 Legs hat, gewinnt den Satz.</dd><dt>Setzplatz</dt><dd>Die kleine Zahl vor dem Namen: Platz in der Weltrangliste (Top 32 gesetzt).</dd><dt>Turnier-Ø</dt><dd>Durchschnitt aller WM-Spiele eines Spielers.</dd><dt>Beste Form</dt><dd>Bilanz und Average bei den großen TV-Turnieren seit Ende September.</dd><dt>Überraschung</dt><dd>Ein Gesetzter verliert gegen einen Ungesetzten oder einen deutlich schlechter Gesetzten.</dd><dt>Bo5, Bo7 …</dt><dd>Best of 5 Sätze: Wer zuerst 3 Sätze hat, gewinnt.</dd></dl></div></details>
+  <details class="info"><summary>Datenstand &amp; TV · <span id="stand"></span></summary><p class="note">Aktualisierung: etwa alle 10 Min. während der Sessions, offene Seiten laden selbst nach · Spielplan: PDC, Auslosung vom 01.12.2026 · 3–4 Spiele pro Session, je ca. 1 Std. · TV: SPORT1 (Free-TV, Stream), DAZN (alle Sessions, Abo) · Favoriten (★) und Filter: nur auf deinem Gerät gespeichert. <span class="sync" id="sync"></span></p></details>
+  <details class="info" id="quellen"><summary>Quellen &amp; Hinweise</summary><div class="note legal"><p><b>Spielplan und Auslosung:</b> PDC (pdc.tv). <b>Ergebnisse und Spielstatistik</b> (Sätze, Averages, 180er, Checkout-Quote, Finishes): eigene Erfassung nach öffentlichen Berichten, u. a. PDC, Sporting Life und Fachpresse. Live-Zwischenstände ohne Gewähr.</p><p><b>Auswertungen:</b> Alle Ranglisten, Rekordvergleiche, Formwerte und Analysen sind eigene Berechnungen aus diesen Einzeldaten. Historische Rekorde: WM-Statistik der PDC und Wikipedia.</p><p><b>Kein offizielles Angebot:</b> Diese Seite ist ein privates, werbefreies Fanprojekt ohne Verbindung zur PDC, zu Spielern, Veranstaltern oder Sendern. Genannte Namen und Marken gehören ihren Inhabern. Es werden keine Wettquoten gezeigt und keine Wettanbieter beworben.</p><p><b>Technik:</b> Keine Werbung, kein Tracking, keine Cookies. Schriften werden von dieser Seite selbst geladen (SIL Open Font License). Favoriten und Filter speichert nur dein Browser (localStorage). Links zu externen Live-Tickern führen auf fremde Seiten.</p></div></details>
+  <details class="info" id="impressum"><summary>Impressum</summary><div class="note legal">
+<p><b>Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV</b><br>Florian Eisele<br>Kappelgasse 9, 73525 Schwäbisch Gmünd</p>
+<p><b>Kontakt:</b> kontakt@ironleedarts.de</p>
+<p><b>Verantwortlich für den Inhalt:</b> Florian Eisele, Anschrift wie oben.</p>
+<p>Privates, nicht kommerzielles Fanprojekt ohne Werbung. Für Inhalte verlinkter fremder Seiten sind ausschließlich deren Betreiber verantwortlich.</p>
+</div></details>
+<details class="info" id="datenschutz"><summary>Datenschutz</summary><div class="note legal">
+<p><b>Verantwortlicher:</b> Florian Eisele, Kappelgasse 9, 73525 Schwäbisch Gmünd, kontakt@ironleedarts.de</p>
+<p><b>Hosting und Server-Protokolle:</b> Die Seite wird bereitgestellt von GitHub Pages (GitHub Inc., eine Tochter von Microsoft), USA. Beim Aufruf verarbeitet der Hoster technisch notwendige Daten (u. a. IP-Adresse, Zeitpunkt, aufgerufene Datei, Browser-Kennung), um die Seite auszuliefern und vor Missbrauch zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren, funktionierenden Seite). Der Hoster kann Daten in den USA verarbeiten; die Übermittlung stützt sich auf das EU-US Data Privacy Framework bzw. Standardvertragsklauseln. Ich selbst werte diese Daten nicht aus.</p>
+<p><b>Keine Cookies, kein Tracking, keine Werbung.</b> Schriften werden von dieser Seite selbst geladen, es besteht keine Verbindung zu Google oder anderen Drittanbietern.</p>
+<p><b>Lokaler Speicher:</b> Favoriten (★) und Filtereinstellungen werden nur in deinem Browser gespeichert (localStorage) und nicht übertragen. Das ist für die von dir gewünschte Funktion erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Browser-Einstellungen löschen.</p>
+<p><b>Externe Links:</b> Links zu anderen Seiten (z. B. Live-Ticker) werden erst beim Anklicken geöffnet; dort gelten deren Datenschutzhinweise.</p>
+<p><b>Deine Rechte:</b> Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch (Art. 15–21 DSGVO) sowie Beschwerde bei einer Aufsichtsbehörde, z. B. dem Landesbeauftragten für den Datenschutz und die Informationsfreiheit Baden-Württemberg.</p>
+</div></details>
+  <details class="vfb" id="vfbBox"><summary>VfB-Ecke</summary><div id="vfbBody"></div></details></div>
+</main>
+<script type="application/json" id="vfb">{"updated": "So 20.12.2026", "note": "Ergebnisse aus VfB-Sicht (VfB:Gegner)", "bl": {"name": "Bundesliga", "big": "13.", "bigLabel": "Tabellenplatz", "line": "17 Punkte", "sub": "5 S · 2 U · 7 N · Tore 22:25", "last": [["2026-11-07 18:30", 1, "Werder Bremen", "1:0"], ["2026-11-21 18:30", 0, "Schalke 04", "0:0"], ["2026-11-28 18:30", 1, "Eintracht Frankfurt", "2:2"], ["2026-12-06 17:30", 0, "SV 07 Elversberg", "2:5"], ["2026-12-12 15:30", 1, "Union Berlin", "2:1"], ["2026-12-20 15:30", 0, "SC Freiburg", "1:2"]], "next": [["2027-01-09 15:30", 1, "FC Augsburg"], ["2027-01-12 18:30", 0, "RB Leipzig"], ["2027-01-15 20:30", 1, "FSV Mainz 05"], ["2027-01-23 15:30", 1, "FC Bayern München"]]}, "cl": {"name": "Champions League", "big": "23.", "bigLabel": "Ligaphase · Platz", "line": "7 Punkte", "sub": "2 S · 1 U · 3 N · Tore 7:7 · Playoff-Platz", "last": [["2026-09-09 18:45", 1, "Viking Stavanger", "3:1"], ["2026-10-14 21:00", 0, "Slovan Bratislava", "3:0"], ["2026-10-20 21:00", 1, "Atlético Madrid", "1:1"], ["2026-11-03 18:45", 0, "Galatasaray", "0:2"], ["2026-11-25 21:00", 0, "Inter Mailand", "0:2"], ["2026-12-09 21:00", 1, "OSC Lille", "0:1"]], "next": [["2027-01-19 21:00", 1, "FC Brügge"], ["2027-01-27 21:00", 0, "PSV Eindhoven"]]}, "pokal": {"name": "DFB-Pokal", "big": "VF", "bigLabel": "Runde", "line": "Im Viertelfinale", "sub": "Viertelfinale bei Holstein Kiel (2. Liga) · Termin 2./3. oder 9./10.02.2027, genaue Ansetzung folgt", "last": [["1. Runde", 0, "Hansa Rostock", "4:0"], ["2. Runde", 0, "SC Paderborn 07", "1:0"], ["2026-12-01 18:00", 1, "Dynamo Dresden", "2:1"]], "next": [["Viertelfinale (Feb. 2027)", 0, "Holstein Kiel"]]}}</script>
+<script type="application/json" id="official">{"winners": {"1-2": 4, "1-61": 122, "1-0": 0, "1-11": 22, "1-3": 6, "1-10": 21, "1-13": 26, "1-60": 120, "1-1": 3, "1-42": 84, "1-8": 17, "1-9": 18, "1-5": 10, "1-7": 14, "1-26": 52, "1-4": 9, "1-43": 87, "1-45": 90, "1-32": 64, "1-38": 76, "1-27": 55, "1-14": 28, "1-40": 80, "1-39": 78, "1-37": 74, "1-34": 68, "1-49": 98, "1-52": 104, "1-25": 51, "1-21": 43, "1-24": 49, "1-62": 124, "1-31": 63, "1-41": 82, "1-6": 12, "1-20": 41, "1-29": 58, "1-47": 94, "1-16": 32, "1-50": 100, "1-35": 70, "1-19": 38, "1-46": 92, "1-44": 88, "1-17": 34, "1-22": 44, "1-48": 97, "1-23": 46, "1-51": 103, "1-58": 116, "1-33": 67, "1-28": 56, "1-53": 107, "1-57": 114, "1-56": 112, "1-18": 36, "1-55": 111, "1-63": 126, "1-30": 60, "1-36": 72, "1-59": 119, "1-15": 30, "1-12": 24, "1-54": 108, "2-2": 9, "2-13": 52, "2-5": 21, "2-1": 6}, "scores": {"1-2": "3-1", "1-61": "3-2", "1-0": "3-0", "1-11": "3-0", "1-3": "3-0", "1-10": "0-3", "1-13": "3-0", "1-60": "3-2", "1-1": "2-3", "1-42": "3-0", "1-8": "0-3", "1-9": "3-2", "1-5": "3-0", "1-7": "3-1", "1-26": "3-0", "1-4": "2-3", "1-43": "1-3", "1-45": "3-0", "1-32": "3-0", "1-38": "3-0", "1-27": "0-3", "1-14": "3-0", "1-40": "3-1", "1-39": "3-0", "1-37": "3-1", "1-34": "3-0", "1-49": "3-0", "1-52": "3-2", "1-25": "1-3", "1-21": "2-3", "1-24": "2-3", "1-62": "3-2", "1-31": "1-3", "1-41": "3-0", "1-6": "3-0", "1-20": "1-3", "1-29": "3-0", "1-47": "3-1", "1-16": "3-0", "1-50": "3-2", "1-35": "3-0", "1-19": "3-1", "1-46": "3-1", "1-44": "3-0", "1-17": "3-2", "1-22": "3-0", "1-48": "2-3", "1-23": "3-0", "1-51": "2-3", "1-58": "3-2", "1-33": "1-3", "1-28": "3-1", "1-53": "0-3", "1-57": "3-1", "1-56": "3-0", "1-18": "3-0", "1-55": "0-3", "1-63": "3-0", "1-30": "3-0", "1-36": "3-2", "1-59": "2-3", "1-15": "3-0", "1-12": "3-1", "1-54": "3-1", "2-2": "3-1", "2-13": "3-1", "2-5": "3-2", "2-1": "0-3"}, "order": {"16": ["2-2", "2-13", "2-5", "2-1"], "17": ["2-3", "2-4", "2-0", "2-11"], "18": ["2-9", "2-15", "2-10", "2-7"], "19": ["2-14", "2-12", "2-8", "2-6"], "20": ["2-17", "2-21", "2-18", "2-22"], "21": ["2-23", "2-19", "2-16", "2-20"]}, "updated": "So 20.12.2026, 17:36 Uhr", "fav": {"1-2": [43, 57], "1-61": [60, 40], "1-0": [93, 7], "1-11": [82, 18], "1-3": [65, 35], "1-10": [72, 28], "1-13": [62, 38], "1-60": [86, 14], "1-1": [68, 32], "1-42": [88, 12], "1-8": [70, 30], "1-9": [68, 32], "1-5": [82, 18], "1-7": [73, 27], "1-26": [81, 19], "1-4": [83, 17], "1-43": [57, 43], "1-45": [90, 10], "1-32": [90, 10], "1-38": [86, 14], "1-27": [80, 20], "1-14": [68, 32], "1-40": [85, 15], "1-39": [48, 52], "1-37": [75, 25], "1-34": [82, 18], "1-49": [64, 36], "1-52": [57, 43], "1-25": [55, 45], "1-21": [43, 57], "1-24": [76, 24], "1-62": [79, 21], "1-31": [79, 21], "1-41": [70, 30], "1-22": [89, 11], "1-6": [93, 7], "1-20": [78, 22], "1-29": [88, 12], "1-47": [84, 16], "1-16": [91, 9], "1-50": [56, 44], "1-35": [79, 21], "1-19": [47, 53], "1-46": [92, 8], "1-44": [79, 21], "1-17": [66, 34], "1-48": [84, 16], "1-23": [55, 45], "1-51": [60, 40], "1-58": [82, 18], "1-33": [31, 69], "1-28": [77, 23], "1-53": [60, 40], "1-57": [78, 22], "1-56": [93, 7], "1-18": [89, 11], "1-55": [64, 36], "1-63": [88, 12], "1-30": [81, 19], "1-36": [90, 10], "1-59": [82, 18], "1-15": [50, 50], "1-12": [81, 19], "1-54": [82, 18], "2-4": [62, 38], "2-1": [46, 54], "2-5": [36, 64], "2-30": [81, 19], "2-0": [93, 7], "2-2": [48, 52], "2-21": [83, 17], "2-13": [70, 30], "2-19": [61, 39], "2-12": [40, 60], "2-3": [72, 28], "2-10": [35, 65], "2-20": [81, 19], "2-8": [84, 16], "2-22": [77, 23], "2-11": [68, 32], "2-17": [46, 54], "2-24": [49, 51], "2-23": [73, 27], "2-25": [76, 24], "2-28": [78, 22], "2-16": [64, 36], "2-26": [74, 26], "2-9": [64, 36], "2-14": [64, 36], "2-15": [79, 21], "2-7": [74, 26], "2-6": [73, 27], "2-18": [55, 45], "2-31": [66, 34], "2-29": [81, 19], "2-27": [79, 21]}, "favAt": "20.12.2026, 02:04 Uhr", "live": {}, "legs": {}, "ts": 1797784602831, "avg": {"1-2": [96.96, 91.54], "1-61": [97.73, 93.94], "1-0": [102.1, 91.75], "1-11": [94.98, 86.31], "1-3": [93.59, 85.27], "1-10": [88.57, 89.84], "1-13": [93.24, 92.91], "1-60": [95.55, 93.05], "1-1": [83.49, 87.51], "1-42": [97.73, 86.42], "1-8": [83.34, 94.81], "1-9": [89.86, 92.18], "1-5": [96.39, 85.97], "1-7": [100.1, 80.76], "1-26": [96.58, 84.91], "1-4": [96.58, 91.98], "1-43": [85.23, 87.22], "1-45": [82.42, 75.31], "1-32": [100.95, 78.02], "1-38": [93.94, 77.89], "1-27": [86.93, 92.46], "1-14": [97.11, 89.81], "1-40": [99.47, 90.57], "1-39": [105.98, 89.3], "1-37": [93.6, 86.8], "1-34": [88.41, 82.9], "1-49": [96.69, 89.03], "1-52": [96.08, 100.3], "1-25": [86.46, 88.31], "1-21": [90.5, 90.69], "1-24": [93.62, 87.45], "1-62": [92.09, 86.92], "1-31": [89.7, 93.1], "1-41": [104.01, 92.53], "1-6": [84.45, 74.1], "1-20": [86.97, 89.9], "1-29": [80.93, 76.27], "1-47": [84.73, 72.82], "1-16": [96.76, 91.84], "1-50": [91.25, 84.55], "1-35": [88.2, 81.74], "1-17": [82.68, 83.13], "1-48": [90.11, 92.52], "1-19": [92.25, 88.36], "1-46": [88.92, 88.83], "1-44": [86.2, 82.87], "1-22": [91.94, 88.25], "1-23": [88.27, 86.1], "1-51": [91.28, 90.99], "1-33": [89.0, 99.17], "1-28": [95.98, 86.41], "1-58": [89.49, 81.87], "1-53": [84.27, 86.8], "1-56": [96.19, 93.96], "1-57": [94.46, 85.28], "1-18": [95.53, 85.17], "1-55": [86.48, 90.23], "1-63": [88.32, 80.43], "1-30": [97.48, 88.33], "1-36": [93.19, 83.63], "1-59": [84.54, 85.88], "1-15": [92.34, 89.43], "1-54": [97.54, 85.96], "1-12": [104.56, 94.95], "2-2": [88.08, 88.76], "2-13": [92.6, 90.11], "2-5": [99.12, 91.79]}, "s180": {"1-2": [2, 1], "1-61": [7, 8], "1-0": [6, 3], "1-11": [1, 5], "1-3": [4, 1], "1-10": [5, 4], "1-13": [4, 2], "1-60": [5, 9], "1-1": [6, 6], "1-42": [7, 2], "1-8": [0, 6], "1-9": [4, 4], "1-5": [5, 1], "1-7": [5, 1], "1-26": [5, 0], "1-4": [6, 5], "1-43": [1, 2], "1-45": [2, 4], "1-32": [0, 0], "1-38": [5, 0], "1-27": [2, 2], "1-14": [6, 4], "1-40": [5, 5], "1-39": [7, 2], "1-37": [6, 0], "1-34": [3, 1], "1-49": [7, 4], "1-52": [9, 12], "1-25": [2, 5], "1-21": [8, 2], "1-24": [7, 1], "1-62": [4, 3], "1-31": [2, 2], "1-41": [5, 2], "1-6": [4, 1], "1-20": [3, 6], "1-29": [4, 1], "1-47": [1, 0], "1-16": [1, 4], "1-50": [4, 2], "1-35": [1, 1], "1-17": [6, 2], "1-48": [3, 8], "1-19": [3, 1], "1-46": [4, 4], "1-44": [7, 1], "1-22": [2, 3], "1-23": [0, 6], "1-51": [2, 2], "1-33": [1, 4], "1-28": [6, 1], "1-58": [2, 3], "1-53": [1, 2], "1-56": [1, 3], "1-57": [3, 5], "1-18": [5, 0], "1-55": [0, 2], "1-63": [3, 3], "1-30": [1, 1], "1-36": [5, 1], "1-59": [4, 2], "1-15": [4, 0], "1-54": [7, 3], "1-12": [8, 2], "2-2": [3, 4], "2-13": [3, 2], "2-5": [5, 3]}, "co": {"1-2": [41.7, 23.8], "1-61": [78.6, 28.6], "1-0": [64.3, 30.0], "1-11": [69.2, 36.4], "1-3": [50.0, 33.3], "1-10": [19.0, 39.1], "1-13": [50.0, 45.5], "1-60": [57.9, 57.1], "1-1": [28.6, 33.3], "1-42": [39.1, 23.1], "1-8": [30.0, 37.5], "1-9": [37.9, 35.7], "1-5": [47.4, 27.3], "1-7": [39.1, 33.3], "1-26": [40.9, 50.0], "1-4": [38.5, 44.0], "1-43": [29.2, 43.5], "1-45": [31.0, 16.7], "1-32": [75.0, 0.0], "1-38": [40.9, null], "1-27": [21.4, 40.9], "1-14": [40.9, 25.0], "1-40": [57.9, 29.4], "1-39": [56.3, 14.3], "1-37": [45.0, 62.5], "1-34": [45.0, 50.0], "1-49": [32.1, 28.6], "1-52": [35.1, 26.8], "1-25": [28.6, 40.7], "1-21": [30.6, 46.9], "1-24": [52.4, 45.5], "1-62": [37.9, 47.4], "1-31": [31.6, 52.9], "1-41": [56.3, 22.2], "1-6": [25.0, 25.0], "1-20": [35.3, 37.5], "1-29": [22.0, 9.1], "1-47": [47.8, 23.1], "1-16": [47.4, 18.2], "1-50": [36.1, 38.5], "1-35": [52.9, 16.7], "1-17": [33.3, 30.8], "1-48": [34.5, 50.0], "1-19": [57.9, 44.4], "1-46": [37.9, 35.3], "1-44": [30.0, 26.7], "1-22": [60.0, 44.4], "1-23": [47.4, 30.8], "1-51": [29.2, 46.7], "1-33": [38.5, 52.6], "1-28": [40.7, 35.7], "1-58": [34.3, 30.8], "1-53": [41.7, 50.0], "1-56": [60.0, 50.0], "1-57": [50.0, 29.4], "1-18": [42.9, 44.4], "1-55": [23.1, 39.1], "1-63": [42.9, 16.7], "1-30": [37.5, 50.0], "1-36": [40.6, 29.2], "1-59": [33.3, 34.5], "1-15": [36.0, 41.7], "1-54": [31.4, 33.3], "1-12": [45.5, 46.7], "2-2": [29.4, 22.6], "2-13": [31.3, 28.6], "2-5": [39.4, 23.1]}, "hc": {"1-2": [144, 96], "1-61": [155, 96], "1-0": [89, 72], "1-11": [138, 56], "1-3": [170, 58], "1-10": [80, 96], "1-13": [132, 90], "1-60": [144, 102], "1-1": [107, 113], "1-42": [106, 85], "1-8": [120, 116], "1-9": [152, 145], "1-5": [126, 40], "1-7": [167, 60], "1-26": [121, 86], "1-4": [170, 100], "1-43": [95, 72], "1-45": [155, 36], "1-32": [136, null], "1-38": [80, null], "1-27": [70, 112], "1-14": [122, 72], "1-40": [122, 90], "1-39": [167, 36], "1-37": [134, 108], "1-34": [97, 110], "1-49": [87, 92], "1-52": [80, 130], "1-25": [136, 124], "1-21": [142, 112], "1-24": [170, 70], "1-62": [90, 100], "1-31": [90, 107], "1-41": [156, 40], "1-6": [100, 86], "1-20": [160, 108], "1-29": [144, 40], "1-47": [86, 135], "1-16": [121, 96], "1-50": [109, 113], "1-35": [138, 136], "1-17": [76, 167], "1-48": [167, 160], "1-19": [110, 81], "1-46": [129, 126], "1-44": [120, 79], "1-22": [119, 100], "1-23": [170, 84], "1-51": [86, 147], "1-33": [120, 160], "1-28": [114, 70], "1-58": [147, 55], "1-53": [45, 98], "1-56": [160, 71], "1-57": [124, 156], "1-18": [106, 119], "1-55": [32, 84], "1-63": [105, 90], "1-30": [94, 74], "1-36": [132, 106], "1-59": [150, 120], "1-15": [130, 141], "1-54": [102, 105], "1-12": [136, 116], "2-2": [161, 113], "2-13": [82, 161], "2-5": [118, 94]}, "st": {"2-2": "13:45", "2-13": "15:00", "2-5": "16:00", "2-1": "17:00", "2-3": "20:15", "2-4": "21:15", "2-0": "22:15", "2-11": "23:15", "2-9": "13:45", "2-15": "14:45", "2-10": "15:45", "2-7": "16:45", "2-14": "20:15", "2-12": "21:15", "2-8": "22:15", "2-6": "23:15"}}</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// ---- Auslosung in Turnierbaum-Reihenfolge (64 Erstrundenspiele) ----
+const DRAW=[["Luke Littler",1,"Christian Kist"],["Maik Kuivenhoven",0,"Adam Sevada"],["Joe Cullen",32,"Tommy Morris"],["Scott Williams",0,"Jeffrey de Zwaan"],["Chris Dobey",16,"Cor Dekker"],["Ian White",0,"Kam Weng Cheng"],["Kevin Doets",17,"Dawid Herberg"],["Connor Scutt",0,"Carl Wilson"],["James Wade",8,"Beau Greaves"],["Gabriel Clemens",0,"Mal Cuming"],["Cameron Menzies",25,"Jack Drayton"],["Jeffrey de Graaf",0,"David Fidler"],["Nathan Aspinall",9,"Jimmy van Schie"],["Callan Rydz",0,"Kaya Baysal"],["Rob Cross",24,"Derek Coulson"],["Ricardo Pietreczko",0,"Daniel Klose"],
+["Luke Humphries",4,"Owen Bates"],["Bradley Brooks",0,"Paul Krohne"],["William O'Connor",29,"Lihao Wen"],["Ritchie Edhouse",0,"Darius Labanauskas"],["Josh Rock",13,"Adam Gawlas"],["James Hurrell",0,"Charlie Manby"],["Jermaine Wattimena",20,"Jesus Salate"],["Ricky Evans",0,"Darryl Pilgrim"],["Jonny Clayton",5,"Joe Hunt"],["Cristo Reyes",0,"Archie Self"],["Andrew Gilding",28,"Lok Yin Lee"],["Kim Huybrechts",0,"Haruki Muramatsu"],["Martin Schindler",12,"Mario Vandenbogaerde"],["Karel Sedlacek",0,"David Munyua"],["Krzysztof Ratajski",21,"Jim Long"],["Sebastian Bialecki",0,"Christian Perez"],
+["Gian van Veen",2,"Fred Krueger"],["Peter Wright",0,"Henry Coates"],["Daryl Gurney",31,"Andras Borbely"],["Mensur Suljovic",0,"Stef Kosters"],["Danny Noppert",15,"Brayden Hall"],["Justin Hood",0,"Daniel Larsson"],["Gary Anderson",18,"Jurjen van der Velde"],["Michael Smith",0,"Brody Klinge"],["Ross Smith",7,"Rusty-Jake Rodriguez"],["Rob Owen",0,"David Cameron"],["Niels Zonneveld",26,"Gary Mawson"],["Madars Razma",0,"Paolo Nebrida"],["Stephen Bunting",10,"Motomu Sakai"],["Lukas Wenig",0,"Vicky Pruim"],["Dirk van Duijvenbode",23,"Rudie van Staden"],["Raymond van Barneveld",0,"Gemma Hayter"],
+["Gerwyn Price",3,"Raymond Smith"],["Alan Soutar",0,"Alexander Merkx"],["Niko Springer",30,"Tom Bissell"],["Brendan Dolan",0,"Ryuta Arihara"],["Ryan Searle",14,"Tom Sykes"],["Mickey Mansell",0,"Cam Crabtree"],["Luke Woodhouse",19,"Ben Robb"],["Richard Veenstra",0,"Man Lok Leung"],["Michael van Gerwen",6,"Jose Marques"],["Keane Barry",0,"Fallon Sherrock"],["Ryan Joyce",27,"Leon Weber"],["Mike De Decker",0,"Nitin Kumar"],["Wessel Nijman",11,"Jamai van den Herik"],["Max Hopp",0,"Greg Ritchie"],["Damon Heta",22,"Anton Ostlund"],["Dave Chisnall",0,"Lisa Ashton"]];
+const DE=new Set(["Max Hopp","Gabriel Clemens","Lukas Wenig","Niko Springer","Paul Krohne","Leon Weber","Martin Schindler","Ricardo Pietreczko","Daniel Klose"]);
+const HIST={"Luke Littler":{"2026":[7,7,0,103.4,107.09],"2025":[7,7,0,101.87,105.48],"2024":[7,7,1,101.5,106.12]},"Christian Kist":{"2025":[1,0,1,94.9,94.9],"2024":[1,0,1,90.55,90.55]},"Adam Sevada":{"2026":[2,1,1,83.67,88.29]},"Joe Cullen":{"2026":[2,1,1,92.93,99.33],"2025":[3,1,1,95.47,98.18],"2024":[4,2,1,96.19,98.66]},"Scott Williams":{"2026":[2,1,1,95.97,99.25],"2025":[3,2,1,92.81,96.24],"2024":[6,6,1,94.23,96.32]},"Jeffrey de Zwaan":{"2025":[1,0,1,94.36,94.36]},"Chris Dobey":{"2026":[2,1,1,93.87,94.92],"2025":[6,5,1,95.0,97.29],"2024":[5,3,2,101.51,103.09]},"Cor Dekker":{"2026":[1,0,1,82.05,82.05]},"Ian White":{"2026":[2,1,1,83.45,85.78],"2025":[3,1,1,92.63,96.4],"2024":[1,0,1,93.39,93.39]},"Kevin Doets":{"2026":[4,3,1,93.01,97.48],"2025":[4,3,1,90.72,96.9],"2024":[2,1,1,95.62,99.46]},"Connor Scutt":{"2026":[2,1,1,94.27,97.84],"2025":[2,1,1,100.19,101.92],"2024":[2,1,1,92.4,95.97]},"James Wade":{"2026":[2,1,1,93.63,94.75],"2025":[2,0,1,97.01,97.01],"2024":[2,0,1,92.3,92.3]},"Beau Greaves":{"2026":[1,0,1,91.55,91.55]},"Gabriel Clemens":{"2026":[3,2,1,94.09,101.49],"2025":[2,0,1,92.39,92.39],"2024":[3,1,1,93.41,96.16]},"Cameron Menzies":{"2026":[1,0,1,91.99,91.99],"2025":[1,0,1,83.77,83.77],"2024":[2,1,1,87.91,88.49]},"Jeffrey de Graaf":{"2025":[2,1,0,95.56,95.56]},"Nathan Aspinall":{"2026":[3,2,1,93.58,94.97],"2025":[5,3,2,93.42,96.31],"2024":[2,0,1,90.54,90.54]},"Callan Rydz":{"2026":[3,2,1,92.79,96.59],"2025":[5,4,2,101.43,107.06],"2024":[2,0,1,96.65,96.65]},"Rob Cross":{"2026":[4,3,1,93.89,98.92],"2025":[2,0,1,88.64,88.64],"2024":[6,5,1,98.87,102.77]},"Ricardo Pietreczko":{"2026":[3,2,1,89.35,90.86],"2025":[4,3,1,88.94,97.0],"2024":[3,2,1,94.22,99.27]},"Luke Humphries":{"2026":[5,4,1,100.02,103.07],"2025":[4,2,1,96.2,99.23],"2024":[7,7,0,100.54,108.74]},"Owen Bates":{"2026":[1,0,1,83.64,83.64],"2024":[1,0,1,86.51,86.51]},"Bradley Brooks":{"2026":[1,0,1,90.09,90.09]},"William O'Connor":{"2026":[2,1,1,97.93,102.36],"2025":[1,0,1,85.92,85.92],"2024":[2,1,1,97.98,98.74]},"Ritchie Edhouse":{"2026":[1,0,1,86.96,86.96],"2025":[2,0,1,84.19,84.19],"2024":[1,0,1,89.23,89.23]},"Darius Labanauskas":{"2026":[1,0,1,95.25,95.25],"2025":[1,0,1,89.62,89.62]},"Josh Rock":{"2026":[4,3,1,96.7,101.32],"2025":[3,1,1,91.56,95.99],"2024":[2,0,1,91.87,91.87]},"Adam Gawlas":{"2026":[1,0,1,79.1,79.1]},"James Hurrell":{"2026":[4,3,1,92.4,98.48],"2025":[2,1,1,89.03,89.32]},"Charlie Manby":{"2026":[4,3,1,91.44,94.74]},"Jermaine Wattimena":{"2026":[3,2,1,92.82,95.91],"2025":[3,2,1,98.07,99.17],"2024":[2,1,1,90.42,90.99]},"Jesus Salate":{"2026":[1,0,1,80.85,80.85]},"Ricky Evans":{"2026":[3,2,1,87.93,92.26],"2025":[3,2,1,89.12,94.3],"2024":[3,2,1,94.98,99.38]},"Jonny Clayton":{"2026":[5,3,1,94.36,98.44],"2025":[4,2,1,91.43,92.45],"2024":[4,2,1,90.3,91.55]},"Cristo Reyes":{"2026":[1,0,1,96.16,96.16]},"Andrew Gilding":{"2026":[3,2,1,94.46,99.01],"2025":[3,1,1,89.75,92.65],"2024":[2,0,1,92.09,92.09]},"Lok Yin Lee":{"2025":[2,1,1,83.8,84.4]},"Kim Huybrechts":{"2026":[1,0,1,86.24,86.24],"2025":[1,0,1,96.92,96.92],"2024":[2,0,1,84.77,84.77]},"Haruki Muramatsu":{"2024":[1,0,1,90.43,90.43]},"Martin Schindler":{"2026":[3,2,1,95.06,99.14],"2025":[2,0,1,89.37,89.37],"2024":[3,1,1,96.04,96.93]},"Mario Vandenbogaerde":{"2026":[1,0,1,87.84,87.84],"2024":[1,0,1,85.59,85.59]},"Karel Sedlacek":{"2025":[1,0,1,82.58,82.58]},"David Munyua":{"2026":[2,1,1,82.19,83.6]},"Krzysztof Ratajski":{"2026":[5,4,1,96.69,98.43],"2025":[3,1,1,94.94,95.32],"2024":[3,1,1,91.38,92.94]},"Jim Long":{"2025":[1,0,1,79.17,79.17]},"Sebastian Bialecki":{"2026":[1,0,1,86.58,86.58]},"Gian van Veen":{"2026":[7,6,1,101.7,108.28],"2025":[2,0,1,91.99,91.99],"2024":[1,0,1,87.53,87.53]},"Peter Wright":{"2026":[2,1,1,81.36,83.51],"2025":[5,3,2,94.31,100.93],"2024":[2,0,1,83.87,83.87]},"Daryl Gurney":{"2026":[2,1,1,91.49,93.21],"2025":[3,1,1,95.45,98.31],"2024":[4,2,1,95.12,100.79]},"Mensur Suljovic":{"2026":[3,2,1,91.03,96.21],"2025":[1,0,1,88.44,88.44]},"Danny Noppert":{"2026":[2,1,1,99.44,102.27],"2025":[2,0,1,93.91,93.91],"2024":[2,0,1,94.13,94.13]},"Justin Hood":{"2026":[5,4,1,98.38,103.01]},"Gary Anderson":{"2026":[6,5,1,100.72,105.41],"2025":[2,0,1,92.51,92.51],"2024":[4,2,1,96.99,99.29]},"Jurjen van der Velde":{"2026":[1,0,1,89.27,89.27]},"Michael Smith":{"2026":[2,1,1,94.56,97.93],"2025":[2,0,1,96.93,96.93],"2024":[4,2,1,98.76,102.47]},"Ross Smith":{"2026":[1,0,1,96.89,96.89],"2025":[2,0,1,89.79,89.79],"2024":[3,1,1,99.17,103.33]},"Rusty-Jake Rodriguez":{"2024":[1,0,1,81.83,81.83]},"Rob Owen":{"2025":[4,3,1,94.4,98.97]},"David Cameron":{"2026":[1,0,1,92.93,92.93],"2024":[1,0,1,82.19,82.19]},"Niels Zonneveld":{"2026":[3,2,1,95.52,99.36],"2025":[1,0,1,93.19,93.19],"2024":[2,1,1,85.31,90.75]},"Madars Razma":{"2026":[3,2,1,91.86,97.1],"2025":[3,2,1,90.97,91.33],"2024":[3,1,1,89.56,91.33]},"Paolo Nebrida":{"2026":[1,0,1,95.66,95.66],"2025":[3,2,1,86.9,91.07],"2024":[1,0,1,90.15,90.15]},"Stephen Bunting":{"2026":[3,2,1,93.98,96.39],"2025":[6,5,1,96.69,100.1],"2024":[4,2,1,101.09,107.28]},"Motomu Sakai":{"2026":[2,1,1,87.84,88.29]},"Lukas Wenig":{"2026":[1,0,1,88.62,88.62]},"Dirk van Duijvenbode":{"2026":[2,1,1,95.61,98.54],"2025":[2,0,1,88.72,88.72],"2024":[2,0,1,94.57,94.57]},"Raymond van Barneveld":{"2026":[1,0,1,92.5,92.5],"2025":[2,0,1,84.64,84.64],"2024":[4,2,1,96.19,99.81]},"Gemma Hayter":{"2026":[1,0,1,80.73,80.73]},"Gerwyn Price":{"2026":[2,1,1,96.13,96.44],"2025":[5,3,2,92.34,92.74],"2024":[3,1,1,96.89,98.01]},"Raymond Smith":{"2026":[1,0,1,96.89,96.89],"2025":[2,0,1,89.79,89.79],"2024":[3,1,1,99.17,103.33]},"Alan Soutar":{"2026":[2,1,1,93.03,95.15],"2025":[1,0,1,84.19,84.19]},"Alexander Merkx":{"2025":[2,1,1,84.47,90.54]},"Niko Springer":{"2026":[1,0,1,86.95,86.95],"2025":[1,0,1,98.92,98.92]},"Brendan Dolan":{"2026":[2,1,1,89.2,89.96],"2025":[3,1,1,94.05,96.08],"2024":[5,3,2,91.55,95.73]},"Ryan Searle":{"2026":[6,5,1,96.58,102.29],"2025":[3,1,1,100.17,100.97],"2024":[3,1,1,92.53,93.94]},"Mickey Mansell":{"2026":[1,0,1,83.0,83.0],"2025":[2,1,1,82.8,84.26],"2024":[2,1,1,92.65,95.36]},"Cam Crabtree":{"2026":[1,0,1,90.26,90.26]},"Luke Woodhouse":{"2026":[4,3,1,92.44,95.66],"2025":[4,3,1,91.43,94.38],"2024":[1,0,1,92.18,92.18]},"Ben Robb":{"2025":[1,0,1,82.64,82.64],"2024":[1,0,1,89.51,89.51]},"Richard Veenstra":{"2026":[1,0,1,92.74,92.74],"2025":[1,0,1,86.0,86.0],"2024":[3,2,1,90.32,99.46]},"Man Lok Leung":{"2026":[1,0,1,89.65,89.65],"2024":[2,1,1,94.41,96.26]},"Michael van Gerwen":{"2025":[2,1,0,94.85,94.85]},"Keane Barry":{"2026":[2,1,1,93.53,94.21],"2025":[2,1,1,90.89,94.97],"2024":[2,1,1,91.25,95.81]},"Fallon Sherrock":{"2026":[1,0,1,84.83,84.83],"2025":[1,0,1,81.81,81.81],"2024":[1,0,1,87.32,87.32]},"Ryan Joyce":{"2026":[2,1,1,91.01,95.27],"2025":[4,3,1,95.5,97.73],"2024":[2,1,1,95.28,100.32]},"Mike De Decker":{"2026":[1,0,1,83.83,83.83],"2025":[2,0,1,87.38,87.38],"2024":[2,1,1,92.14,94.34]},"Nitin Kumar":{"2026":[2,1,1,81.24,87.3],"2025":[1,0,1,85.77,85.77]},"Wessel Nijman":{"2026":[2,1,1,96.44,100.91],"2025":[2,1,1,96.42,98.01],"2024":[1,0,1,92.82,92.82]},"Jamai van den Herik":{"2026":[1,0,1,81.33,81.33]},"Max Hopp":{"2026":[2,1,1,86.55,88.32]},"Damon Heta":{"2026":[3,2,1,91.78,92.54],"2025":[3,1,1,93.82,97.96],"2024":[4,2,1,92.75,96.06]},"Dave Chisnall":{"2026":[2,1,1,88.91,89.66],"2025":[2,0,1,94.54,94.54],"2024":[5,3,2,96.06,98.98]},"Lisa Ashton":{"2026":[1,0,1,77.13,77.13]}};
+const RNM=["","1. Runde","2. Runde","3. Runde","Achtelfinale","Viertelfinale","Halbfinale","Finale"];
+const histRes=v=>{const[r,w,l]=v;return r===7&&l===0?"Weltmeister":r===7?"Finale":r<=3?`raus in der ${r}. Runde`:"raus im "+RNM[r]};
+const SN=n=>{const w=String(n).split(" ");let i=w.length-1;while(i>0&&/^(de|van|der|den|von|ten|te|da)$/i.test(w[i-1]))i--;return w.slice(i).join(" ")};
+const P=DRAW.flatMap(([a,s,b])=>[{n:a,seed:s},{n:b,seed:0}]).map((p,i)=>({...p,i,de:DE.has(p.n),last:SN(p.n)}));
+// ---- Sessions (deutsche Zeit); R1 mit Spielen (erster Name je Spiel) ----
+const S=(d,t,r,m)=>({d,t,r,m:m||null});
+const SES=[S("2026-12-11","20:00",1,["Joe Cullen","Max Hopp","Luke Littler","Jeffrey de Graaf"]),S("2026-12-12","13:30",1,["Scott Williams","Cameron Menzies","Callan Rydz","Wessel Nijman"]),S("2026-12-12","20:00",1,["Maik Kuivenhoven","Niels Zonneveld","James Wade","Gabriel Clemens"]),S("2026-12-13","13:30",1,["Ian White","Connor Scutt","Andrew Gilding","Chris Dobey"]),S("2026-12-13","20:00",1,["Madars Razma","Lukas Wenig","Gian van Veen","Gary Anderson"]),S("2026-12-14","20:00",1,["Kim Huybrechts","Rob Cross","Ross Smith","Michael Smith"]),S("2026-12-15","13:30",1,["Justin Hood","Daryl Gurney","Alan Soutar","Ryan Searle"]),S("2026-12-15","20:00",1,["Cristo Reyes","James Hurrell","Jonny Clayton","Damon Heta"]),S("2026-12-16","13:30",1,["Sebastian Bialecki","Rob Owen","Kevin Doets","Josh Rock"]),S("2026-12-16","20:00",1,["Karel Sedlacek","Raymond van Barneveld","Luke Humphries","Niko Springer"]),S("2026-12-17","13:30",1,["Mensur Suljovic","Ritchie Edhouse","Dirk van Duijvenbode","Stephen Bunting"]),S("2026-12-17","20:00",1,["Bradley Brooks","Jermaine Wattimena","Gerwyn Price","Ricky Evans"]),S("2026-12-18","13:30",1,["Brendan Dolan","Ryan Joyce","Peter Wright","Martin Schindler"]),S("2026-12-18","20:00",1,["Mickey Mansell","Keane Barry","Michael van Gerwen","William O'Connor"]),S("2026-12-19","13:30",1,["Richard Veenstra","Dave Chisnall","Krzysztof Ratajski","Danny Noppert"]),S("2026-12-19","20:00",1,["Mike De Decker","Ricardo Pietreczko","Nathan Aspinall","Luke Woodhouse"]),
+...["20","21","22","23"].flatMap(d=>[S("2026-12-"+d,"13:30",2),S("2026-12-"+d,"20:00",2)]),
+S("2026-12-27","13:30",3),S("2026-12-27","20:00",3),S("2026-12-28","13:30",3),S("2026-12-28","20:00",3),S("2026-12-29","13:30",3),S("2026-12-29","20:00",34),S("2026-12-30","13:30",4),S("2026-12-30","20:00",4),
+S("2027-01-01","13:30",5),S("2027-01-01","20:00",5),S("2027-01-02","20:30",6),S("2027-01-03","21:00",7)];
+const RD=[null,{n:"1. Runde",bo:5,w:"11.–19.12."},{n:"2. Runde",bo:5,w:"20.–23.12."},{n:"3. Runde",bo:7,w:"27.–29.12."},{n:"Achtelfinale",bo:7,w:"29.–30.12."},{n:"Viertelfinale",bo:9,w:"Fr 01.01."},{n:"Halbfinale",bo:11,w:"Sa 02.01., 20:30"},{n:"Finale",bo:13,w:"So 03.01., 21:00"}];
+const rName=r=>r===34?"3. Runde + Achtelfinale":RD[r].n;
+// R1-Spiel -> Session
+const r1Ses={};SES.forEach((s,si)=>s.m&&s.m.forEach(n=>{const k=DRAW.findIndex(x=>x[0]===n);if(k>=0)r1Ses[k]=si}));
+/*PATCH8*/function sesOf(r,k){if(r===1)return r1Ses[k];const key=r+"-"+k;for(const i in order){if((order[i]||[]).includes(key))return+i}return null}
+const ld=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd)};
+const sStart=s=>new Date(s.d+"T"+s.t+":00+01:00"); // deutsche Winterzeit, unabhängig vom Gerät
+const sEnd=s=>new Date(sStart(s).getTime()+4.2*36e5);
+const wd=(d,o)=>ld(d).toLocaleDateString("de-DE",o||{weekday:"short",day:"2-digit",month:"2-digit"});
+// ---- Zustand: Tipps, Favoriten, offizielle Ergebnisse ----
+let st={picks:{},fav:[],de:false,onlyFav:false,view:"spielplan",day:null,q:0,dA:"Luke Littler",dB:"Martin Schindler",pSel:"Martin Schindler",pq:""};
+let official={},scores={},order={},avgs={},live={},s180={},cop={},hco={},nine=[],legs={},fav={};window.FAVAT="";
+const fa=v=>Number(v).toFixed(2).replace(".",",");const f1=v=>Number(v).toFixed(1).replace(".",",");/*RUNDUP2*/
+try{Object.assign(st,JSON.parse(localStorage.getItem("darts27")||"{}"))}catch(e){}
+if(!st.ui||typeof st.ui!=="object")st.ui={};st.de=false;st.onlyFav=false;/*UMBAU2*/
+const seg=(name,opts,cur,lab)=>`<div class="seg" role="tablist"${lab?` aria-label="${lab}"`:""}>${opts.map(([v,l])=>`<button role="tab" data-seg="${name}" data-val="${v}" aria-selected="${v===cur}">${l}</button>`).join("")}</div>`;
+const ui=(k,d)=>st.ui[k]??d;
+document.addEventListener("click",e=>{const m=$("menu");if(m&&!m.hidden&&!e.target.closest("#menu,#menuBtn")){m.hidden=true;$("menuBtn").setAttribute("aria-expanded",false)}},true);
+document.addEventListener("click",e=>{const z=e.target.closest("[data-z2]");if(z)st.ui.rk=z.dataset.z2;const x=e.target.closest("[data-afx]");if(x){if(x.dataset.afx==="tDE")st.de=false;else st.onlyFav=false;save();render();return}const t=e.target.closest("[data-seg]");if(t){st.ui[t.dataset.seg]=t.dataset.val;save();render();return}const o=e.target.closest("[data-open]");if(o){$("menu").hidden=true;$("menuBtn").setAttribute("aria-expanded",false);if(o.dataset.open==="vfb"){const v=$("vfbBox");v.hidden=false;v.open=true;v.scrollIntoView({behavior:"smooth",block:"start"})}else{const d=document.querySelector("details.info");d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})}}});
+let ref=null,tmr=0,busy=false,again=false;
+async function push(){if(!ref)return;if(busy){again=true;return}busy=true;try{await ref.set({picks:st.picks,fav:st.fav,at:Date.now()});$("sync").textContent="· Tipps synchronisiert"}catch(e){$("sync").textContent="· Sync gerade nicht möglich"}busy=false;if(again){again=false;push()}}
+const save=()=>{try{localStorage.setItem("darts27",JSON.stringify(st))}catch(e){}if(ref){clearTimeout(tmr);tmr=setTimeout(push,700)}};
+const favSet=()=>new Set(st.fav);
+// ---- Baum-Logik: Runde r (1..7), Spiel k ----
+const W=(r,k)=>{/*UMBAU1*/const o=official[r+"-"+k];return o!=null?{p:o,off:true}:null};
+function cand(r,k){if(r===1)return[2*k,2*k+1];const a=W(r-1,2*k),b=W(r-1,2*k+1);return[a?a.p:null,b?b.p:null]}
+function block(r,k){const n=1<<r,s=k*n;return P.slice(s,s+n)} // alle Spieler im Teilbaum
+const topOf=arr=>arr.filter(p=>p.seed).sort((a,b)=>a.seed-b.seed)[0]||arr[0];
+function sideLabel(r,k,side){const c=cand(r,k)[side];if(c!=null)return null;const b=block(r-1,2*k+side);if(r===2)return"Sieger "+b.map(p=>p.last).join(" – ");const kk=2*k+side;if(r===6)return"Sieger Bereich "+(kk+1);if(r===7)return"Sieger Halbfinale "+(kk+1);const pc=cand(r-1,kk);return pc[0]!=null&&pc[1]!=null?"Sieger "+P[pc[0]].last+" – "+P[pc[1]].last:"noch offen"}
+let undoSnap=null;
+const where=()=>ref?"in deinem Konto gespeichert":"auf diesem Gerät gespeichert";
+function toast(msg,undo){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}if(!undo)undoSnap=null;el.innerHTML=`<span>${msg}</span>${undo?'<button class="btn" id="undo">Rückgängig</button>':""}`;el.className="show";clearTimeout(el._t);el._t=setTimeout(()=>{el.className=""},6000)}
+function setPick(r,k,p){const key=r+"-"+k;if(official[key]!=null)return;undoSnap=JSON.stringify(st.picks);
+ const prevP=st.picks[key],on=prevP!==p;if(on)st.picks[key]=p;else delete st.picks[key];
+ // abhängige Tipps prüfen
+ for(let rr=r+1;rr<=7;rr++){const kk=k>>(rr-r),v=st.picks[rr+"-"+kk];if(v!=null&&!cand(rr,kk).includes(v))delete st.picks[rr+"-"+kk]}
+ save();render();toast(on?(prevP!=null?`Tipp umgesteckt: <s class="chalk">${esc(P[prevP].last)}</s> → <b>${esc(P[p].last)}</b>`:`Tipp sitzt: <b>${esc(P[p].last)}</b> kommt weiter`):"Tipp zurückgenommen",true)}
+function meetRound(i,j){if(i===j)return 0;return 32-Math.clz32(i^j)}
+// ---- Darstellung Spieler ----
+const fs=()=>favSet();
+function pHTML(p,o){if(p==null)return`<span class="open">${esc(o&&o.label||"offen")}</span>`;const x=P[p];const f=fs().has(p);
+ return`${x.seed?`<span class="seed">${x.seed}</span>`:""}<span class="${f?"fav":""}">${esc(o&&o.short?x.last:x.n)}</span>${x.de?`<span class="de" role="img" aria-label="Deutschland" title="Deutschland">DE</span>`:""}`}
+const rowHl=ids=>ids.some(p=>p!=null&&(P[p].de||fs().has(p)));
+// ---- Countdown + Dartscheibe ----
+function drawBoard(){const seg=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];let g="";const R=[46,40,30,26,9,4];
+ seg.forEach((n,i)=>{const a0=(i*18-99)*Math.PI/180,a1=((i+1)*18-99)*Math.PI/180;
+  const arc=(ro,ri,c)=>`<path d="M${(ri*Math.cos(a0)).toFixed(2)},${(ri*Math.sin(a0)).toFixed(2)}L${(ro*Math.cos(a0)).toFixed(2)},${(ro*Math.sin(a0)).toFixed(2)}A${ro},${ro} 0 0 1 ${(ro*Math.cos(a1)).toFixed(2)},${(ro*Math.sin(a1)).toFixed(2)}L${(ri*Math.cos(a1)).toFixed(2)},${(ri*Math.sin(a1)).toFixed(2)}A${ri},${ri} 0 0 0 ${(ri*Math.cos(a0)).toFixed(2)},${(ri*Math.sin(a0)).toFixed(2)}Z" fill="${c}"/>`;
+  const dark=i%2===0,base=dark?"#151515":"#efe3c4",ring=dark?"#e2302f":"#1fa35c";g+=arc(R[0],R[1],ring)+arc(R[1],R[2],base)+arc(R[2],R[3],ring)+arc(R[3],R[4],base)});
+ $("board").innerHTML=`<circle r="49.5" fill="#0a0a0a"/>${g}<circle r="${R[4]}" fill="#1fa35c"/><circle r="${R[5]}" fill="#e2302f"/><g stroke="#c9c1a8" stroke-width=".35" fill="none" opacity=".7"><circle r="46"/><circle r="40"/><circle r="30"/><circle r="26"/></g>`}
+/*PATCH5*/function lvNow(){const k=Object.keys(live)[0];if(!k)return null;const[r,n]=k.split("-").map(Number),c=cand(r,n);if(c[0]==null||c[1]==null)return null;const[x,y]=live[k].split("-");return{k,x,y,a:P[c[0]].last,b:P[c[1]].last}}
+/*PATCH7*/function sKeys7(s){const si=s?SES.indexOf(s):-1;return si<0?[]:(sesKeys(si)||[])}
+function nxNow(s){const k=sKeys7(s).find(q=>!scores[q]&&!live[q]);if(!k)return null;const[r,n]=k.split("-").map(Number),c=cand(r,n);if(c[0]==null||c[1]==null)return null;return{k,a:P[c[0]].last,b:P[c[1]].last,t:(window.STT||{})[k]||""}}
+function paintCd(){const now=new Date(),start=sStart(SES[0]),live=SES.find(s=>sStart(s)<=now&&now<sEnd(s)),next=SES.find(s=>sStart(s)>now);
+ const flap=(ms,lab)=>{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),p=n=>String(n).padStart(2,"0");return`<span class="flaps">${[[p(d),"Tage"],[p(h),"Std"],[p(m),"Min"]].map(([v,l])=>`<span class="flap"><b>${v}</b><i>${l}</i></span>`).join("")}</span>`};
+ if(now<start){$("cdt").innerHTML=`<small>Erster Pfeil in</small>${flap(start-now)}<b>Fr 11.12., 20:00 · Ally Pally</b>`}
+ else if(live){const L=lvNow();$("cdt").innerHTML=L?`<span class="live"><i></i>Live</span><span class="sb">${L.x}:${L.y}</span><b>${esc(L.a)} – ${esc(L.b)}</b>`:(N=>N?`<span class="live"><i></i>Live</span><small>Als Nächstes${N.t?" · ca. "+N.t+" Uhr":""}</small><b>${esc(N.a)} – ${esc(N.b)}</b>`:`<span class="live"><i></i>Live</span><b>${esc(rName(live.r))}</b>`)(nxNow(live))}
+ else if(next){$("cdt").innerHTML=`<small>Nächste Session in</small>${flap(sStart(next)-now)}<b>${wd(next.d)}, ${next.t} · ${esc(rName(next.r))}</b>`}
+ else{const c=W(7,0);$("cdt").innerHTML=`<small>Weltmeister</small><span class="sb">${c?esc(P[c.p].n):"–"}</span>`}}
+// ---- Spielplan ----
+const dates=[...new Set(SES.map(s=>s.d))];
+function dayInfo(d){/*PATCH8*/const ids=SES.flatMap((s,si)=>s.d===d?sesKeys(si).flatMap(key=>{const[r,k]=key.split("-").map(Number);return candOff(r,k).filter(p=>p!=null)}):[]);return{de:ids.some(i=>P[i].de),fav:ids.some(i=>fs().has(i))}}
+function roundMatchesOf(r){const out=[];for(let k=0;k<(128>>r);k++)out.push(k);return out}
+let curSes=null;
+function matchRow(r,k,no){const c=cand(r,k),w=W(r,k),ids=c;
+ if(st.onlyFav&&!c.some(p=>p!=null&&fs().has(p)))return"";
+ {const sf=ui("sf","alle");if(st.view==="spielplan"&&sf!=="alle"&&!c.some(p=>p!=null&&(sf==="de"?P[p].de:fs().has(p))))return""}
+ const side=(i)=>{const p=c[i],cls=w?(w.p===p?"win":"lose"):"";return`<button class="pl ${i?"r":""} ${cls}" ${p!=null?`data-p="${p}"`:"disabled"}>${pHTML(p,{label:sideLabel(r,k,i)})}</button>`};
+ const key=r+"-"+k,sc=scores[key],av=avgs[key],lv=live[key],both=c[0]!=null&&c[1]!=null,cs=curSes;let mid="",btn="Vorschau ›",cls="";
+ const hm=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Berlin"});
+ if(sc){const[x,y]=sc.split("-").map(Number);mid=`<span class="mid">${upsetKey(key)?'<small class="ups">Überraschung</small>':""}<span class="score"><b class="${x>y?"hi":""}">${x}</b><b class="${y>x?"hi":""}">${y}</b></span><small class="mst">${av?`Ø ${f1(av[0])} · ${f1(av[1])}`:"Beendet"}</small></span>`;btn="Statistik ›";cls="isend"}
+ else if(lv){const[x,y]=lv.split("-");mid=`<span class="mid"><span class="livb"><i class="ld"></i>LIVE ${x}:${y}${legs[key]?` <small class="lgs">Legs ${esc(legs[key].replace("-",":"))}</small>`:""}</span>${av?`<small class="mst">Ø ${f1(av[0])} · ${f1(av[1])}</small>`:""}<small class="mst">${window.UPD?"Stand "+esc(String(window.UPD).split(", ").pop()):""}</small></span>`;btn="Match-Center ›";cls="islive"}
+ else if(!both){mid=`<span class="mid"><small class="mst">Paarung noch offen</small></span>`;btn="";cls="isopen"}
+ else{let txt="";if(cs&&no){const est=new Date(sStart(cs.s).getTime()+(no-1)*cs.dur);const started=new Date()>=sStart(cs.s);
+   const tS=(window.STT||{})[key],eT=tS||(est>new Date()?hm(new Date(Math.round(est/3e5)*3e5)):"");if(started&&!cs.nx){cs.nx=1;txt=`<small class="mst nxt"><i class="ld"></i>Als Nächstes</small>${eT?`<small class="mst">ca. ${eT}</small>`:""}`}else txt=`<small class="mst">${tS?"ca. "+tS:no===1?"Beginn "+cs.s.t:"ca. "+hm(new Date(Math.round(est/3e5)*3e5))}</small>`}
+  mid=`<span class="vs" aria-hidden="true">vs.</span>${txt}${favBar(key)}`}
+ return`<div class="mt ${cls} ${flashK.has(key)?"flash":""} ${rowHl(ids)?"hl":""}"><span class="no">${no}</span>${side(0)}${btn?`<button class="mcb" data-mc="${key}" aria-label="${btn.replace(" ›","")} öffnen">${mid}<span class="mci" aria-hidden="true">${btn}</span></button>`:`<span class="mcb">${mid}</span>`}${side(1)}</div>`}
+function updAge(){const m=String(window.UPD||"").match(/(\d{1,2})\.(\d{1,2})\.(\d{4}),?\s*(\d{1,2}):(\d{2})/);if(!m)return null;const d=new Date(`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}T${m[4].padStart(2,"0")}:${m[5]}:00+01:00`);return isNaN(d)?null:Math.max(0,Math.round((Date.now()-d)/6e4))}
+function freshChip(){const a=updAge(),liveNow=SES.some(s=>sStart(s)<=new Date()&&new Date()<sEnd(s));if(a==null||!liveNow)return"";const t=String(window.UPD).match(/(\d{1,2}:\d{2})/)[1];return`<p class="fresh ${a>25?"old":""}"><i class="ld"></i>Aktualisiert ${t} Uhr${a>=2?" · vor "+a+" Min.":""}</p>`}
+let flashK=new Set();try{const prev=JSON.parse(localStorage.getItem("darts27s")||"null");if(prev)window.__prevS=prev}catch(e){}
+function calcFlash(){const cur={...scores,...Object.fromEntries(Object.entries(live).map(([k,v])=>[k,"L"+v]))};const prev=window.__prevS;flashK=new Set(prev?Object.keys(cur).filter(k=>prev[k]!==cur[k]):[]);window.__prevS=cur;try{localStorage.setItem("darts27s",JSON.stringify(cur))}catch(e){}}
+function vPlan(){const now=new Date(),tk=now.toDateString();
+ if(!st.day||!dates.includes(st.day)){const cur=dates.find(d=>SES.filter(s=>s.d===d).some(s=>sEnd(s)>now));st.day=cur||dates[0]}
+ const strip=dates.map(d=>{const inf=dayInfo(d),past=SES.filter(s=>s.d===d).every(s=>sEnd(s)<now),r=SES.find(s=>s.d===d).r;
+  return`<button class="day ${past?"past":""} ${ld(d).toDateString()===tk?"today":""}" data-d="${d}" aria-pressed="${d===st.day}"><span class="dots">${inf.de?'<span class="dot de" title="Deutsche spielen" role="img" aria-label="Deutsche spielen"></span>':""}${inf.fav?'<span class="dot" title="Deine Spieler"></span>':""}</span><small>${wd(d,{weekday:"short"})}</small><span class="sb">${ld(d).getDate()}.</span><small>${r===34?"3. R / AF":r===1?"1. Runde":r===2?"2. Runde":r===3?"3. Runde":r===4?"Achtelf.":r===5?"Viertelf.":r===6?"Halbf.":"Finale"}</small></button>`}).join("");
+ const ses=SES.map((s,si)=>({s,si})).filter(x=>x.s.d===st.day);
+ const actS=((ses.find(({s})=>sStart(s)<=now&&now<sEnd(s))||ses.find(({s})=>sEnd(s)>now))||{}).s;const cards=ses.map(({s,si})=>{const nowS=sStart(s)<=now&&now<sEnd(s);let body="";
+  const od=order[si];curSes={s,dur:(sEnd(s)-sStart(s))/Math.max(1,(od&&od.length)||(s.m&&s.m.length)||4)};if(od&&od.length){body=od.map((key,i)=>{const[r,k]=key.split("-").map(Number);return matchRow(r,k,i+1)}).join("")||`<p class="note" style="padding:10px 16px">Kein passendes Spiel in dieser Session.</p>`}
+  else if(s.m){body=s.m.map((n,i)=>matchRow(1,DRAW.findIndex(x=>x[0]===n),i+1)).join("")||`<p class="note" style="padding:10px 16px">${ui("sf","alle")==="de"?"Kein Deutscher":"Keiner deiner Spieler"} in dieser Session.</p>`}
+  else{const rr=s.r===34?[3,4]:[s.r];body=`<p class="note" style="padding:10px 16px 0">${s.r===6||s.r===7?"":s.r===5?"Je 2 der 4 Viertelfinals pro Session – Zuordnung folgt. ":"Welche Paarungen in dieser Session laufen, gibt die PDC kurz vorher bekannt. "}${s.r===34?"1 Spiel der 3. Runde, 2 Achtelfinals.":""}</p>`+(s.r>=5?rr.flatMap(r=>roundMatchesOf(r).map(k=>matchRow(r,k,""))).join(""):`<p class="note" style="padding:4px 16px 12px">Alle möglichen Paarungen: ganz unten aufklappen.</p>`)}
+  const act=s===actS&&!nowS,ok=act&&!(window.__oche||(window.__oche=new Set())).has(s.d+s.t);if(ok)window.__oche.add(s.d+s.t);
+  return`<article id="ses-${si}" class="sc ${nowS?"now":""} ${act?"act":""} ${sEnd(s)<=now?"past":""}">${act?`<div class="oche ${ok?"go":""}" aria-hidden="true"><span>Oche · 2,37 m</span></div>`:""}<div class="sch"><span class="sb">${nowS&&(lvNow()||nxNow(s))?"LIVE":s.t}</span><span><b>${esc(rName(s.r))}${nowS?' <span class="live"><i></i>Live</span>':""}</b>${nowS?'<a class="livel" href="https://www.sofascore.com/tournament/darts/international/pdc-world-championship/616" target="_blank" rel="noopener">Live-Ticker ↗</a>':""}<small>${wd(s.d,{weekday:"long",day:"numeric",month:"long"})} · Best of ${RD[s.r===34?3:s.r].bo} Sätze</small></span></div>${body}</article>`}).join("");
+curSes=null;
+ const r0=ses[0].s.r,pool=(r0>=2&&r0<=4)||r0===34?(r0===34?[3,4]:[r0]):[];
+ const poolHTML=/*UMBAU2*/[].map(r=>`<details class="pool"><summary>Alle Paarungen der ${RD[r].n} (${roundMatchesOf(r).length})</summary><p class="note">${RD[r].w} · ergibt sich aus den Ergebnissen</p><div class="sess"><article class="sc">${roundMatchesOf(r).map(k=>matchRow(r,k,k+1)).join("")}</article></div></details>`).join("");
+ const sn=SN,short=k=>sn(DRAW[k][0])+"–"+sn(DRAW[k][2]);
+ const sesTxt=s=>{const si=SES.indexOf(s),od=order[si];if(od&&od.length)return od.map(key=>{const[r,k]=key.split("-").map(Number);const c=cand(r,k);return c.map(p=>p!=null?P[p].last:"?").join("–")}).join(", ");if(s.m)return s.m.map(n=>short(DRAW.findIndex(x=>x[0]===n))).join(", ");return rName(s.r)+" – Paarungen folgen"};
+ const liveS=SES.find(s=>sStart(s)<=now&&now<sEnd(s)),nextS=SES.filter(s=>sStart(s)>now).slice(0,3);
+ const mine=p=>P[p].de||fs().has(p),myNext=/*PATCH8*/SES.flatMap((s,si)=>sEnd(s)>now?sesKeys(si).map(key=>{const[r,k]=key.split("-").map(Number);return{s,r,k,key,c:candOff(r,k)}}):[]).find(x=>x.c.some(p=>p!=null&&mine(p))&&official[x.key]==null);
+ const relX=d=>{const m=Math.round((d-new Date())/6e4);return m>1440?"in "+Math.round(m/1440)+" Tagen":relIn(d)};const lvLine=()=>{const k=Object.keys(live)[0];if(!k)return"";const[r,n]=k.split("-").map(Number),c=cand(r,n);if(c[0]==null||c[1]==null)return"";const[x,y]=live[k].split("-"),a=avgs[k];return`<span class="lvl"><b>${esc(P[c[0]].last)} ${x}:${y} ${esc(P[c[1]].last)}</b>${legs[k]?`<span class="lvi">Legs ${esc(legs[k].replace("-",":"))}</span>`:""}${a?`<span class="lvi">Ø ${f1(a[0])} · ${f1(a[1])}</span>`:""}</span>`};const nxLine=s=>{const N=nxNow(s);return N?`<span class="lvl"><b>${esc(N.a)} – ${esc(N.b)}</b><span class="lvi">Als Nächstes${N.t?" · ca. "+N.t+" Uhr":""}</span></span>`:""};const card=(lab,s,cls)=>`<button class="nxc ${cls||""}" data-d="${s.d}"><span class="sb">${cls==="live"?"LIVE":s.t}</span><span><small>${lab} · ${wd(s.d)}${relX(sStart(s))?" · "+relX(sStart(s)):""} · TV: SPORT1, DAZN</small><span class="t">${cls==="live"&&(lvLine()||nxLine(s))?(lvLine()||nxLine(s)):sesTxt(s).split(", ").map(esc).join("<br>")}</span></span></button>`;
+ const nxHTML=`<div class="nx nx2" aria-label="Als Nächstes">${liveS&&(lvNow()||nxNow(liveS)||!sKeys7(liveS).length)?card("Live",liveS,"live"):nextS[0]?card("Als Nächstes",nextS[0]):""}${myNext&&(st.de||st.fav.length)?`<button class="nxc" data-d="${myNext.s.d}"><span class="sb">${/*PATCH6*/(window.STT||{})[myNext.key]||myNext.s.t}</span><span><small>${st.fav.length?"Deine Spieler / Deutsche":"Nächster Deutscher"} · ${wd(myNext.s.d)}${(window.STT||{})[myNext.key]?" · geplant":""}${relIn(sStart(myNext.s))?" · "+relIn(sStart(myNext.s)):""}</small><span class="t">${esc(myNext.c.map(p=>p!=null?P[p].n:"offen").join(" – "))}</span></span></button>`:""}</div>`;
+ const oldStrip=$("v-spielplan").querySelector(".days"),keep=oldStrip?oldStrip.scrollLeft:null;
+ const sf=ui("sf","alle");let sfHint="";if(sf!=="alle"){const ok=d=>SES.filter(s=>s.d===d&&s.m).some(s=>s.m.some(n=>{const k=DRAW.findIndex(x=>x[0]===n);return[2*k,2*k+1].some(p=>sf==="de"?P[p].de:fs().has(p))}));if(!ok(st.day)){const nd=dates.find(d=>d>st.day&&ok(d))||dates.find(ok);sfHint=`<p class="note sfh">${sf==="de"?"An diesem Tag spielt kein Deutscher":"An diesem Tag spielt keiner deiner Spieler"}${nd?` – <button class="chip" data-d="${nd}">nächster Spieltag: ${wd(nd)} ›</button>`:"."}</p>`}}
+ const jmp=ses.length>1?`<nav class="jump" aria-label="Zu Session springen">${ses.map(({s,si})=>`<button data-jump="ses-${si}" class="${sStart(s)<=now&&now<sEnd(s)?"lv":sEnd(s)<=now?"pa":""}">${s.t}</button>`).join("")}</nav>`:"";
+ $("v-spielplan").innerHTML=nxHTML+freshChip()+seenBanner()+`<div class="sfw">${seg("sf",[["alle","Alle"],["de","Deutsche Spieler"],["fav","Favoriten ★"]],sf,"Filter")}</div>`+sfHint+`<div class="days" role="group" aria-label="Spieltage">${strip}</div>${jmp}<div class="sess tl">${cards}</div>${poolHTML}`;
+ const ds=$("v-spielplan").querySelector(".days"),sel=ds.querySelector('.day[aria-pressed=true]');
+ if(keep!=null)ds.scrollLeft=keep;
+ if(sel){const l=sel.offsetLeft-ds.offsetLeft,r=l+sel.offsetWidth;if(keep==null||l<ds.scrollLeft||r>ds.scrollLeft+ds.clientWidth)ds.scrollLeft=Math.max(0,l-(ds.clientWidth-sel.offsetWidth)/2)}}
+// ---- Turnierbaum ----
+function boxHTML(r,k){const c=cand(r,k),w=W(r,k);let meta="";
+ {/*PATCH8*/const si=sesOf(r,k);if(si!=null)meta=`${wd(SES[si].d)} · ${SES[si].t}`;else if(r>1)meta=RD[r].w}
+ const sc=(scores[r+"-"+k]||"").split("-");return`<div class="bx ${rowHl(c)?"hl":""}"><span class="meta">${esc(meta)}</span>${c.map((p,i)=>`<button ${p==null?"disabled":`data-p="${p}"`} class="${w&&w.p===p?(w.off?"w off":"w"):""}">${pHTML(p,{short:r>=3||innerWidth<760,label:r>1?sideLabel(r,k,i):""})}${sc[1]?`<span class="sb" style="margin-left:auto;font-size:18px">${sc[i]}</span>`:""}</button>`).join("")}</div>`}
+window.bFind=function(name){const p=P.find(x=>x.n.toLowerCase()===String(name).trim().toLowerCase());if(!p)return;const ro=runOf(p.i),r=Math.min(ro.r,7);if(r>=6){st.q=4;st.ui.br=String(Math.min(r-5,3))}else{st.q=p.i>>5;st.ui.br=String(Math.max(0,r-1))}save();render();setTimeout(()=>{const b=document.querySelector(`#v-baum .bx button[data-p="${p.i}"]`);if(b){b.classList.add("found");b.scrollIntoView({block:"center",behavior:"smooth"})}},60)};
+function vBaum(){const q=st.q;let cols="";
+ const colH=(t,sub,arr,last)=>{let body="";if(arr.length===1)body=`<div class="pr one"><div class="bxw">${arr[0]}</div></div>`;else for(let x=0;x<arr.length;x+=2)body+=`<div class="pr"><div class="bxw">${arr[x]}</div><div class="bxw">${arr[x+1]}</div></div>`;return`<div class="col${last?"":" hasn"}"><h3>${t}${sub?`<small>${sub}</small>`:""}</h3><div class="colb">${body}</div></div>`};
+ if(q<4){for(let r=1;r<=5;r++){const per=32>>r,s=q*per,arr=[];for(let k=s;k<s+per;k++)arr.push(boxHTML(r,k));cols+=colH(RD[r].n,`${RD[r].w} · Bo${RD[r].bo}`,arr,r===5)}}
+ else{cols=colH("Viertelfinale",RD[5].w,[0,1,2,3].map(k=>boxHTML(5,k)))+colH("Halbfinale",RD[6].w,[0,1].map(k=>boxHTML(6,k)))+colH("Finale",RD[7].w,[boxHTML(7,0)]);
+  const c=W(7,0);cols+=colH("Weltmeister","",[`<div class="champ"><small class="note">Sid Waddell Trophy</small><div class="sb">${c?esc(P[c.p].n):"?"}</div><small class="note">${c?"offiziell":"noch offen"}</small></div>`],true)}
+ const qn=["Viertel 1 · Littler","Viertel 2 · Humphries","Viertel 3 · van Veen","Viertel 4 · Price","Finaltage"];
+ const n=Object.keys(st.picks).length;
+ const colN=q<4?["1. Runde","2. Runde","3. Runde","Achtelfinale","Viertelfinale"]:["Viertelfinale","Halbfinale","Finale","Sieger"],br=Math.min(+ui("br",0),colN.length-1);
+ cols=cols.replace(/<div class="col( hasn)?">/g,(()=>{let c=0;return(m,h)=>{const i=c++;return`<div class="col${h||""}${i===br?" sel":i===br+1?" sel2":""}">`}})());
+ $("v-baum").innerHTML=`<h2>Turnierbaum</h2>
+ <p class="note bkin">Das Feld ist in vier Bereiche mit je 32 Spielern aufgeteilt. Die vier Bereichssieger spielen Halbfinale und Finale.</p>
+ <div class="bfind"><input class="in" id="bfind" list="bfl" type="search" placeholder="Spieler im Turnierbaum finden …" aria-label="Spieler im Turnierbaum finden" autocomplete="off"><datalist id="bfl">${P.map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist></div>
+ <div class="qsel qmap" role="group" aria-label="Bereich wählen">${[0,1,2,3].map(i=>{const al=P.slice(i*32,i*32+32).filter(p=>!runOf(p.i).out).length;return`<button class="tab qb qb${i}" data-q="${i}" aria-selected="${i===q}"><b>Bereich ${i+1}</b><small>${al===32?"32 Spieler":al+" von 32 dabei"}</small></button>`}).join("")}<button class="tab qf" data-q="4" aria-selected="${q===4}"><b>Halbfinale &amp; Finale</b><small>ab Fr 01.01.</small></button></div>
+ <div class="rsel">${seg("br",colN.map((l,i)=>[String(i),l]),String(br),"Runde")}</div>
+ <div class="bk"><div class="cols">${cols}</div></div>`}
+function autoFill(pref){for(let r=1;r<=7;r++)for(let k=0;k<(128>>r);k++){const key=r+"-"+k;if(official[key]!=null)continue;const c=cand(r,k);if(c[0]==null||c[1]==null)continue;
+ const sc=p=>{const x=P[p];return(pref==="de"&&x.de?-100:0)+(x.seed||64)};st.picks[key]=sc(c[0])<=sc(c[1])?c[0]:c[1]}save();render()}
+// ---- Duell-Rechner ----
+const byName=n=>P.find(p=>p.n.toLowerCase()===String(n).trim().toLowerCase());
+function pathHTML(a,round){let li="";for(let r=1;r<round;r++){const own=a>>(r-1),sibBlock=P.slice(((own^1)<<(r-1)),((own^1)<<(r-1))+(1<<(r-1)));
+  const w=W(r,a>>r),c=cand(r,a>>r),opp=c.find(p=>p!==a&&p!=null&&sibBlock.some(x=>x.i===p));
+  const sP=/*PATCH8*/sesOf(r,a>>r),when=sP!=null&&(r===1||candOff(r,a>>r).includes(a))?`${wd(SES[sP].d)}, ${SES[sP].t}`:RD[r].w;
+  const who=opp!=null?esc(P[opp].n)+(r>1&&!(W(r-1,(opp>>(r-1)))||{}).off?" <small style=\"display:inline\">· laut Tipp</small>":""):sibBlock.length===1?esc(sibBlock[0].n):`Favorit: ${esc(topOf(sibBlock).n)} <small style="display:inline">(einer von ${sibBlock.length})</small>`;
+  li+=`<li class="${w?(w.p===a?"won":"lost"):""}"><b>${RD[r].n}</b><span>${who}<small>${when} · Bo${RD[r].bo}</small></span></li>`}return li}
+let mcKey=null;
+function mcHTML(key){const[r,k]=key.split("-").map(Number),c=cand(r,k),A=c[0]!=null?P[c[0]]:null,B=c[1]!=null?P[c[1]]:null;
+ const nm=i=>{const x=i?B:A;return x?`${x.seed?`<span class="seed">${x.seed}</span>`:""}${esc(x.n)}${x.de?' <span class="de" role="img" aria-label="Deutschland"></span>':""}`:`<span class="note">${esc(sideLabel(r,k,i)||"offen")}</span>`};
+ const si=/*PATCH8*/sesOf(r,k),when=(()=>{/*PATCH3*/if(si==null)return RD[r].w;const s=SES[si],dS=wd(s.d,{weekday:"long",day:"2-digit",month:"2-digit"});if(scores[key])return dS;if(live[key])return dS+" · Live";const od=order[si],keys=od&&od.length?od:(s.m?s.m.map(n=>"1-"+DRAW.findIndex(x=>x[0]===n)):[]),no=keys.indexOf(key)+1;const tS=(window.STT||{})[key];if(no<=1)return tS?`${dS}, ca. ${tS} Uhr`:`${dS}, ${s.t} Uhr`;const now=new Date(),est=new Date(sStart(s).getTime()+(no-1)*(sEnd(s)-sStart(s))/Math.max(1,keys.length||4)),open=keys.slice(0,no-1).filter(q=>!scores[q]).length,hm=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Berlin"});const eT=tS||(est>now?hm(new Date(Math.round(est/3e5)*3e5)):"");if(now>=sStart(s)&&!open)return dS+" · als Nächstes"+(eT?`, ca. ${eT} Uhr`:"");return eT?`${dS}, ca. ${eT} Uhr`:dS+" · in Kürze"})();
+ const sc=scores[key],lv=live[key],av=avgs[key],t=s180[key],co=cop[key];
+ const st2=sc?"Beendet":lv?"Läuft":"Noch nicht gespielt",hc=hco[key];
+ const [x,y]=(sc||lv||"").split("-");
+ const lg=lv&&legs[key]?legs[key].split("-").map(Number):null,setNo=lv?(+x||0)+(+y||0)+1:0;
+ const cell=(v,o,f)=>`<td class="${v!=null&&o!=null&&v>o?"hi":""}">${v!=null?f(v):"–"}</td>`;
+ const sr=(lab,pr,f)=>pr?`<tr>${cell(pr[0],pr[1],f)}<th>${lab}</th>${cell(pr[1],pr[0],f)}</tr>`:"";
+ const row=(lab,pr,f,cls)=>pr?`<tr class="${cls||""}">${cell(pr[0],pr[1],f)}<th>${lab}</th>${cell(pr[1],pr[0],f)}</tr>`:"";
+ const board=(sc||lv?row("Sätze",[+x,+y],String,"big"):"")+(lg?row(`Legs <small>${setNo}. Satz</small>`,lg,String,"lgr"):"")+row("Average",av,fa)+row("180er",t,v=>String(v))+row("Checkout",co,v=>Math.round(v)+" %")+(sc?row("Höchstes Finish",hc,v=>String(v)):"");
+ const ctx=(lab,f)=>{const a=A?f(A):null,b=B?f(B):null;return a==null&&b==null?"":`<tr>${cell(a,b,fa)}<th>${lab}</th>${cell(b,a,fa)}</tr>`};
+ const ctxRows=ctx("WM 2027 bisher Ø",p=>wmOf(p.i).avg)+ctx("Form seit Ende Sept. Ø",p=>{const f=formSum(p.n);return f.l.length?f.avg:null})+ctx("WM 2026 Ø",p=>((HIST[p.n]||{})["2026"]||[])[3]??null);
+ return`<div class="mch"><div><h2 id="mcT" class="mch2">${esc(RD[r].n)} · Best of ${RD[r].bo}</h2><small class="note">${esc(when)}</small></div><button class="btn mcx" data-mcx="1" aria-label="Schließen">✕</button></div>
+ <p class="mcst2">${lv?'<span class="livb"><i class="ld"></i>Läuft</span>':`<span>${esc(st2)}</span>`}${sc&&upsetKey(key)?'<small class="ups">Überraschung</small>':""}${window.UPD&&lv?`<span>Stand ${esc(String(window.UPD).split(", ").pop())}</span>`:""}${sc?"":'<button class="rl" data-reload="1" aria-label="Neu laden" title="Neu laden">↻</button>'}</p>
+ <div class="mcnm"><div class="mcn">${nm(0)}</div><div class="mcn r">${nm(1)}</div></div>
+ ${board?`<table class="mct mcsb"><tbody>${board}</tbody></table>`:'<p class="mcvs">vs.</p>'}${lv&&!av?'<p class="note mcwait">Averages folgen mit der nächsten Aktualisierung.</p>':""}
+ 
+
+
+ ${ctxRows?`<details class="mcmore"><summary>Form &amp; Historie</summary><table class="mct"><tbody>${ctxRows}</tbody></table></details>`:""}<details class="mcmore"><summary>Spielregeln</summary><p class="note mcfmt">1 Satz = Best of 5 Legs · im Entscheidungssatz 2 Legs Vorsprung (bei 5:5 entscheidet ein Sudden-Death-Leg) · jedes Leg 501, Double-Out.</p><p class="note mcfmt">Neue Daten etwa alle 10 Minuten · jeder Wurf im Live-Ticker.</p></details>
+ <a class="btn ${sc?"":"pri "}mcl" href="https://www.sofascore.com/tournament/darts/international/pdc-world-championship/616" target="_blank" rel="noopener">${sc?"Spielverlauf bei Sofascore ↗":"Live-Ticker öffnen ↗"}</a>
+ <details class="mcmore"><summary>Spielerprofile &amp; mehr</summary><div class="acts">${A?`<button class="btn" data-ps="${esc(A.n)}">Profil ${esc(A.last)}</button>`:""}${B?`<button class="btn" data-ps="${esc(B.n)}">Profil ${esc(B.last)}</button>`:""}${A&&B?`<button class="btn" data-qa="${esc(A.n)}" data-qb="${esc(B.n)}" data-go="duell">Vergleichen</button>`:""}${A&&B&&(sc||lv)?`<button class="btn" data-share="${key}">Teilen</button>`:""}</div></details>
+`}
+function openMC(key){mcKey=key;let el=$("mc");if(!el){el=document.createElement("div");el.id="mc";el.className="mcw";el.innerHTML='<div class="mcbg" data-mcx="1"></div><div class="mcd" role="dialog" aria-modal="true" aria-labelledby="mcT" tabindex="-1"></div>';document.body.appendChild(el)}el.querySelector(".mcd").innerHTML=mcHTML(key);el.hidden=false;document.body.classList.add("mcopen");el.querySelector(".mcd").focus()}
+function closeMC(){const el=$("mc");if(el&&!el.hidden){el.hidden=true;document.body.classList.remove("mcopen");const k=mcKey;mcKey=null;const b=document.querySelector(`[data-mc="${k}"]`);b&&b.focus()}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMC()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-reload]"))location.reload()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-mc],[data-mcx]");if(!t)return;e.stopPropagation();if(t.dataset.mcx)return closeMC();openMC(t.dataset.mc)},true);
+function cmpHTML(a,b){const fA=formSum(a.n),fB=formSum(b.n),hA=HIST[a.n]||{},hB=HIST[b.n]||{},wA=wmOf(a.i),wB=wmOf(b.i);const best=h=>{const v=Object.values(h).map(x=>x[4]).filter(x=>x!=null);return v.length?Math.max(...v):null};
+ const row=(lab,x,y)=>`<tr><th>${lab}</th><td class="${x!=null&&(y==null||x>y)?"hi":""}">${x!=null?fa(x):"–"}</td><td class="${y!=null&&(x==null||y>x)?"hi":""}">${y!=null?fa(y):"–"}</td></tr>`;
+ const res=(h)=>h["2026"]?histRes(h["2026"]):"nicht dabei";
+ const head=`<thead><tr><th></th><th>${esc(a.last)}</th><th>${esc(b.last)}</th></tr></thead>`,wmR=wA.avg!=null||wB.avg!=null;
+ const core=(wmR?row("Ø WM 2027",wA.avg,wB.avg):"")+row("Ø Form seit Sept.",fA.l.length?fA.avg:null,fB.l.length?fB.avg:null)+row("Ø WM 2026",(hA["2026"]||[])[3]??null,(hB["2026"]||[])[3]??null);
+ const more=`${wA.t180!=null||wB.t180!=null?`<tr><th>180er WM 2027</th><td class="${(wA.t180??-1)>(wB.t180??-1)?"hi":""}">${wA.t180??"–"}</td><td class="${(wB.t180??-1)>(wA.t180??-1)?"hi":""}">${wB.t180??"–"}</td></tr>`:""}${wA.co!=null||wB.co!=null?row("Checkout-% WM 2027",wA.co,wB.co):""}<tr><th>WM 2026 Ergebnis</th><td>${esc(res(hA))}</td><td>${esc(res(hB))}</td></tr>${row("Bester WM-Ø 2024–26",best(hA),best(hB))}`;
+ return`<div class="cmp"><table>${head}<tbody>${core}</tbody></table><details class="cmore"><summary>Weitere Statistiken</summary><table>${head}<tbody>${more}</tbody></table></details></div>`}
+function vDuell(){const a=byName(st.dA),b=byName(st.dB);let res="";
+ if(a&&b&&a.i!==b.i){const r=meetRound(a.i,b.i),k=a.i>>r;let when=RD[r].w;{/*PATCH8*/const si=sesOf(r,k),co=candOff(r,k);if(si!=null&&(r===1||(co.includes(a.i)&&co.includes(b.i))))when=`${wd(SES[si].d,{weekday:"long",day:"2-digit",month:"2-digit"})}, ${SES[si].t} Uhr`}
+  const c=cand(r,k),real=c.includes(a.i)&&c.includes(b.i);
+  res=`<div class="res"><small class="note">Frühestes Aufeinandertreffen</small><div class="sb">${RD[r].n}</div><p style="margin:4px 0 0;font-size:18px"><b>${esc(a.n)}</b> gegen <b>${esc(b.n)}</b> · ${esc(when)} · Best of ${RD[r].bo} Sätze</p><p class="note" style="margin:6px 0 0">${r===1?"Steht schon fest.":real?"Kommt laut Ergebnissen/Tipps genau so.":`Beide brauchen dafür ${r-1} Sieg${r-1>1?"e":""}.`}</p>
+  </div>${seg("dt",[["vgl","Vergleich"],["weg","Möglicher Turnierweg"]],ui("dt","vgl"),"Ansicht")}${ui("dt","vgl")==="weg"?`<div class="paths"><div class="path"><h3>Weg von ${esc(a.n)}</h3><ol>${pathHTML(a.i,r)||"<li><b>–</b><span>direkt</span></li>"}</ol></div><div class="path"><h3>Weg von ${esc(b.n)}</h3><ol>${pathHTML(b.i,r)||"<li><b>–</b><span>direkt</span></li>"}</ol></div></div>`:cmpHTML(a,b)}`}
+ else res=`<div class="res"><p>Zwei verschiedene Spieler wählen.</p></div>`;
+ if(st.dErr){const q=st.dErr.v.toLowerCase(),sg=P.filter(p=>p.n.toLowerCase().includes(q)||SN(p.n).toLowerCase().startsWith(q.slice(0,3))).slice(0,4);res=`<div class="res derr" role="alert"><p><b>„${esc(st.dErr.v)}“</b> gibt es im WM-Feld nicht.${sg.length?" Meintest du:":" Tippe die ersten Buchstaben und wähle aus der Liste."}</p>${sg.length?`<div class="acts">${sg.map(p=>`<button class="btn" data-fix="${st.dErr.f}" data-name="${esc(p.n)}">${esc(p.n)}</button>`).join("")}</div>`:""}</div>`+res}
+ const quick=[["Luke Littler","Luke Humphries"],["Luke Littler","Gian van Veen"],["Martin Schindler","Niko Springer"],["Ricardo Pietreczko","Gabriel Clemens"],["Michael van Gerwen","Gerwyn Price"]];
+ $("v-duell").innerHTML=`<h2>Duell-Rechner</h2>
+ <datalist id="names">${P.map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist>
+ <div class="duo"><label class="f">Spieler A<input class="in" id="dA" list="names" value="${esc(st.dA)}" autocomplete="off"></label><button class="btn" id="swap" aria-label="Tauschen">⇄</button><label class="f">Spieler B<input class="in" id="dB" list="names" value="${esc(st.dB)}" autocomplete="off"></label></div>
+ <div class="qrow" aria-label="Beispiele"><span class="note">Beispiele:</span>${quick.slice(0,3).map(([x,y])=>`<button class="chip" data-qa="${esc(x)}" data-qb="${esc(y)}">${esc(SN(x))} – ${esc(SN(y))}</button>`).join("")}</div>${res}`}
+// ---- Spieler ----
+const EV=[
+{id:"wgp",n:"World Grand Prix",s:"WGP",d:"28.09.–04.10.",end:"2026-10-04",unit:"Sätze",R:[
+["Finale",[["Luke Humphries",6,4,"Gerwyn Price",93.16,95.37]]],
+["Halbfinale",[["Gerwyn Price",5,2,"Nathan Aspinall",89.90,84.63],["Luke Humphries",5,3,"James Wade",96.83,91.72]]],
+["Viertelfinale",[["Nathan Aspinall",3,0,"Ryan Joyce",105.15,86.36],["Gerwyn Price",3,2,"Jonny Clayton",91.93,83.00],["Luke Humphries",3,0,"Niels Zonneveld",85.91,85.91],["James Wade",3,0,"Gian van Veen",96.71,81.56]]],
+["Achtelfinale",[["Nathan Aspinall",3,0,"Luke Woodhouse",96.27,86.43],["Ryan Joyce",3,0,"Danny Noppert",86.04,85.99],["Gerwyn Price",3,0,"Ross Smith",90.81,91.11],["Jonny Clayton",3,1,"Wessel Nijman",93.08,88.31],["Luke Humphries",3,0,"Jermaine Wattimena",94.11,85.33],["Niels Zonneveld",3,1,"Gary Anderson",85.16,84.58],["Gian van Veen",3,2,"Ryan Searle",85.89,84.79],["James Wade",3,1,"Stephen Bunting",93.20,96.29]]],
+["1. Runde",[["Luke Woodhouse",2,1,"Luke Littler",82.51,82.41],["Nathan Aspinall",2,1,"Kevin Doets",89.20,92.27],["Danny Noppert",2,1,"Niko Springer",88.42,83.58],["Ryan Joyce",2,1,"Michael van Gerwen",85.21,87.10],["Gerwyn Price",2,0,"Sebastian Bialecki",101.61,82.88],["Ross Smith",2,1,"Cameron Menzies",99.54,90.85],["Jonny Clayton",2,1,"Krzysztof Ratajski",85.52,80.85],["Wessel Nijman",2,0,"Rob Cross",82.43,81.02],["Luke Humphries",2,0,"Dave Chisnall",80.41,75.38],["Jermaine Wattimena",2,0,"Chris Dobey",86.55,78.02],["Niels Zonneveld",2,1,"Josh Rock",92.14,94.14],["Gary Anderson",2,1,"Damon Heta",90.11,86.39],["Gian van Veen",2,0,"Dirk van Duijvenbode",85.79,83.30],["Ryan Searle",2,1,"William O'Connor",84.69,91.03],["James Wade",2,1,"Joe Cullen",88.65,83.72],["Stephen Bunting",2,1,"Andrew Gilding",86.26,82.55]]]]},
+{id:"em",n:"European Championship",s:"EM",d:"22.–25.10.",end:"2026-10-25",unit:"Legs",R:[
+["Finale",[["Ross Smith",11,8,"Martin Schindler",92.92,91.49]]],
+["Halbfinale",[["Ross Smith",11,7,"Gerwyn Price",92.55,93.69],["Martin Schindler",11,6,"Krzysztof Ratajski",98.88,93.39]]],
+["Viertelfinale",[["Ross Smith",10,6,"Luke Woodhouse",107.00,103.40],["Gerwyn Price",10,3,"Stephen Bunting",103.00,95.20],["Martin Schindler",10,1,"Jonny Clayton",103.16,98.92],["Krzysztof Ratajski",10,6,"Luke Littler",100.79,99.08]]],
+["Achtelfinale",[["Ross Smith",10,7,"Damon Heta",96.19,90.70],["Luke Woodhouse",10,6,"Gian van Veen",95.34,91.47],["Gerwyn Price",10,4,"Cameron Menzies",95.75,94.66],["Stephen Bunting",10,3,"Kim Huybrechts",96.83,94.99],["Martin Schindler",10,4,"Jermaine Wattimena",90.25,92.05],["Jonny Clayton",10,8,"Josh Rock",98.28,93.15],["Krzysztof Ratajski",10,8,"Kevin Doets",96.95,93.16],["Luke Littler",10,5,"Nathan Aspinall",114.47,105.57]]],
+["1. Runde",[["Ross Smith",6,4,"Karel Sedlacek",91.83,89.81],["Damon Heta",6,5,"James Wade",91.48,96.48],["Gian van Veen",6,4,"Andrew Gilding",95.21,93.62],["Luke Woodhouse",6,3,"Dirk van Duijvenbode",99.11,84.82],["Cameron Menzies",6,3,"Niels Zonneveld",93.75,90.00],["Gerwyn Price",6,2,"Rob Cross",99.26,90.90],["Stephen Bunting",6,5,"Danny Noppert",89.81,90.92],["Kim Huybrechts",6,1,"Ryan Searle",103.81,98.59],["Martin Schindler",6,5,"Wessel Nijman",93.34,89.53],["Jermaine Wattimena",6,3,"Ryan Joyce",87.00,88.65],["Jonny Clayton",6,3,"Niko Springer",96.81,95.76],["Josh Rock",6,1,"Chris Dobey",100.74,87.12],["Krzysztof Ratajski",6,2,"Dave Chisnall",91.21,87.90],["Kevin Doets",6,3,"Michael van Gerwen",97.14,95.70],["Nathan Aspinall",6,3,"Cristo Reyes",92.92,95.30],["Luke Littler",6,3,"William O'Connor",105.05,97.28]]]]},
+{id:"gs",n:"Grand Slam of Darts",s:"GS",d:"14.–22.11.",end:"2026-11-22",unit:"Legs",note:"ab Achtelfinale erfasst",R:[
+["Finale",[["Gerwyn Price",16,11,"Gian van Veen",97.34,94.76]]],
+["Halbfinale",[["Gerwyn Price",16,13,"Kevin Doets",95.03,93.76],["Gian van Veen",16,11,"Michael van Gerwen",98.66,95.47]]],
+["Viertelfinale",[["Kevin Doets",16,7,"Jermaine Wattimena",102.63,100.06],["Gerwyn Price",16,15,"Niko Springer",97.94,97.72],["Michael van Gerwen",16,11,"Tom Sykes",105.84,101.50],["Gian van Veen",16,14,"Nathan Aspinall",95.17,95.54]]],
+["Achtelfinale",[["Jermaine Wattimena",10,8,"Luke Littler",101.70,101.38],["Kevin Doets",10,5,"Cameron Menzies",101.51,91.01],["Gerwyn Price",10,7,"Ryan Searle",103.31,99.34],["Niko Springer",10,8,"Rob Cross",88.59,96.05],["Tom Sykes",10,9,"Luke Humphries",99.32,102.02],["Michael van Gerwen",10,8,"James Wade",103.83,98.21],["Gian van Veen",10,7,"Martin Schindler",101.69,99.93],["Nathan Aspinall",10,7,"Gabriel Clemens",100.72,96.55]]]]},
+{id:"pcf",n:"Players Championship Finals",s:"PCF",d:"27.–29.11.",end:"2026-11-29",unit:"Legs",R:[
+["Finale",[["Martin Schindler",11,8,"Kevin Doets",100.11,96.71]]],
+["Halbfinale",[["Martin Schindler",11,8,"Tommy Morris",97.43,91.15],["Kevin Doets",11,9,"Michael van Gerwen",89.50,93.58]]],
+["Viertelfinale",[["Martin Schindler",10,7,"Niels Zonneveld",100.07,101.62],["Tommy Morris",10,6,"Stephen Bunting",100.17,97.27],["Michael van Gerwen",10,8,"Jonny Clayton",97.33,90.46],["Kevin Doets",10,5,"Mickey Mansell",95.87,92.54]]],
+["Achtelfinale",[["Martin Schindler",10,9,"Gabriel Clemens",92.72,90.26],["Niels Zonneveld",10,6,"Beau Greaves",91.05,87.91],["Stephen Bunting",10,9,"Sebastian Bialecki",99.88,93.51],["Tommy Morris",10,7,"Ryan Searle",90.43,95.96],["Michael van Gerwen",10,3,"Chris Dobey",100.06,94.31],["Jonny Clayton",10,9,"Luke Humphries",97.27,97.97],["Kevin Doets",10,7,"Maik Kuivenhoven",90.04,89.56],["Mickey Mansell",10,7,"Kim Huybrechts",89.81,85.90]]],
+["2. Runde",[["Gabriel Clemens",6,3,"Henry Coates",95.75,95.42],["Martin Schindler",6,5,"Cameron Menzies",96.72,92.74],["Beau Greaves",6,4,"Rob Owen",88.70,87.48],["Niels Zonneveld",6,3,"Michael Smith",95.12,90.89],["Stephen Bunting",6,2,"Luke Woodhouse",104.71,94.46],["Sebastian Bialecki",6,4,"Jeffrey de Graaf",95.41,92.10],["Ryan Searle",6,3,"Jermaine Wattimena",104.13,97.62],["Tommy Morris",6,5,"James Hurrell",99.80,95.36],["Chris Dobey",6,2,"Joe Cullen",98.70,93.05],["Michael van Gerwen",6,2,"Darius Labanauskas",95.24,94.08],["Luke Humphries",6,3,"Damon Heta",106.48,102.66],["Jonny Clayton",6,4,"Danny Noppert",107.10,100.67],["Kevin Doets",6,3,"Justin Hood",103.61,94.04],["Maik Kuivenhoven",6,4,"Dirk van Duijvenbode",88.91,93.55],["Kim Huybrechts",6,3,"Bradley Brooks",93.43,90.83],["Mickey Mansell",6,5,"Karel Sedlacek",95.19,92.12]]],
+["1. Runde",[["Henry Coates",6,3,"Wessel Nijman",93.73,110.56],["Gabriel Clemens",6,4,"Dave Chisnall",93.20,87.99],["Martin Schindler",6,4,"Charlie Manby",100.20,96.77],["Cameron Menzies",6,3,"Mensur Suljovic",108.90,102.45],["Beau Greaves",6,3,"Christian Kist",89.63,86.44],["Rob Owen",6,5,"Tom Bissell",90.50,90.29],["Michael Smith",6,3,"Ross Smith",99.26,90.05],["Niels Zonneveld",6,4,"Niko Springer",90.89,90.93],["Luke Woodhouse",6,4,"Alexander Merkx",100.50,88.80],["Stephen Bunting",6,5,"Max Hopp",86.38,80.79],["Sebastian Bialecki",6,4,"Gerwyn Price",95.61,95.54],["Jeffrey de Graaf",6,4,"Gian van Veen",91.66,91.18],["Jermaine Wattimena",6,5,"Keane Barry",94.13,92.77],["Ryan Searle",6,1,"Brendan Dolan",95.47,90.73],["James Hurrell",6,0,"William O'Connor",93.94,90.77],["Tommy Morris",6,3,"Callan Rydz",89.96,91.89],["Chris Dobey",6,4,"Mike De Decker",94.97,92.46],["Joe Cullen",6,3,"Richard Veenstra",102.02,88.21],["Darius Labanauskas",6,1,"Cristo Reyes",94.35,91.42],["Michael van Gerwen",6,3,"Connor Scutt",89.35,86.16],["Luke Humphries",6,3,"Darryl Pilgrim",93.32,87.22],["Damon Heta",6,4,"Krzysztof Ratajski",96.81,102.92],["Danny Noppert",6,2,"Scott Williams",98.10,90.41],["Jonny Clayton",6,4,"Tom Sykes",96.40,90.83],["Kevin Doets",6,1,"Ritchie Edhouse",107.34,99.16],["Justin Hood",6,4,"James Wade",91.08,90.70],["Dirk van Duijvenbode",6,4,"Alan Soutar",87.06,88.13],["Maik Kuivenhoven",6,4,"Daryl Gurney",85.85,83.01],["Bradley Brooks",6,5,"Andrew Gilding",94.73,94.84],["Kim Huybrechts",6,2,"Joe Hunt",94.24,92.58],["Karel Sedlacek",6,4,"Gary Anderson",94.20,89.11],["Mickey Mansell",6,5,"Rob Cross",90.61,87.09]]]]}];
+
+// ---- Form: Ergebnisse der letzten Wochen ----
+const FORM={};
+EV.forEach((e,ei)=>{const n=e.R.length;e.R.slice().reverse().forEach(([rn,ms],ri)=>ms.forEach(([a,sa,sb,b,aa,ab])=>{
+ [[a,b,sa,sb,aa,ab,true],[b,a,sb,sa,ab,aa,false]].forEach(([me,op,x,y,am,ao,win])=>{(FORM[me]=FORM[me]||[]).push({ei,ri,rn,op,x,y,am,ao,win})})}))});
+Object.values(FORM).forEach(l=>l.sort((p,q)=>p.ei-q.ei||p.ri-q.ri));
+const formSum=n=>{const l=FORM[n]||[];const w=l.filter(m=>m.win).length,avg=l.length?l.reduce((t,m)=>t+m.am,0)/l.length:0,best=l.reduce((t,m)=>Math.max(t,m.am),0);
+ const titles=l.filter(m=>m.win&&m.rn==="Finale").length;return{l,w,lo:l.length-w,avg,best,titles}};
+const fmtA=v=>v.toFixed(2).replace(".",",");
+function evResult(n,ei){const l=(FORM[n]||[]).filter(m=>m.ei===ei);if(!l.length)return null;const last=l[l.length-1];return last.win&&last.rn==="Finale"?"Sieger":last.win?"weiter":last.rn==="Finale"?"Finale":"Aus: "+last.rn}
+function wmOf(i){const ms=[];for(const key of Object.keys(scores)){const[r,k]=key.split("-").map(Number);if((i>>r)!==k)continue;const c=cand(r,k),sd=c.indexOf(i);if(sd<0)continue;const[x,y]=scores[key].split("-").map(Number),av=avgs[key],o=c[1-sd];ms.push({r,op:o!=null?P[o].n:"?",me:sd?y:x,them:sd?x:y,am:av?av[sd]:null,ao:av?av[1-sd]:null,t:s180[key]?s180[key][sd]:null,c:cop[key]?cop[key][sd]:null})}ms.sort((a,b)=>a.r-b.r);const a=ms.filter(m=>m.am!=null),t=ms.filter(m=>m.t!=null),c=ms.filter(m=>m.c!=null);return{ms,avg:a.length?a.reduce((x,m)=>x+m.am,0)/a.length:null,t180:t.length?t.reduce((x,m)=>x+m.t,0):null,co:c.length?c.reduce((x,m)=>x+m.c,0)/c.length:null}}
+function vSpieler(){const q=(st.pq||"").toLowerCase().trim();
+const wmLive=()=>Object.keys(avgs).length>0;const wv=x=>wmLive()?x.wm.avg:((HIST[x.p.n]||{})["2026"]||[])[3]??null;
+ const pf=ui("pf","alle"),pt=ui("pt","ueb");
+ const list=P.filter(p=>(!q||p.n.toLowerCase().includes(q))&&(!st.onlyFav||fs().has(p.i))&&(pf!=="de"||p.de)&&(pf!=="fav"||fs().has(p.i))).map(p=>({p,f:formSum(p.n),wm:wmOf(p.i)}))
+  .sort((a,b)=>st.psort==="wm"?((wv(b)??-1)-(wv(a)??-1)||(a.p.seed||99)-(b.p.seed||99)):st.psort==="form"?(b.f.w-a.f.w||b.f.avg-a.f.avg):((a.p.seed||99)-(b.p.seed||99)||a.p.n.localeCompare(b.p.n)));
+ const sel=byName(st.pSel)||byName("Martin Schindler"),f=formSum(sel.n),l=f.l,k=sel.i>>1,si=r1Ses[k],opp=P[sel.i^1];
+ let alive=true,reach=0;for(let r=1;r<=7;r++){const w=W(r,sel.i>>r);if(!w)break;if(w.p===sel.i)reach=r;else{alive=false;break}}
+ const reachTxt=reach===0?(alive?"":"raus in der 1. Runde"):reach===7?"Weltmeister":`${alive?"weiter nach":"raus nach"} ${RD[reach].n}`;
+ const strip=l.slice(-8).map(m=>`<span class="fs ${m.win?"w":"l"}" title="${esc(EV[m.ei].s+" "+m.rn+" gegen "+m.op)}"><b>${m.win?"S":"N"}</b><i>${m.x}:${m.y}</i></span>`).join("");
+ const evList=EV.map((e,ei)=>[e,ei]).reverse().filter(([e,ei])=>l.some(m=>m.ei===ei));
+ const evRows=evList.map(([e,ei],n)=>{const ms=l.filter(m=>m.ei===ei),res=evResult(sel.n,ei);
+  return`<details class="fev"><summary class="feh"><span class="fed mono">${e.d}</span><b>${esc(e.n)}</b><span class="fer ${res==="Sieger"?"champ1":res==="Finale"?"fin":""}">${esc(res)}</span></summary>
+  ${ms.map(m=>`<div class="fm"><span class="frn">${esc(m.rn)}</span><button class="pl" data-ps="${esc(m.op)}">${esc(m.op)}</button><span class="score"><b class="${m.win?"hi":""}">${m.x}</b><b class="${m.win?"":"lo"}">${m.y}</b></span><span class="favg mono">Ø ${fmtA(m.am)} <small>/ ${fmtA(m.ao)}</small></span></div>`).join("")}</details>`}).join("");
+ const missing=EV.filter((e,ei)=>!l.some(m=>m.ei===ei)).map(e=>e.s).join(", ");
+ const hh=HIST[sel.n]||{},h26=hh["2026"];
+ const kpis=l.length?`<div class="ftop"><div class="fstats"><div class="fkpi"><span>Bilanz seit Ende Sept.</span><strong class="mono">${f.w}–${f.lo}</strong></div><div class="fkpi"><span>Ø Average</span><strong class="mono">${fmtA(f.avg)}</strong></div><div class="fkpi"><span>Bester Ø</span><strong class="mono">${fmtA(f.best)}</strong></div><div class="fkpi"><span>Titel</span><strong class="mono">${f.titles}</strong></div></div></div>`:`<p class="note" style="margin-top:12px">Seit Ende September keine Spiele bei den großen TV-Turnieren erfasst.</p>`;
+ let tab="";
+ if(pt==="wm"){const w=wmOf(sel.i);tab=(w.ms.length?`<div class="fev wmev"><div class="feh"><span class="fed mono">WM</span><b>WM 2027 – bisher</b><span class="fer">${[w.avg!=null?"Turnier-Ø "+fa(w.avg):"",w.t180!=null?w.t180+"× 180":"",w.co!=null?"CO "+fa(w.co)+" %":""].filter(Boolean).join(" · ")}</span></div>${w.ms.map(m=>`<div class="fm"><span class="frn">${esc(RD[m.r].n)}</span><button class="pl" data-ps="${esc(m.op)}">${esc(m.op)}</button><span class="score"><b class="${m.me>m.them?"hi":""}">${m.me}</b><b class="${m.me>m.them?"":"lo"}">${m.them}</b></span><span class="favg mono">${m.am!=null?`Ø ${fa(m.am)} <small>/ ${fa(m.ao)}</small>`:""}${m.t!=null?` <small>· ${m.t}×180</small>`:""}${m.c!=null?` <small>· CO ${Math.round(m.c)}%</small>`:""}</span></div>`).join("")}</div>`:`<p class="note" style="margin:12px 0">Noch kein WM-Spiel gespielt.</p>`)}
+ else if(pt==="form"){tab=l.length?`<div class="fstrip fstrip2"><span class="note">Letzte Spiele · älter → neuer</span><div>${strip}</div></div><p class="slab" style="margin-top:14px">Turnierverlauf · antippen zum Aufklappen</p><div class="fevs">${evRows}</div>${missing?`<p class="note">Nicht dabei bzw. nicht erfasst: ${esc(missing)}</p>`:""}`:`<p class="note" style="margin-top:12px">Seit Ende September keine Spiele bei den großen TV-Turnieren erfasst (WGP, EM, Grand Slam ab Achtelfinale, PCF).</p>`}
+ else if(pt==="hist"){tab=`<div class="hist">${[2026,2025,2024].map(y=>{const v=hh[y],lab=`WM ${y-1}/${String(y).slice(2)}`;if(!v)return`<div class="hr"><span class="mono">${lab}</span><span class="note">nicht dabei</span><span></span><span></span></div>`;return`<div class="hr"><span class="mono">${lab}</span><span>${esc(histRes(v))} <small class="note">${v[1]}–${v[2]}</small></span><span class="mono">${v[3]!=null?"Ø "+fa(v[3]):"–"}</span><span class="mono note">${v[4]!=null?"bester "+fa(v[4]):""}</span></div>`}).join("")}<p class="note">Ø = Schnitt seiner Spiel-Averages (3-Dart) · Quelle: WM-Turnierseiten 2024–2026</p></div>`}
+ else{tab=kpis+(h26?`<p class="note" style="margin:10px 0 0">Letzte WM (2026): ${esc(histRes(h26))}${h26[3]!=null?" · Ø "+fa(h26[3]):""}</p>`:`<p class="note" style="margin:10px 0 0">Bei der letzten WM nicht dabei.</p>`)}
+ $("v-spieler").innerHTML=`<h2>Spieler &amp; Form</h2>
+ <div class="pg fg ${ui("pv","list")==="prof"?"prof":""}"><div><input class="in" id="pq" type="search" placeholder="Spieler suchen …" value="${esc(st.pq||"")}" aria-label="Spieler suchen">
+ ${seg("pf",[["alle","Alle"],["de","Deutsche Spieler"],["fav","Favoriten ★"]],pf,"Filter")}
+ <div class="psort" role="group" aria-label="Sortierung"><button class="vt" data-psort="seed" aria-selected="${st.psort!=="form"&&st.psort!=="wm"}">Setzliste</button><button class="vt" data-psort="form" aria-selected="${st.psort==="form"}">Beste Form</button><button class="vt" data-psort="wm" aria-selected="${st.psort==="wm"}">Turnier-Ø</button></div>${st.psort==="wm"?`<p class="note" style="margin:8px 0 0">${wmLive()?"Turnier-Ø der laufenden WM.":"Bis zum Start der WM 2027: Turnier-Ø der WM 2026."}</p>`:""}
+ <div class="plist">${list.map(({p,f,wm})=>`<button data-ps="${esc(p.n)}" aria-pressed="${p.i===sel.i}"><span class="fl">${pHTML(p.i)}</span><span class="fwl mono">${st.psort==="wm"?(wv({p,wm})!=null?fa(wv({p,wm})):"–"):f.l.length?f.w+"–"+f.lo:""}</span></button>`).join("")||`<p class="note" style="padding:12px">${pf==="fav"?"Noch keine. Im Profil auf ★ tippen.":"Niemand gefunden."}</p>`}</div></div>
+ <div class="res fcard"><button class="back" data-seg="pv" data-val="list">‹ Zur Spielerliste</button><div class="ph"><div><small class="note">${sel.seed?"WM-Setzplatz "+sel.seed:"WM ungesetzt"}${sel.de?" · Deutschland":""} · ${["Viertel 1","Viertel 2","Viertel 3","Viertel 4"][sel.i>>5]}</small><div class="sb">${esc(sel.n)}</div></div><button class="star" id="star" aria-pressed="${fs().has(sel.i)}" aria-label="Zu meinen Spielern">★</button></div>
+ ${(()=>{const w=wmOf(sel.i),run=runOf(sel.i);if(!w.ms.length)return`<p class="first">Erstes WM-Spiel: <b>${si!=null?wd(SES[si].d,{weekday:"long",day:"2-digit",month:"2-digit"})+", Session "+SES[si].t+" Uhr":""}</b> gegen <button class="pl inl" data-ps="${esc(opp.n)}">${esc(opp.n)}</button>${opp.seed?" ("+opp.seed+")":""}</p>`;const m=w.ms[w.ms.length-1],kk=sel.i>>run.r,cc=candOff(run.r,kk),o2=cc.find(x=>x!=null&&x!==sel.i);return`<p class="first">Letztes WM-Spiel: <b>${m.me}:${m.them}</b> gegen <button class="pl inl" data-ps="${esc(m.op)}">${esc(m.op)}</button> (${esc(RD[m.r].n)})<br>${run.champ?"<b>Weltmeister!</b>":run.out?`<span class="note">Ausgeschieden in der ${esc(RD[run.r].n)}</span>`:`Nächstes: <b>${esc(RD[run.r].n)}</b>${o2!=null?` gegen <button class="pl inl" data-ps="${esc(P[o2].n)}">${esc(P[o2].n)}</button>`:""} · ${esc((()=>{/*PATCH8*/const s2=sesOf(run.r,kk);return s2!=null?wd(SES[s2].d,{weekday:"long",day:"2-digit",month:"2-digit"})+", Session "+SES[s2].t+" Uhr":RD[run.r].w})())}`}</p>`})()}
+ ${seg("pt",[["ueb","Überblick"],["wm","Aktuelle WM"],["form","Form"],["hist","Historie"]],pt,"Profil")}
+ <div class="ptab">${tab}</div>
+ <div class="acts"><button class="btn" id="toDuel">Spieler vergleichen</button><button class="btn" id="toBaum">Im Turnierbaum ansehen</button></div></div></div>`;
+ const i=$("pq");i.oninput=()=>{st.pq=i.value;save();const pos=i.selectionStart;vSpieler();const j=$("pq");j.focus();j.setSelectionRange(pos,pos)}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-psort]");if(t){st.psort=t.dataset.psort;save();vSpieler()}});
+// ---- WM in Zahlen, Überraschungen, Preisgeld ----
+const PRIZE=[0,15000,25000,35000,60000,100000,200000,400000],CHAMP=1e6;
+const gbp=v=>"£"+v.toLocaleString("de-DE");
+const REC=[["avg","Höchster Match-Average",114.05,"Michael van Gerwen, Halbfinale 2017"],["p180","Meiste 180er eines Spielers in einer WM",83,"Michael Smith, 2022"],["m180","Meiste 180er eines Spielers in einem Spiel",24,"Peter Wright und Michael Smith, 2022"],["t180","Meiste 180er im ganzen Turnier",1127,"WM 2026"]];
+function allMatches(){const out=[];for(const key of Object.keys(scores)){const[r,k]=key.split("-").map(Number),c=cand(r,k);if(c[0]==null||c[1]==null)continue;const[x,y]=scores[key].split("-").map(Number);out.push({key,r,k,a:c[0],b:c[1],x,y,w:x>y?c[0]:c[1],l:x>y?c[1]:c[0],av:avgs[key],t:s180[key],co:cop[key],hc:hco[key]})}return out.sort((m,n)=>m.r-n.r||m.k-n.k)}
+function upsetOf(m){const ws=P[m.w].seed||0,ls=P[m.l].seed||0;if(!ls)return 0;if(!ws)return 40-ls;return ws-ls>=8?ws-ls:0}
+function favBar(){return""}
+function favUpset(){return false}
+function upsetKey(key){if(favUpset(key))return 1;const sc=scores[key];if(!sc)return 0;const[r,k]=key.split("-").map(Number),c=cand(r,k);if(c[0]==null||c[1]==null)return 0;const[x,y]=sc.split("-").map(Number);return upsetOf({w:x>y?c[0]:c[1],l:x>y?c[1]:c[0]})}
+function candOff(r,k){if(r===1)return[2*k,2*k+1];const a=official[(r-1)+"-"+2*k],b=official[(r-1)+"-"+(2*k+1)];return[a??null,b??null]}
+function runOf(i){for(let r=1;r<=7;r++){const k=i>>r,o=official[r+"-"+k];if(o==null)return{r,out:false,prize:PRIZE[r]};if(o!==i)return{r,out:true,prize:PRIZE[r]}}return{r:8,out:false,champ:true,prize:CHAMP}}
+function relIn(d){const m=Math.round((d-new Date())/6e4);if(m<0||m>1440)return"";if(m<60)return"in "+m+" Min";const h=Math.floor(m/60);return"in "+h+" Std"+(m%60?" "+(m%60)+" Min":"")}
+function vZahlen(){const ms=allMatches(),n=ms.length,pl={};
+ const add=(i,av,t,co,hc)=>{const o=pl[i]||(pl[i]={i,av:[],t:0,tn:0,co:[],hc:0,mt:0});if(av!=null)o.av.push(av);if(t!=null){o.t+=t;o.tn++;o.mt=Math.max(o.mt,t)}if(co!=null)o.co.push(co);if(hc!=null)o.hc=Math.max(o.hc,hc)};
+ ms.forEach(m=>{const g=(a,j)=>a?a[j]:null;add(m.a,g(m.av,0),g(m.t,0),g(m.co,0),g(m.hc,0));add(m.b,g(m.av,1),g(m.t,1),g(m.co,1),g(m.hc,1))});
+ const L=Object.values(pl),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const sides=ms.flatMap(m=>[0,1].map(j=>({m,i:j?m.b:m.a,o:j?m.a:m.b,av:m.av?m.av[j]:null,t:m.t?m.t[j]:null,hc:m.hc?m.hc[j]:null})));
+ const allAv=sides.map(x=>x.av).filter(v=>v!=null),tot180=sides.reduce((a,x)=>a+(x.t||0),0),c100=allAv.filter(v=>v>=100).length;
+ const hcTop=sides.filter(x=>x.hc!=null).sort((a,b)=>b.hc-a.hc)[0];
+ const bestAv=sides.filter(x=>x.av!=null).sort((a,b)=>b.av-a.av),topP180=L.filter(o=>o.tn).sort((a,b)=>b.t-a.t),topM180=sides.filter(x=>x.t!=null).sort((a,b)=>b.t-a.t)[0];
+ const tile=(lab,val,sub)=>`<div class="zt"><span>${lab}</span><strong class="mono">${val}</strong>${sub?`<small>${sub}</small>`:""}</div>`;
+ const zero=ms.filter(m=>Math.min(m.x,m.y)===0).length,dec=ms.filter(m=>m.x+m.y===RD[m.r].bo).length,alive=128-new Set(ms.map(m=>m.l)).size;
+ const tiles=`<div class="ztiles z8">${tile("Spiele",`${n}<small>/127</small>`)}${tile("Im Rennen",`${alive}<small>/128</small>`)}${tile("180er gesamt",tot180?`<span class="sign">${tot180}</span>`:"–",tot180?`Rekord ${REC[3][2].toLocaleString("de-DE")}`:"")}${tile("Turnier-Ø",allAv.length?fa(mean(allAv)):"–")}${tile("100+-Averages",allAv.length?c100:"–")}${tile("Bester Match-Ø",bestAv[0]?fa(bestAv[0].av):"–",bestAv[0]?esc(P[bestAv[0].i].last):"")}${tile("Höchstes Finish",hcTop?hcTop.hc:"–",hcTop?esc(P[hcTop.i].last):"")}${tile("Zu-null-Siege",n?zero:"–")}${tile("Entscheidungssätze",n?dec:"–")}</div>`;
+ const cur={avg:bestAv[0]?[bestAv[0].av,P[bestAv[0].i].n]:null,p180:topP180[0]?[topP180[0].t,P[topP180[0].i].n]:null,m180:topM180?[topM180.t,P[topM180.i].n]:null,t180:tot180?[tot180,"alle Spieler"]:null};
+ const recRows=REC.map(([id,lab,rv,who])=>{const c=cur[id],pc=c?Math.min(100,c[0]/rv*100):0,fmt=v=>id==="avg"?fa(v):Number(v).toLocaleString("de-DE"),br=c&&c[0]>=rv;return`<div class="zr ${br?"brk":""}"><div class="zrh"><b>${lab}</b><span class="mono">${c?fmt(c[0]):"–"} <small>/ ${fmt(rv)}</small></span></div><div class="zbar"><i style="width:${pc.toFixed(1)}%"></i></div><small class="note">${br?"<b>Neuer Rekord!</b> ":""}${c&&id!=="t180"?"Bisher: "+esc(c[1])+" · ":""}Rekord: ${esc(who)}</small></div>`}).join("");
+ const N=ui("r10","5")==="10"?10:5;const li=(arr,f)=>arr.length?`<ol class="zl">${arr.slice(0,N).map(f).join("")}</ol>`:`<p class="note">Noch keine Daten – füllt sich nach den ersten Spielen.</p>`;
+ const pb=i=>`<button class="pl inl" data-ps="${esc(P[i].n)}">${esc(P[i].n)}</button>${P[i].de?' <span class="de" role="img" aria-label="Deutschland">DE</span>':""}`;
+ const lAv=li(bestAv,x=>`<li><span>${pb(x.i)} <small class="note">gegen ${esc(P[x.o].last)} · ${esc(RD[x.m.r].n)}</small></span><b class="mono">${fa(x.av)}</b></li>`);
+ const l180=li(topP180,o=>`<li><span>${pb(o.i)} <small class="note">${o.tn} Spiel${o.tn>1?"e":""}</small></span><b class="mono">${o.t}</b></li>`);
+ const lT=li(L.filter(o=>o.av.length).sort((a,b)=>mean(b.av)-mean(a.av)),o=>`<li><span>${pb(o.i)} <small class="note">${o.av.length} Spiel${o.av.length>1?"e":""}</small></span><b class="mono">${fa(mean(o.av))}</b></li>`);
+ const lCo=li(L.filter(o=>o.co.length).sort((a,b)=>mean(b.co)-mean(a.co)),o=>`<li><span>${pb(o.i)} <small class="note">${o.co.length} Spiel${o.co.length>1?"e":""}</small></span><b class="mono">${fa(mean(o.co))} %</b></li>`);
+ const ups=ms.map(m=>({m,u:upsetOf(m)})).filter(x=>x.u).sort((a,b)=>b.u-a.u);
+ const upsL=c=>`<div class="zups">${ups.slice(0,c).map(({m})=>`<button class="zup" data-mc="${m.key}"><small class="note">${esc(RD[m.r].n)}</small><span><b>${esc(P[m.w].n)}</b>${P[m.w].seed?` <span class="seed">${P[m.w].seed}</span>`:" <small class=\"note\">ungesetzt</small>"} schlägt <b>${esc(P[m.l].n)}</b> <span class="seed">${P[m.l].seed}</span></span><span class="mono">${Math.max(m.x,m.y)}:${Math.min(m.x,m.y)}</span></button>`).join("")}</div>`;const upsHTML=ups.length?upsL(3)+(ups.length>3?`<details class="pool"><summary>Alle Überraschungen (${ups.length})</summary>${upsL(20)}</details>`:""):`<p class="note">Noch keine. Sobald ein Gesetzter gegen einen klar Schwächeren verliert, steht es hier – die größte Überraschung zuerst.</p>`;
+ const de=P.filter(p=>p.de).map(p=>({p,run:runOf(p.i)})).sort((a,b)=>(a.run.out-b.run.out)||(b.run.r-a.run.r)||((a.p.seed||99)-(b.p.seed||99)));
+ const deRows=de.map(({p,run})=>{const k=p.i>>run.r,c=candOff(run.r,k),opp=c.find(x=>x!=null&&x!==p.i),si=/*PATCH8*/sesOf(run.r,k);
+  const nxt=run.champ?"Weltmeister!":run.out?`raus in ${esc(RD[run.r].n)}`:`${esc(RD[run.r].n)}${opp!=null?" gegen "+esc(P[opp].n):""} · ${si!=null?esc(wd(SES[si].d)+", "+SES[si].t)+(relIn(sStart(SES[si]))?" · "+relIn(sStart(SES[si])):""):esc(RD[run.r].w)}`;
+  return`<div class="zde ${run.out?"out":""}"><span>${pb(p.i)}${p.seed?` <span class="seed">${p.seed}</span>`:""}</span><span class="st">${run.out?"":'<i class="ok"></i>'}${nxt}</span><span class="mono pz">${gbp(run.prize)}${run.out||run.champ?"":" <small>sicher</small>"}</span></div>`}).join("");
+ const left=P.filter(p=>!runOf(p.i).out).length;
+ const nineHTML=nine.length?`<ol class="zl">${nine.map(x=>{const[r]=x.k.split("-").map(Number);return`<li><span><b>${esc(x.p)}</b> <small class="note">${esc(RD[r].n)}</small></span><button class="btn" data-mc="${x.k}" style="min-height:30px;padding:0 8px">Spiel ›</button></li>`}).join("")}</ol>`:`<p class="note">Noch kein Neun-Darter bei dieser WM. Bisher gab es bei allen Weltmeisterschaften zusammen 16 – der erste 2009 von Raymond van Barneveld.</p>`;
+
+ /*UMBAU1 Statistik*/const ag={};ms.forEach(m=>[0,1].forEach(j=>{const i=j?m.b:m.a,o=ag[i]||(ag[i]={i,sp:0,w:0,sw:0,sl:0,av:[],best:null,t:0,tn:0,co:[],hc:null});o.sp++;const me=j?m.y:m.x,op=j?m.x:m.y;if(me>op)o.w++;o.sw+=me;o.sl+=op;const av=m.av?m.av[j]:null;if(av!=null){o.av.push(av);o.best=o.best==null?av:Math.max(o.best,av)}const t=m.t?m.t[j]:null;if(t!=null){o.t+=t;o.tn++}const co=m.co?m.co[j]:null;if(co!=null)o.co.push(co);const hc=m.hc?m.hc[j]:null;if(hc!=null)o.hc=o.hc==null?hc:Math.max(o.hc,hc)}));
+ const AG=Object.values(ag),mn=a=>a.length?mean(a):null,ts=ui("ts","av");
+ const kf={av:o=>mn(o.av),best:o=>o.best,t:o=>o.t,tpm:o=>o.tn?o.t/o.tn:null,co:o=>mn(o.co),hc:o=>o.hc,sets:o=>o.sw-o.sl,sp:o=>o.sp*100+o.w};
+ const AGs=AG.slice().sort((a,b)=>((kf[ts](b)??-1e9)-(kf[ts](a)??-1e9))||(b.w-a.w));
+ const TT={sp:"Spiele · Siege",sets:"Gewonnene : verlorene Sätze",av:"3-Dart-Average über alle WM-Spiele",best:"Bester Average in einem Spiel",t:"180er gesamt",tpm:"180er pro Spiel",co:"Checkout-Quote: getroffene Doppel in Prozent",hc:"Höchstes Finish"};const th=(k,l)=>`<th class="${ts===k?"on":""}" title="${TT[k]}"><button data-seg="ts" data-val="${k}">${l}${ts===k?" ▾":""}</button></th>`;
+ const rf=ui("rf","alle"),AGf=AGs.filter(o=>rf==="de"?P[o.i].de:rf==="fav"?fs().has(o.i):true);const tabHTML=AGf.length?`<div class="ztw"><table class="ztab"><thead><tr><th>#</th><th>Spieler</th>${th("sp","Sp · S")}${th("sets","Sätze")}${th("av","Ø")}${th("best","Bester Ø")}${th("t","180er")}${th("tpm","180/Sp")}${th("co","Checkout")}${th("hc","Finish")}</tr></thead><tbody>${AGf.map((o,x)=>`<tr><td class="mono">${x+1}</td><td>${pb(o.i)}${P[o.i].seed?` <span class="seed">${P[o.i].seed}</span>`:""}${runOf(o.i).out?"":' <i class="ok" title="noch dabei"></i>'}</td><td class="mono">${o.sp} · ${o.w}</td><td class="mono">${o.sw}:${o.sl}</td><td class="mono">${o.av.length?fa(mn(o.av)):"–"}</td><td class="mono">${o.best!=null?fa(o.best):"–"}</td><td class="mono">${o.tn?o.t:"–"}</td><td class="mono">${o.tn?f1(o.t/o.tn):"–"}</td><td class="mono">${o.co.length?f1(mn(o.co))+" %":"–"}</td><td class="mono">${o.hc??"–"}</td></tr>`).join("")}</tbody></table></div><p class="note">${AGf.length} Spieler · Spaltenkopf antippen sortiert · Ø = 3-Dart-Average über alle Spiele · Sp · S = Spiele · Siege · ✓-Punkt = noch im Turnier</p>`:`<p class="note">${AG.length?(rf==="fav"?"Noch keine Favoriten markiert – im Spielerprofil ★ antippen.":"Keine Spieler für diesen Filter."):"Noch keine Spiele."}</p>`;
+ const kv=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,pct=(a,b)=>b?Math.round(a/b*100)+" %":"–";
+ const wAv=ms.filter(m=>m.av),hiW=wAv.filter(m=>(m.x>m.y?m.av[0]:m.av[1])>(m.x>m.y?m.av[1]:m.av[0])).length;
+ const wv=(m,arr)=>arr?(m.x>m.y?arr[0]:arr[1]):null,lv=(m,arr)=>arr?(m.x>m.y?arr[1]:arr[0]):null;
+ const wA=ms.map(m=>wv(m,m.av)).filter(v=>v!=null),lA=ms.map(m=>lv(m,m.av)).filter(v=>v!=null),wC=ms.map(m=>wv(m,m.co)).filter(v=>v!=null),lC=ms.map(m=>lv(m,m.co)).filter(v=>v!=null);
+ const sv=ms.filter(m=>(P[m.a].seed>0)!==(P[m.b].seed>0)),svW=sv.filter(m=>P[m.w].seed>0).length;
+ const t180m=ms.filter(m=>m.t),p180=t180m.length?t180m.reduce((a,m)=>a+m.t[0]+m.t[1],0)/t180m.length:null;
+ const dist={};ms.forEach(m=>{const k=RD[m.r].bo+"|"+Math.max(m.x,m.y)+":"+Math.min(m.x,m.y);dist[k]=(dist[k]||0)+1});
+ const rRows=[1,2,3,4,5,6,7].map(r=>{const mm=ms.filter(m=>m.r===r);if(!mm.length)return"";const av=mm.flatMap(m=>m.av||[]),tt=mm.filter(m=>m.t),co=mm.flatMap(m=>m.co||[]),zz=mm.filter(m=>Math.min(m.x,m.y)===0).length,dd=mm.filter(m=>m.x+m.y===RD[m.r].bo).length;return`<tr><td>${RD[r].n}</td><td class="mono">${mm.length}</td><td class="mono">${av.length?fa(mean(av)):"–"}</td><td class="mono">${tt.length?f1(tt.reduce((a,m)=>a+m.t[0]+m.t[1],0)/tt.length):"–"}</td><td class="mono">${co.length?f1(mean(co))+" %":"–"}</td><td class="mono">${zz}</td><td class="mono">${dd}</td></tr>`}).join("");
+ const distRows=Object.entries(dist).sort((a,b)=>a[0].localeCompare(b[0],"de",{numeric:true})).map(([k,v])=>{const[bo,r]=k.split("|");return`<tr><td>Best of ${bo}</td><td class="mono">${r}</td><td class="mono">${v}</td><td class="mono">${pct(v,ms.filter(m=>RD[m.r].bo==+bo).length)}</td></tr>`}).join("");
+ const anaHTML=n?`<section class="zc"><h3>Was entscheidet Spiele?</h3><div class="zkv">${kv(pct(hiW,wAv.length),"Sieger mit höherem Ø")}${kv(wA.length?fa(mean(wA)):"–","Ø der Sieger")}${kv(lA.length?fa(mean(lA)):"–","Ø der Verlierer")}${kv(wC.length?f1(mean(wC))+" %":"–","Checkout Sieger")}${kv(lC.length?f1(mean(lC))+" %":"–","Checkout Verlierer")}${kv(pct(svW,sv.length),"Gesetzte gegen Ungesetzte")}${kv(p180!=null?f1(p180):"–","180er pro Spiel")}</div><p class="note">„Sieger mit höherem Ø“: In so vielen Spielen hatte der Sieger auch den besseren 3-Dart-Average (${hiW} von ${wAv.length}). Gesetzte gegen Ungesetzte: ${svW} Siege in ${sv.length} Duellen.</p></section>
+ <section class="zc"><h3>Runde für Runde</h3><div class="ztw"><table class="ztab" style="min-width:480px"><thead><tr><th>Runde</th><th>Spiele</th><th>Ø</th><th>180/Sp</th><th>Checkout</th><th>Zu null</th><th>Entsch.-Satz</th></tr></thead><tbody>${rRows}</tbody></table></div></section>
+ <section class="zc"><h3>Satzergebnisse</h3><div class="ztw"><table class="ztab" style="min-width:320px"><thead><tr><th>Format</th><th>Ergebnis</th><th>Anzahl</th><th>Anteil</th></tr></thead><tbody>${distRows}</tbody></table></div><p class="note">Zeigt, wie knapp die Spiele je Format ausgehen.</p></section>`:`<p class="note">Noch keine Spiele.</p>`;
+ const lHC=li(sides.filter(x=>x.hc!=null).sort((a,b)=>b.hc-a.hc),x=>`<li><span>${pb(x.i)} <small class="note">gegen ${esc(P[x.o].last)} · ${esc(RD[x.m.r].n)}</small></span><b class="mono">${x.hc}</b></li>`);
+ const lTPM=li(AG.filter(o=>o.tn>=2).sort((a,b)=>b.t/b.tn-a.t/a.tn),o=>`<li><span>${pb(o.i)} <small class="note">${o.t} in ${o.tn} Spielen</small></span><b class="mono">${f1(o.t/o.tn)}</b></li>`);
+ const zt0=ui("zt","ueb"),zt={tab:"rang",de:"rang",geld:"rek"}[zt0]||zt0,rk=ui("rk","avg");let body="";
+ if(zt==="tab")body=`<section class="zc"><h3>Spieler-Tabelle</h3>${tabHTML}</section>`;
+ else if(zt==="ana")body=anaHTML;
+ else if(zt==="rek")body=`<section class="zc"><h3>Rekord-Wächter</h3>${recRows}<p class="note">Rekorde laut WM-Statistik (Wikipedia/PDC). Der Balken zeigt, wie nah das bisher Beste am Rekord ist.</p></section>`;
+ else if(zt==="de")body=`<section class="zc"><h3>Deutsche Spieler</h3><div class="zdes">${deRows}</div><p class="note">Rechts: Preisgeld, das jeder schon sicher hat. Name antippen öffnet das Profil.</p></section>`;
+ else if(zt==="rang")body=`<section class="zc">${seg("rk",[["avg","Match-Ø"],["tavg","Turnier-Ø"],["t180","180er"],["tpm","180/Spiel"],["co","Checkout"],["hc","Finishes"],["ups","Überraschungen"]],rk,"Rangliste")}${({avg:lAv,t180:l180,tpm:lTPM,hc:lHC,tavg:lT,co:lCo,ups:ups.length?upsL(N):`<p class="note">Noch keine Überraschungen.</p>`})[rk]}<button class="btn zmore" data-seg="r10" data-val="${N===10?"5":"10"}">${N===10?"Nur Top 5":"Top 10 anzeigen"}</button></section>`;
+ else if(zt==="geld")body=`<section class="zc"><h3>Preisgeld · £5 Mio. gesamt</h3><table class="zpt"><tbody>${[["Weltmeister",CHAMP],["Finale",PRIZE[7]],["Halbfinale",PRIZE[6]],["Viertelfinale",PRIZE[5]],["Achtelfinale",PRIZE[4]],["3. Runde",PRIZE[3]],["2. Runde",PRIZE[2]],["1. Runde",PRIZE[1]]].map(([a,b])=>`<tr><th>${a}</th><td class="mono">${gbp(b)}</td></tr>`).join("")}</tbody></table><p class="note">Betrag je erreichter Runde. Im TV: SPORT1 im Free-TV und Stream, DAZN mit allen Sessions (Abo).</p></section>`;
+ else{const t3=tiles;
+  body=t3+(ups.length?`<section class="zc"><h3>Größte Überraschung</h3>${upsL(1)}<button class="btn zmore" data-seg="zt" data-val="rang" data-z2="ups">Alle Überraschungen (${ups.length}) ›</button></section>`:`<section class="zc"><h3>Überraschungen</h3><p class="note">Noch keine. Hier erscheint die größte Überraschung des Turniers.</p></section>`)+(nine.length?`<section class="zc"><h3>Neun-Darter</h3><p>${nine.map(x=>`<button class="pl inl" data-mc="${x.k}">${esc(x.p)}</button>`).join(", ")}</p></section>`:"")}
+
+ /*UMBAU2 Statistik-Reiter*/{const rt=ui("rt","sp"),rk2=ui("rk2","avg");
+  const lead=(k,lab,o,val)=>o?`<button data-seg="ts" data-val="${k}" aria-pressed="${ts===k}"><small>${lab}</small><b>${val}</b><span>${esc(P[o.i].n)}</span></button>`:"";
+  const by=(f,ok)=>AG.filter(ok||(()=>true)).sort((a,b)=>(f(b)??-1)-(f(a)??-1))[0];
+  const oA=by(o=>mn(o.av),o=>o.av.length),oT=by(o=>o.t,o=>o.tn),oC=by(o=>mn(o.co),o=>o.co.length),oH=by(o=>o.hc,o=>o.hc!=null);
+  const leads=AG.length?`<div class="zlead">${lead("av","Bester Turnier-Ø",oA,oA?fa(mn(oA.av)):"")}${lead("t","Meiste 180er",oT,oT?oT.t:"")}${lead("co","Beste Checkout-Quote",oC,oC?f1(mn(oC.co))+" %":"")}${lead("hc","Höchstes Finish",oH,oH?oH.hc:"")}</div>`:"";
+  const deBlock=rf==="de"?`<div class="zdes" style="margin:8px 0 12px">${deRows}</div><p class="note">Rechts: Preisgeld, das jeder schon sicher hat.</p>`:"";
+  const l180m=li(sides.filter(x=>x.t!=null).sort((a,b)=>b.t-a.t),x=>`<li><span>${pb(x.i)} <small class="note">gegen ${esc(P[x.o].last)} · ${esc(RD[x.m.r].n)}</small></span><b class="mono">${x.t}</b></li>`);
+  const more=`<button class="btn zmore" data-seg="r10" data-val="${N===10?"5":"10"}">${N===10?"Nur Top 5":"Top 10 anzeigen"}</button>`;
+  const rang=`<section class="zc">${seg("rt",[["sp","Spieler"],["ms","Einzelspiele"]],rt,"Rangliste")}${rt==="ms"
+    ?`${seg("rk2",[["avg","Match-Ø"],["hc","Finishes"],["m180","180er in einem Spiel"]],rk2,"Bestwert")}${({avg:lAv,hc:lHC,m180:l180m})[rk2]||lAv}${more}<p class="note">Bestwerte einzelner Spiele. Name antippen öffnet das Spielerprofil.</p>`
+    :`${seg("rf",[["alle","Alle"],["de","Deutsche Spieler"],["fav","Favoriten ★"]],rf,"Filter")}${deBlock}${leads}${tabHTML}`}</section>`;
+  const upsSec=`<section class="zc"><h3>Überraschungen</h3>${ups.length?upsL(10)+(ups.length>10?`<details class="pool"><summary>Alle Überraschungen (${ups.length})</summary>${upsL(60)}</details>`:""):`<p class="note">Noch keine. Sobald ein Gesetzter gegen einen klar Schwächeren verliert, steht es hier – die größte zuerst.</p>`}</section>`;
+  const geld=`<section class="zc"><h3>Preisgeld · £5 Mio. gesamt</h3><table class="zpt"><tbody>${[["Weltmeister",CHAMP],["Finale",PRIZE[7]],["Halbfinale",PRIZE[6]],["Viertelfinale",PRIZE[5]],["Achtelfinale",PRIZE[4]],["3. Runde",PRIZE[3]],["2. Runde",PRIZE[2]],["1. Runde",PRIZE[1]]].map(([a,b])=>`<tr><th>${a}</th><td class="mono">${gbp(b)}</td></tr>`).join("")}</tbody></table><p class="note">Betrag je erreichter Runde.</p></section>`;
+  const nineSec=`<section class="zc"><h3>Neun-Darter</h3>${nineHTML}</section>`;
+  body=({ueb:tiles+nineSec,rang,ana:anaHTML+upsSec,rek:`<section class="zc"><h3>Rekord-Wächter</h3>${recRows}<p class="note">Rekorde laut WM-Statistik (PDC/Wikipedia). Der Balken zeigt, wie nah das bisher Beste am Rekord ist.</p></section>`+geld})[zt]||body}
+ $("v-zahlen").innerHTML=`<h2>Statistik</h2><p class="note">${n?`Stand ${esc(window.UPD||"")}`:"Ab Fr 11.12., 20:00 füllt sich diese Seite nach jedem Spiel."}</p>
+ ${seg("zt",[["ueb","Überblick"],["rang","Ranglisten"],["ana","Analyse"],["rek","Rekorde & Preisgeld"]],zt,"Bereich")}${body}`}
+
+function seenBanner(){if(!window.UPD||!/\d/.test(window.UPD))return"";const keys=Object.keys(scores);if(!Array.isArray(st.seen)){st.seen=keys;save();return""}
+ const seen=new Set(st.seen),nw=keys.filter(k=>!seen.has(k));if(!nw.length)return"";
+ const it=nw.map(key=>{const[r,k]=key.split("-").map(Number),c=cand(r,k);if(c[0]==null||c[1]==null)return null;const[x,y]=scores[key].split("-").map(Number),w=x>y?c[0]:c[1],l=x>y?c[1]:c[0],u=upsetOf({w,l}),mine=[w,l].some(p=>P[p].de||fs().has(p)),av=avgs[key];return{key,w,l,sc:Math.max(x,y)+":"+Math.min(x,y),pr:(mine?100:0)+u+(av?Math.max(...av)-90:0),u,mine}}).filter(Boolean).sort((a,b)=>b.pr-a.pr).slice(0,4);
+ return`<details class="seen"><summary><b>${nw.length} neue${nw.length>1?"":"s"} Ergebnis${nw.length>1?"se":""}</b> seit deinem letzten Besuch</summary><ul>${it.map(x=>`<li><button class="pl inl" data-mc="${x.key}">${esc(P[x.w].last)} schlägt ${esc(P[x.l].last)} ${x.sc}</button>${x.u?' <small class="ups">Überraschung</small>':""}</li>`).join("")}</ul><button class="btn" data-seen="1">Als gesehen markieren</button></details>`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-seen]")){st.seen=Object.keys(scores);save();render()}});
+async function shareMatch(key){const[r,k]=key.split("-").map(Number),c=cand(r,k);if(c[0]==null||c[1]==null)return;const sc=scores[key]||live[key],av=avgs[key];
+ const txt=`🎯 Darts-WM 2027 · ${RD[r].n}: ${P[c[0]].n} ${sc?sc.replace("-",":"):"vs."} ${P[c[1]].n}${av?` (Ø ${fa(av[0])} / ${fa(av[1])})`:""}${live[key]&&!scores[key]?" – läuft noch":""}\nhttps://claude.ai/artifact/RfBubXK13BSNDpsVLXfGuG`;
+ try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(txt);toast("Kopiert – jetzt z.&nbsp;B. in WhatsApp einfügen")}catch(e){toast(`Zum Kopieren: <span class="mono" style="user-select:all">${esc(txt)}</span>`)}}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-share]");if(t)shareMatch(t.dataset.share)});
+// ---- Steuerung ----
+
+// ---- R22: LED-Bande, 180-Pappschild ----
+function sesKeys(si){const s=SES[si],od=order[si];if(od&&od.length)return od.slice();if(s.m)return s.m.map(n=>"1-"+DRAW.findIndex(x=>x[0]===n));return[]}
+function ledPaint(){const el=$("led");if(!el)return;const now=new Date(),it=[],nm=p=>p!=null?esc(P[p].last):"?";
+ const pr=key=>{const[r,k]=key.split("-").map(Number);return cand(r,k)};
+ const liveI=SES.findIndex(s=>sStart(s)<=now&&now<sEnd(s)),nextI=SES.findIndex(s=>sStart(s)>now);
+ if(liveI>=0){const lk=Object.keys(live);it.push(`<b class="r">● Live</b> ${esc(rName(SES[liveI].r))}`+(lk.length?" · "+lk.map(k=>{const c=pr(k),[x,y]=live[k].split("-");return`${nm(c[0])} <b class="r">${x}:${y}</b> ${nm(c[1])}`}).join(" · "):""))}
+ const t0=sStart(SES[0]);if(now<t0){const d=Math.ceil((t0-now)/864e5);it.push(`<b>Darts-WM 2027</b> Start ${wd(SES[0].d)} ${SES[0].t} Uhr · Ally Pally · ${d>1?"noch "+d+" Tage":d===1?"morgen":"heute"}`)}
+ const res=[];for(let i=SES.length-1;i>=0&&res.length<5;i--){if(sStart(SES[i])>now)continue;sesKeys(i).reverse().forEach(k=>{if(res.length<5&&scores[k])res.push(k)})}
+ if(res.length)it.push(`<b>Ergebnisse</b> `+res.map(k=>{const c=pr(k),[x,y]=scores[k].split("-").map(Number);return`${nm(c[0])} <b class="g">${x}:${y}</b> ${nm(c[1])}`}).join(" · "));
+ if(nextI>=0){const s=SES[nextI],ks=sesKeys(nextI).filter(k=>{const c=pr(k);return c[0]!=null&&c[1]!=null}).slice(0,3);it.push(`<b>Als Nächstes</b> ${wd(s.d)} ${s.t} Uhr`+(ks.length?" · "+ks.map(k=>{const c=pr(k);return nm(c[0])+" – "+nm(c[1])}).join(" · "):" · "+esc(rName(s.r))))}
+ for(let i=Math.max(0,liveI>=0?liveI:nextI);i>=0&&i<SES.length;i++){const k=sesKeys(i).find(k=>!scores[k]&&pr(k).some(p=>p!=null&&P[p].de));if(k){const c=pr(k);it.push(`<b class="de">Deutsche</b> ${nm(c[0])} – ${nm(c[1])} · ${wd(SES[i].d)} ${SES[i].t} Uhr`);break}}
+ if(!it.length)it.push("<b>Darts-WM 2027</b> · Alexandra Palace");
+ const row=it.map(x=>`<span>${x}</span>`).join('<i aria-hidden="true">◆</i>');
+ if(el.dataset.k===row)return;const first=el.dataset.k!=null;el.dataset.k=row;
+ const len=row.replace(/<[^>]+>/g,"").length;el.style.setProperty("--ld",Math.max(24,Math.round(len*0.34))+"s");
+ el.innerHTML=`<div class="lt"><div class="lr">${row}<i aria-hidden="true">◆</i></div><div class="lr" aria-hidden="true">${row}<i aria-hidden="true">◆</i></div></div>`;
+ if(first&&liveI>=0){el.classList.remove("blitz");void el.offsetWidth;el.classList.add("blitz")}}
+function sign180(){const v=$("v-"+st.view);if(!v)return;let best=null,bv=4;v.querySelectorAll(".mt.isend .mcb[data-mc]").forEach(b=>{const a=s180[b.dataset.mc];if(!a)return;const m=Math.max(...a);if(m>bv){bv=m;best=b}});
+ if(!best)return;const key=best.dataset.mc,a=s180[key],c=cand(...key.split("-").map(Number)),p=c[a[0]>=a[1]?0:1],m=best.querySelector(".mst");if(!m||m.querySelector(".p180"))return;
+ m.insertAdjacentHTML("beforeend",` <span class="p180 ${flashK.has(key)?"pop":""}" title="Meiste 180er an diesem Tag: ${esc(P[p].last)}">180<small>×${bv}</small></span>`)}
+function render(){document.querySelectorAll(".tab[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===st.view));
+ ["spielplan","baum","duell","spieler","zahlen"].forEach(v=>$("v-"+v).hidden=v!==st.view);
+ $("tDE").setAttribute("aria-pressed",st.de);$("tFav").setAttribute("aria-pressed",st.onlyFav);$("menuDot").hidden=!(st.de||st.onlyFav);{const a=$("afil"),f=[st.de?["tDE","Deutsche hervorgehoben"]:null,st.onlyFav?["tFav","Nur meine Spieler"]:null].filter(Boolean);a.hidden=!f.length;a.innerHTML=f.length?`<span class="note">Filter aktiv:</span>${f.map(([id,l])=>`<button class="chip afx" data-afx="${id}">${l} ×</button>`).join("")}`:""}
+ ({spielplan:vPlan,baum:vBaum,duell:vDuell,spieler:vSpieler,zahlen:vZahlen})[st.view]();paintCd();try{ledPaint();sign180()}catch(e){console.warn(e)}}
+function go(v){st.view=v;save();if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo({top:0})}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.v)return go(t.dataset.v);
+ if(t.dataset.jump){const a=document.getElementById(t.dataset.jump);if(a)a.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});return}
+ if(t.dataset.d){st.day=t.dataset.d;save();return render()}
+ if(t.dataset.q!=null&&t.closest(".qsel")){st.q=+t.dataset.q;save();return render()}
+ 
+ if(t.dataset.p){st.pSel=P[+t.dataset.p].n;return go("spieler")}
+ if(t.dataset.ps||t.dataset.qa)closeMC();
+ if(t.dataset.ps){st.pSel=t.dataset.ps;st.ui.pv="prof";if(st.view!=="spieler")return go("spieler");save();render();if(innerWidth<760)document.querySelector(".fcard")?.scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(t.dataset.cmp){const a=t.dataset.cmp;st.dA=a;if(st.dB===a)st.dB=a==="Luke Littler"?"Luke Humphries":"Luke Littler";st.dErr=null;st.ui.dt="vgl";return go("duell")}
+ if(t.dataset.qa){st.dA=t.dataset.qa;st.dB=t.dataset.qb;st.dErr=null;if(t.dataset.go)return go(t.dataset.go);save();return render()}
+ if(t.dataset.fix){st[t.dataset.fix]=t.dataset.name;st.dErr=null;save();return render()}
+ switch(t.id){case"menuBtn":{st.pq="";st.ui.pv="list";go("spieler");setTimeout(()=>{const q=$("pq");if(q){q.focus();q.scrollIntoView({block:"center"})}},80);return}case"helpBtn":{$("menu").hidden=true;$("menuBtn").setAttribute("aria-expanded",false);const h=$("help"),o=h.hidden;h.hidden=!o;h.open=o;t.setAttribute("aria-expanded",o);if(o)h.scrollIntoView({behavior:"smooth",block:"nearest"});return}case"tDE":case"tFav":{if(t.id==="tDE")st.de=!st.de;else st.onlyFav=!st.onlyFav;$("menu").hidden=true;$("menuBtn").setAttribute("aria-expanded",false);save();return render()}
+  
+  case"undo":if(undoSnap){st.picks=JSON.parse(undoSnap);save();render()}return toast("Rückgängig gemacht");
+  case"swap":[st.dA,st.dB]=[st.dB,st.dA];save();return render();
+  case"star":{const p=byName(st.pSel),f=new Set(st.fav);f.has(p.i)?f.delete(p.i):f.add(p.i);st.fav=[...f];save();return render()}
+  case"toDuel":st.dA=st.pSel;if(st.dB===st.dA)st.dB="Luke Littler";return go("duell");
+  case"toBaum":st.q=byName(st.pSel).i>>5;return go("baum")}});
+document.addEventListener("change",e=>{if(e.target.id==="dA"||e.target.id==="dB"){const v=e.target.value.trim();if(byName(v)){st[e.target.id]=byName(v).n;st.dErr=null;save();render()}else if(v){st.dErr={f:e.target.id,v};render()}}});
+document.addEventListener("input",e=>{ if((e.target.id==="dA"||e.target.id==="dB")&&byName(e.target.value)){st[e.target.id]=byName(e.target.value).n;save();const id=e.target.id;render();$(id).focus()}});
+addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["spielplan","baum","duell","spieler","zahlen"].includes(v)&&v!==st.view){st.view=v;render()}});
+const hv=location.hash.slice(1);if(["spielplan","baum","duell","spieler","zahlen"].includes(hv))st.view=hv;
+let upd="";try{const d=JSON.parse($("official").textContent);upd=String(d.updated||"");OFFICIAL(d)}catch(e){}
+$("stand").textContent=upd;
+
+function paintVfb(){let d;try{d=JSON.parse($("vfb").textContent)}catch(e){return}
+ const keys=["bl","cl","pokal"].filter(k=>d[k]);if(!keys.includes(st.vfbTab))st.vfbTab="bl";const c=d[st.vfbTab];
+ const isD=x=>/^\d{4}-\d{2}-\d{2}/.test(String(x));
+ const dt=x=>{if(!isD(x))return String(x);const[a,b]=String(x).split(" ");const[y,m,dd]=a.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})+" "+(b||"")};
+ const outc=sc=>{const[a,b]=String(sc).split(":").map(Number);const v=a-b;return v>0?"s":v<0?"n":"u"}; /* VfB:Gegner */
+ const last=(c.last||[]).slice(-5).reverse(),nxt=(c.next||[]).filter(g=>!isD(g[0])||new Date(String(g[0]).replace(" ","T")+":00+01:00")>new Date()).slice(0,5);
+ $("vfbBody").innerHTML=`<div class="vseg" role="tablist">${keys.map(k=>`<button role="tab" class="vt" data-vt="${k}" aria-selected="${k===st.vfbTab}">${esc(d[k].name)}</button>`).join("")}</div>
+ <div class="vgrid"><div class="vtab"><small>${esc(c.name)} · ${esc(c.bigLabel)}</small><div class="ring"><div class="sb">${esc(c.big)}</div></div><b>${esc(c.line)}</b><small>${esc(c.sub)}</small><small class="vst">Stand ${esc(d.updated)}</small></div>
+ <div class="vlist"><h3>Letzte Spiele</h3>${last.map(g=>`<div class="vr ${g[1]?"h":"a"}"><span class="mono">${esc(dt(g[0]))}</span><span class="ha">${g[1]?"H":"A"}</span><span>${esc(g[2])}</span><span class="res ${outc(g[3])}" title="${{s:"Sieg",n:"Niederlage",u:"Unentschieden"}[outc(g[3])]}" aria-label="${{s:"Sieg",n:"Niederlage",u:"Unentschieden"}[outc(g[3])]} ${esc(g[3])}">${esc(g[3])}</span></div>`).join("")||'<p class="note">Noch keine Spiele.</p>'}</div>
+ <div class="vlist"><h3>Nächste Spiele</h3>${nxt.map(g=>`<div class="vr ${g[1]?"h":"a"}"><span class="mono">${esc(dt(g[0]))}</span><span class="ha">${g[1]?"H":"A"}</span><span>${esc(g[2])}</span><span></span></div>`).join("")||`<p class="note">${st.vfbTab==="pokal"?"Gegner wird am So 13.12. ausgelost.":"Spielplan folgt."}</p>`}</div></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-vt]");if(t){st.vfbTab=t.dataset.vt;save();paintVfb()}});
+paintVfb();
+render();setInterval(paintCd,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)paintCd()});window.addEventListener("pageshow",()=>paintCd());
+// ---- Sync über das Claude-Konto (falls verfügbar) ----
+function OFFICIAL(d){/*PATCH4*/window.STT={};for(const[k,v]of Object.entries(d.st||{}))if(/^[1-7]-\d+$/.test(k)&&/^\d{2}:\d{2}$/.test(String(v)))window.STT[k]=String(v);window.UPD=String(d.updated||"");if(d.ts)window.UTS=Math.max(Number(window.UTS||0),Number(d.ts)||0);official={};scores={};order={};avgs={};live={};s180={};cop={};const okK=k=>{if(!/^[1-7]-\d+$/.test(k))return false;const[r,n]=k.split("-").map(Number);return n<(128>>r)};for(const[k,v]of Object.entries(d.winners||{}))if(okK(k)&&Number.isInteger(v)&&v>=0&&v<128)official[k]=v;for(const[k,v]of Object.entries(d.scores||{}))if(okK(k)&&/^\d{1,2}-\d{1,2}$/.test(String(v)))scores[k]=String(v);for(const[k,v]of Object.entries(d.order||{}))if(/^\d+$/.test(k)&&+k<SES.length&&Array.isArray(v))order[k]=v.map(String).filter(okK).slice(0,8);for(const[k,v]of Object.entries(d.avg||{}))if(okK(k)&&Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==="number"&&x>40&&x<130))avgs[k]=v;const pair=(v,lo,hi)=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==="number"&&x>=lo&&x<=hi);for(const[k,v]of Object.entries(d.s180||{}))if(okK(k)&&pair(v,0,60))s180[k]=v.map(Math.round);for(const[k,v]of Object.entries(d.co||{}))if(okK(k)&&pair(v,0,100))cop[k]=v;hco={};nine=[];for(const[k,v]of Object.entries(d.hc||{}))if(okK(k)&&Array.isArray(v)&&v.length===2&&v.every(x=>x===null||(Number.isInteger(x)&&x>=2&&x<=170)))hco[k]=v;if(Array.isArray(d.nine))nine=d.nine.filter(x=>x&&okK(String(x.k))&&typeof x.p==="string").slice(0,20).map(x=>({k:String(x.k),p:String(x.p).slice(0,40)}));for(const[k,v]of Object.entries(d.live||{}))if(okK(k)&&!scores[k]&&/^\d{1,2}-\d{1,2}$/.test(String(v)))live[k]=String(v);fav={};for(const[k,v]of Object.entries(d.fav||{}))if(okK(k)&&Array.isArray(v)&&v.length===2&&v.every(x=>Number.isInteger(x)&&x>=1&&x<=99)&&v[0]+v[1]===100)fav[k]=v;window.FAVAT=String(d.favAt||"").slice(0,40);legs={};for(const[k,v]of Object.entries(d.legs||{}))if(live[k]&&/^\d{1,2}-\d{1,2}$/.test(String(v)))legs[k]=String(v);calcFlash();const a=document.activeElement;if(!(a&&a.tagName==="INPUT"))render();if(mcKey){const el=$("mc");if(el&&!el.hidden)el.querySelector(".mcd").innerHTML=mcHTML(mcKey)}}
+(async()=>{let db=null;try{db=await (window.claude?.use?.("db")??null)}catch(e){}if(!db)return;
+ try{db.doc("darts/official").onSnapshot(s=>{if(!s.exists)return;const d=s.data()||{};if(Number(d.ts||0)>Number(window.UTS||0))OFFICIAL(d)},()=>{})}catch(e){}
+ $("sync").textContent="";
+})();
+}
+</script>
+<footer class="note" style="text-align:center;margin:28px auto 18px;opacity:.75;font-size:12px">Privates, werbefreies Fanprojekt · kein offizielles Angebot der PDC · Angaben ohne Gewähr</footer>
+<script>document.getElementById("led").addEventListener("click",function(){this.classList.toggle("paused")})</script>
+<script>
+document.addEventListener("change",e=>{if(e.target.id!=="bfind")return;bFind(e.target.value)});
+document.addEventListener("input",e=>{if(e.target.id!=="bfind")return;const v=e.target.value.trim().toLowerCase();const o=[...document.querySelectorAll("#bfl option")].find(x=>x.value.toLowerCase()===v);if(o)bFind(o.value)});
+</script>
+</body>
+</html>
