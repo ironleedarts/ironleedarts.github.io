@@ -1055,7 +1055,7 @@ let curSes=null;
 function matchRow(r,k,no){const c=cand(r,k),w=W(r,k),ids=c;
  if(st.onlyFav&&!c.some(p=>p!=null&&fs().has(p)))return"";
  {const sf=ui("sf","alle");if(st.view==="spielplan"&&sf!=="alle"&&!c.some(p=>p!=null&&(sf==="de"?P[p].de:fs().has(p))))return""}
- const side=(i)=>{const p=c[i],cls=w?(w.p===p?"win":"lose"):"";return`<button class="pl ${i?"r":""} ${cls}" ${p!=null?`data-p="${p}"`:"disabled"}>${pHTML(p,{label:sideLabel(r,k,i)})}</button>`};
+ const side=(i)=>{const p=c[i],cls=w?(w.p===p?"win":"lose"):"";return`<button class="pl ${i?"r":""} ${cls}" ${p!=null?`data-p="${p}"${btn&&both?` data-mc="${key}"`:""}`:"disabled"}>${pHTML(p,{label:sideLabel(r,k,i)})}</button>`};
  const key=r+"-"+k,sc=scores[key],av=avgs[key],lv=live[key],both=c[0]!=null&&c[1]!=null,cs=curSes;let mid="",btn="Vorschau ›",cls="";
  const hm=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Berlin"});
  if(sc){const[x,y]=sc.split("-").map(Number);mid=`<span class="mid">${upsetKey(key)?'<small class="ups">Überraschung</small>':""}<span class="score"><b class="${x>y?"hi":""}">${x}</b><b class="${y>x?"hi":""}">${y}</b></span><small class="mst">${av?`Ø ${f1(av[0])} · ${f1(av[1])}`:"Beendet"}</small></span>`;btn="Statistik ›";cls="isend"}
