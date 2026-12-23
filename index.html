@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="13">
+<meta name="bau" content="14">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#150a20">
@@ -967,11 +967,11 @@ h1 span{background:#6a35e6!important;box-shadow:none!important;border-radius:0!i
   <button class="tab" data-v="spielplan">Spielplan</button>
   <button class="tab" data-v="baum">Turnier<span class="lg">baum</span></button>
   <button class="tab" data-v="zahlen">Spielerdaten</button>
-  <button class="tab" data-v="rang"><span class="lg">Live-</span>Weltrangliste</button>
+  <button class="tab" data-v="rang">Order of Merit</button>
   <div class="tog"><button class="mbtn" id="menuBtn" aria-label="Spieler suchen"><span aria-hidden="true">⌕</span> <span class="lg2">Spieler </span>suchen<i id="menuDot" hidden></i></button></div>
 </div></nav>
 <div class="menu" id="menu" hidden><div class="mnin"><b class="mh">Filter</b><button class="chipb" id="tDE" aria-pressed="false">Deutsche hervorheben</button><button class="chipb" id="tFav" aria-pressed="false">Nur meine Spieler</button><span class="msep"></span><b class="mh">Mehr</b><button class="mlink" id="helpBtn" aria-expanded="false">So geht’s</button><button class="mlink" data-open="vfb">VfB-Ecke</button><button class="mlink" data-open="info">Infos &amp; Datenstand</button></div></div>
-<nav class="bnav" aria-label="Bereiche (unten)"><button class="tab" data-v="spielplan"><i aria-hidden="true">◷</i>Spielplan</button><button class="tab" data-v="baum"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 2.5H7V7.5H1M7 5H13"/><path d="M1 12.5H7V17.5H1M7 15H13"/><path d="M13 5V15M13 10H22"/></svg></i>Baum</button><button class="tab" data-v="zahlen"><i aria-hidden="true">∑</i>Spielerdaten</button><button class="tab" data-v="rang"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M1.5 18.5V10H8.5V18.5M8.5 18.5V3H15.5V18.5M15.5 18.5V12.5H22.5V18.5M0 18.5H24"/></svg></i>Rangliste</button></nav>
+<nav class="bnav" aria-label="Bereiche (unten)"><button class="tab" data-v="spielplan"><i aria-hidden="true">◷</i>Spielplan</button><button class="tab" data-v="baum"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 2.5H7V7.5H1M7 5H13"/><path d="M1 12.5H7V17.5H1M7 15H13"/><path d="M13 5V15M13 10H22"/></svg></i>Turnierbaum</button><button class="tab" data-v="zahlen"><i aria-hidden="true">∑</i>Spielerdaten</button><button class="tab" data-v="rang"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M1.5 18.5V10H8.5V18.5M8.5 18.5V3H15.5V18.5M15.5 18.5V12.5H22.5V18.5M0 18.5H24"/></svg></i>Order of Merit</button></nav>
 <main>
   <div class="afil" id="afil" hidden></div>
 <style id="fw13css">.fw3{display:grid;grid-template-columns:46px 44px 20px;gap:6px;align-items:center;justify-items:end;font-size:13px;color:var(--mute);flex:none}.fw3 b{font-weight:600;color:var(--cream)}.fw3 i{font-style:normal;justify-self:center;font-size:12px;line-height:1}.trU{color:var(--green)}.trD{color:var(--red)}.trE{color:var(--mute);font-size:8px!important}.plist button[aria-pressed=true] .fw3,.plist button[aria-pressed=true] .fw3 b,.plist button[aria-pressed=true] .fw3 i{color:var(--ink)}
@@ -1428,7 +1428,7 @@ function rlList(all){const f=ui("rl","alle")==="de"?"de":"alle",q=(st.rq||"").to
  return l.map(r=>{const c=cut&&!done&&r.pl>64;if(c)done=true;return(c?`<div class="rlcut" role="note"><b>Tour-Card-Grenze</b><span>Die Top 64 nach der WM behalten ihre Tour Card. Alle dahinter brauchen eine Karte, die noch ein Jahr gilt, oder müssen zur Q-School.</span></div>`:"")+rlRow(r,all)}).join("")+(cut&&!rlMehr&&ges>l.length?`<button class="btn rlm" id="rlMehr">Auch Platz ${RLKURZ+1} bis ${ges} zeigen</button>`:"")}
 function vRang(){const all=rlRows(),wm=all.filter(r=>r.op!=null&&r.op<=100),by=(a,b)=>(b.op-b.pl)-(a.op-a.pl),up=[...wm].sort(by)[0],dn=[...wm].sort(by).pop(),de=all.find(r=>RLDE.has(r.n));
  const fertig=official["7-0"]!=null,tile=(l,r)=>r?`<button class="rlt" data-rlgo="${esc(r.n)}" aria-label="${l}: ${esc(r.n)}, Platz ${r.pl}"><small>${l}</small><b>${esc(SN(r.n))}</b><span>${r.op==null||r.op===r.pl?"Platz "+r.pl:`${r.op} → ${r.pl}`}</span></button>`:"";
- $("v-rang").innerHTML=`<h2 class="rlh">Live-Weltrangliste</h2><p class="rli">${fertig?"So steht die Weltrangliste nach dieser WM.":"So stünde die Weltrangliste, wenn die WM jetzt enden würde."} Spieler antippen für die Rechnung.</p>
+ $("v-rang").innerHTML=`<h2 class="rlh">Order of Merit <small style="font-size:.5em;letter-spacing:.06em;color:var(--mute)">Live-Weltrangliste</small></h2><p class="rli">${fertig?"So steht die Weltrangliste nach dieser WM.":"So stünde die Weltrangliste, wenn die WM jetzt enden würde."} Spieler antippen für die Rechnung.</p>
  <div class="rlts">${tile("Aufsteiger",up)}${tile("Absteiger",dn)}${tile("Deutschland",de)}</div>
  <div class="rlb">${seg("rl",[["alle","Alle"],["de","Deutsche"]],ui("rl","alle")==="de"?"de":"alle","Ausschnitt")}<input class="in rlq" id="rq" type="search" placeholder="Spieler suchen …" aria-label="Spieler in der Weltrangliste suchen" autocomplete="off" value="${esc(st.rq||"")}"></div>
  <div id="rlL">${rlList(all)}</div>
