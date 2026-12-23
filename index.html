@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="4">
+<meta name="bau" content="5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#150a20">
@@ -1459,7 +1459,7 @@ document.addEventListener("input",e=>{if(e.target.id!=="bfind")return;const v=e.
 </script>
 <script id="ghpoll">/*GHPOLL Seite holt neue Stände selbst (nur auf ironleedarts.de / github.io)*/(()=>{if(!/(^|\.)ironleedarts\.(de|github\.io)$/.test(location.hostname))return;let tag="",busy=false;const rx=/<script type="application\/json" id="official">([\s\S]*?)<\/script>/;
 async function chk(force){if(busy||document.hidden)return;busy=true;try{const u=location.pathname.replace(/[^/]*$/,"")+"index.html?v="+Date.now();if(!force&&tag){const h=await fetch(u,{method:"HEAD",cache:"no-store"});const e=(h.headers.get("etag")||"")+(h.headers.get("last-modified")||"");if(e&&e===tag)return}const r=await fetch(u,{cache:"no-store"});if(!r.ok)return;tag=(r.headers.get("etag")||"")+(r.headers.get("last-modified")||"");const tx=await r.text(),bv=(tx.match(/name="bau" content="(\d+)"/)||[])[1],bm=(document.querySelector('meta[name="bau"]')||{}).content;if(bv&&bm&&+bv>+bm)window.NEUBAU=bv;const m=tx.match(rx);if(!m)return;const el=document.getElementById("official");if(!el||m[1]===el.textContent)return;const d=JSON.parse(m[1]);el.textContent=m[1];OFFICIAL(d);const s=document.getElementById("stand");if(s)s.textContent=String(d.updated||"")}catch(e){}finally{busy=false}}
-setInterval(()=>{const v=window.NEUBAU;if(!v)return;const a=document.activeElement,mc=document.getElementById("mc");if((a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||(mc&&!mc.hidden))return;try{if(sessionStorage.getItem("bau")===v)return;sessionStorage.setItem("bau",v)}catch(e){return}location.reload()},5000);setInterval(chk,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});setTimeout(()=>chk(true),4000)})();
+setInterval(()=>{const v=window.NEUBAU;if(!v)return;const a=document.activeElement,mc=document.getElementById("mc");if((a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||(mc&&!mc.hidden))return;try{const q=JSON.parse(sessionStorage.getItem("bau2")||"{}"),n=q.v===v?q.n:0;if(n>=6||(n&&Date.now()-q.t<9e4))return;sessionStorage.setItem("bau2",JSON.stringify({v,n:n+1,t:Date.now()}))}catch(e){return}location.replace(location.pathname+"?b="+v+"-"+Date.now()+location.hash)},5000);if(/^\?b=\d+-\d+$/.test(location.search))history.replaceState(null,"",location.pathname+location.hash);setInterval(chk,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});setTimeout(()=>chk(true),4000)})();
 </script>
 <script id="livefeed">/*LIVEFEED v3 23.12.2026: eigene TV-Erfassung (nur Zahlen) vom Erfassungs-PC über Supabase; Bot-Stand bleibt Rückfallebene*/(()=>{
 const URL_="https://znxfhfaivzetylajmyhn.supabase.co",KEY="sb_publishable_crxBjex-ph-3bSpMYcUHGw_ZCmHdPf-";if(!(/(^|\.)ironleedarts\.(de|github\.io)$/.test(location.hostname)||window.LFTEST))return;
