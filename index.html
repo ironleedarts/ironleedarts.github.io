@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="21">
+<meta name="bau" content="22">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#064a2b">
@@ -1090,6 +1090,7 @@ a{color:var(--g1)}
 .note{color:var(--mute)}
 .rlh small{color:var(--mute)!important;font-family:Archivo,sans-serif!important;font-weight:600!important;text-transform:none!important}
 .nx .nxc{border-left-color:var(--ye)!important}
+.led b.ui{color:var(--ye)!important;text-transform:none!important;letter-spacing:0!important;font-style:italic;font-weight:700!important;margin-left:6px}
 /* Runde 5 */
 .seg button{font-family:"Barlow Condensed",Archivo,sans-serif!important;font-weight:700!important;font-size:16px!important}
 .rlh small{display:block!important;font-size:14px!important;margin-top:4px}
@@ -1531,11 +1532,13 @@ document.addEventListener("animationiteration",e=>{if(e.animationName==="ledRun"
 function ledPaint(){const el=$("led");if(!el)return;const now=new Date(),it=[],nm=p=>p!=null?esc(P[p].last):"?";
  const pr=key=>{const[r,k]=key.split("-").map(Number);return cand(r,k)};
  const liveI=SES.findIndex(s=>sStart(s)<=now&&now<sEnd(s)),nextI=SES.findIndex(s=>sStart(s)>now);
- if(liveI>=0){const lk=Object.keys(live);it.push(`<b class="r">● Live</b> ${esc(rName(SES[liveI].r))}`+(lk.length?" · "+lk.map(k=>{const c=pr(k),[x,y]=live[k].split("-");return`${nm(c[0])} <b class="r">${x}:${y}</b> ${nm(c[1])}`}).join(" · "):""))}
+ if(liveI>=0){const lk=Object.keys(live);it.push(`<b class="r">● Live</b> ${esc(rName(SES[liveI].r))}`+(lk.length?" · "+lk.map(k=>{const c=pr(k),[x,y]=live[k].split("-");return`${nm(c[0])} <b class="r">${x}:${y}</b> ${nm(c[1])}`+(+x===+y?` <b class="ui">${UI[(+x+ +y)%UI.length]}</b>`:"")}).join(" · "):""))}
  const t0=sStart(SES[0]);if(now<t0){const d=Math.ceil((t0-now)/864e5);it.push(`<b>Darts-WM 2027</b> Start ${wd(SES[0].d)} ${SES[0].t} Uhr · Ally Pally · ${d>1?"noch "+d+" Tage":d===1?"morgen":"heute"}`)}
  const res=[];for(let i=SES.length-1;i>=0&&res.length<5;i--){if(sStart(SES[i])>now)continue;sesKeys(i).reverse().forEach(k=>{if(res.length<5&&scores[k])res.push(k)})}
  if(res.length)it.push(`<b>Ergebnisse</b> `+res.map(k=>{const c=pr(k),[x,y]=scores[k].split("-").map(Number);return`${nm(c[0])} <b class="g">${x}:${y}</b> ${nm(c[1])}`}).join(" · "));
- if(nextI>=0){const s=SES[nextI],ks=sesKeys(nextI).filter(k=>{const c=pr(k);return c[0]!=null&&c[1]!=null}).slice(0,3);it.push(`<b>Als Nächstes</b> ${wd(s.d)} ${s.t} Uhr`+(ks.length?" · "+ks.map(k=>{const c=pr(k);return nm(c[0])+" – "+nm(c[1])}).join(" · "):" · "+esc(rName(s.r))))}
+ const UI=["Uiuiui, das wird aber spannend!","Uiuiui, das wird eng!","Oha, das kann knapp werden!","Uiuiui, da ist alles drin!","Puh, das wird ein Krimi!"];
+ const eng=k=>{try{const c=pr(k);if(c[0]==null||c[1]==null)return"";const a=spWin(spAll(P[c[0]]),"monate").avg,b=spWin(spAll(P[c[1]]),"monate").avg;if(a==null||b==null||Math.abs(a-b)>3)return"";const[r,n]=k.split("-").map(Number);return` <b class="ui">${UI[(r*7+n)%UI.length]}</b>`}catch(e){return""}};
+ if(nextI>=0){const s=SES[nextI],ks=sesKeys(nextI).filter(k=>{const c=pr(k);return c[0]!=null&&c[1]!=null}).slice(0,3);it.push(`<b>Als Nächstes</b> ${wd(s.d)} ${s.t} Uhr`+(ks.length?" · "+ks.map(k=>{const c=pr(k);return nm(c[0])+" – "+nm(c[1])+eng(k)}).join(" · "):" · "+esc(rName(s.r))))}
 
  if(!it.length)it.push("<b>Darts-WM 2027</b> · Alexandra Palace");
  const row=it.map((x,i)=>`<span>${x}</span><i aria-hidden="true"></i><span class="lv">${esc(LEDV[LEDP[(LEDO+i)%LEDP.length]])}</span>`).join('<i aria-hidden="true"></i>');LEDN=Math.max(1,it.length);
