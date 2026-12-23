@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="25">
+<meta name="bau" content="26">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#064a2b">
@@ -1093,6 +1093,14 @@ a{color:var(--g1)}
 .led b.ui{color:var(--ye)!important;text-transform:none!important;letter-spacing:0!important;font-style:italic;font-weight:700!important;margin-left:6px}
 .tog,.tog[hidden],#menuBtn{display:none!important}
 #vfbBox,#vfbBox[open]{display:none!important}
+.sw3{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:720px}
+.sw3 button{white-space:normal!important;line-height:1.15!important;padding:4px 4px!important}
+@media(max-width:480px){.sw3 button{font-size:13.5px!important}}
+.sgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 18px;margin-top:10px}
+.sgl a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 4px;border-bottom:1px solid var(--line);color:var(--cream);text-decoration:none;font:600 15.5px Archivo,sans-serif}
+.sgl a[hidden]{display:none}
+.sgl a b{flex:none;background:var(--g1);color:#fff;font:700 13px Archivo,sans-serif;padding:5px 10px;border-radius:3px}
+.sgl a:hover b,.sgl a:focus-visible b{background:var(--g2)}
 /* Runde 5 */
 .seg button{font-family:"Barlow Condensed",Archivo,sans-serif!important;font-weight:700!important;font-size:16px!important}
 .rlh small{display:block!important;font-size:14px!important;margin-top:4px}
@@ -1188,7 +1196,12 @@ const fa=v=>Number(v).toFixed(2).replace(".",",");const f1=v=>Number(v).toFixed(
 try{Object.assign(st,JSON.parse(localStorage.getItem("darts27")||"{}"))}catch(e){}
 if(st.view==="duell")st.view="rang";
 if(!st.ui||typeof st.ui!=="object")st.ui={};st.de=false;st.onlyFav=false;st.fav=[];/*UMBAU2*/
-/*BAU12: Reiter Spielerdaten = Spieler & Form + WM-Statistik*/const sub2=()=>`<div class="sw2" role="group" aria-label="Bereich der Spielerdaten">${[["spieler","Spieler &amp; Form"],["zahlen","WM-Statistik"]].map(([v,l])=>`<button data-v="${v}" aria-pressed="${st.view===v}">${l}</button>`).join("")}</div>`;
+/*BAU12: Reiter Spielerdaten = Spieler & Form + WM-Statistik*/const sub2=()=>{const c=st.view==="zahlen"?"zahlen":st.ui.sg?"songs":"spieler";return`<div class="sw2 sw3" role="group" aria-label="Bereich der Spielerdaten">${[["spieler","Spieler &amp; Form"],["zahlen","WM-Statistik"],["songs","Walk-on-Songs"]].map(([v,l])=>`<button data-sgo="${v}" aria-pressed="${c===v}">${l}</button>`).join("")}</div>`};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-sgo]");if(!t)return;const v=t.dataset.sgo;st.ui.sg=v==="songs";go(v==="zahlen"?"zahlen":"spieler")});
+document.addEventListener("input",e=>{if(e.target.id!=="sq")return;const q=e.target.value.toLowerCase().trim();let n=0;document.querySelectorAll("#sgl a").forEach(a=>{const ok=!q||a.dataset.n.includes(q);a.hidden=!ok;if(ok)n++});const z=$("sgz");if(z)z.hidden=n>0});
+function vSongs(){const l=P.slice().sort((a,b)=>a.last.localeCompare(b.last,"de")||a.n.localeCompare(b.n,"de"));
+ $("v-spieler").innerHTML=`<h2>Spielerdaten</h2>${sub2()}<p class="note">Alle ${l.length} Spieler von A bis Z. Antippen öffnet die YouTube-Suche nach dem Einlaufsong.</p><input class="in" id="sq" type="search" placeholder="Spieler suchen …" aria-label="Spieler bei den Walk-on-Songs suchen" autocomplete="off"><div class="sgl" id="sgl">${l.map(x=>`<a data-n="${esc(x.n.toLowerCase())}" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.n+" darts walk-on song")}" target="_blank" rel="noopener" aria-label="Walk-on-Song von ${esc(x.n)} bei YouTube suchen (öffnet YouTube)"><span>${esc(x.n)} ${flg(x)}</span><b>♪ Song</b></a>`).join("")}</div><p class="note" id="sgz" hidden>Kein Spieler gefunden.</p>`}
+
 const seg=(name,opts,cur,lab)=>`<div class="seg" role="tablist"${lab?` aria-label="${lab}"`:""}>${opts.map(([v,l])=>`<button role="tab" data-seg="${name}" data-val="${v}" aria-selected="${v===cur}">${l}</button>`).join("")}</div>`;
 /*BAU18: Filter Deutsche/Favoriten entfernt*/const ui=(k,d)=>k==="sf"||k==="pf"||k==="rl"||k==="rf"?"alle":st.ui[k]??d;
 document.addEventListener("click",e=>{const m=$("menu");if(m&&!m.hidden&&!e.target.closest("#menu,#menuBtn")){m.hidden=true;$("menuBtn").setAttribute("aria-expanded",false)}},true);
@@ -1375,7 +1388,7 @@ const formSum=n=>{const l=FORM[n]||[];const w=l.filter(m=>m.win).length,avg=l.le
 const fmtA=v=>v.toFixed(2).replace(".",",");
 function evResult(n,ei){const l=(FORM[n]||[]).filter(m=>m.ei===ei);if(!l.length)return null;const last=l[l.length-1];return last.win&&last.rn==="Finale"?"Sieger":last.win?"weiter":last.rn==="Finale"?"Finale":"Aus: "+last.rn}
 function wmOf(i){const ms=[];for(const key of Object.keys(scores)){const[r,k]=key.split("-").map(Number);if((i>>r)!==k)continue;const c=cand(r,k),sd=c.indexOf(i);if(sd<0)continue;const[x,y]=scores[key].split("-").map(Number),av=avgs[key],o=c[1-sd];ms.push({r,op:o!=null?P[o].n:"?",me:sd?y:x,them:sd?x:y,am:av?av[sd]:null,ao:av?av[1-sd]:null,t:s180[key]?s180[key][sd]:null,c:cop[key]?cop[key][sd]:null})}ms.sort((a,b)=>a.r-b.r);const a=ms.filter(m=>m.am!=null),t=ms.filter(m=>m.t!=null),c=ms.filter(m=>m.c!=null);return{ms,avg:a.length?a.reduce((x,m)=>x+m.am,0)/a.length:null,t180:t.length?t.reduce((x,m)=>x+m.t,0):null,co:c.length?c.reduce((x,m)=>x+m.c,0)/c.length:null}}
-function vSpieler(){const q=(st.pq||"").toLowerCase().trim();
+function vSpieler(){if(st.ui.sg)return vSongs();const q=(st.pq||"").toLowerCase().trim();
  const pf=ui("pf","alle"),pt=ui("pt","ueb"),pw=FW[ui("pw","wochen")]?ui("pw","wochen"):"wochen",ps=["form","wm","trend"].includes(st.psort)?st.psort:"seed";
  const rows=P.map(p=>{const a=spAll(p);return{p,s:spWin(a,pw),t:spTrend(a)}}),bySeed=(a,b)=>(a.p.seed||99)-(b.p.seed||99)||a.p.n.localeCompare(b.p.n);
  const list=rows.filter(({p})=>(!q||p.n.toLowerCase().includes(q))&&(!st.onlyFav||fs().has(p.i))&&(pf!=="de"||p.de)&&(pf!=="fav"||fs().has(p.i)))
@@ -1407,7 +1420,7 @@ function vSpieler(){const q=(st.pq||"").toLowerCase().trim();
  <div class="plh" role="group" aria-label="Sortierung">${hb("seed","Setzliste","plh1")}<span class="fw3">${hb("form","Bilanz")}${hb("wm","Ø")}${hb("trend","Tend.")}</span></div>
  <div class="plist">${list.map(({p,s,t})=>`<button data-ps="${esc(p.n)}" aria-pressed="${p.i===sel.i}"><span class="fl">${pHTML(p.i)}</span><span class="fw3 mono"><b>${s.n?s.w+"–"+s.lo:"–"}</b><span>${s.avg!=null?f1(s.avg):"–"}</span>${trH(t)}</span></button>`).join("")||`<p class="note" style="padding:12px">${pf==="fav"?"Noch keine. Im Profil auf ★ tippen.":"Niemand gefunden."}</p>`}</div>
  <p class="note fwn"><b>${FW[pw][0]}</b> = ${pw==="tage"?"die laufende WM (seit 11.12.)":pw==="wochen"?"seit Mitte November: Grand Slam (ab Achtelfinale), Players Championship Finals und WM":"seit Ende September: World Grand Prix, European Championship, Grand Slam (ab Achtelfinale), Players Championship Finals und WM"}. <b>Bilanz</b> = Siege–Niederlagen, <b>Ø</b> = Schnitt der Spiel-Averages${pw==="monate"?" (ohne World Grand Prix, dort wird mit Double-In gespielt)":""}. <b>Tendenz</b>: Ø der letzten 3 Spiele gegen den Ø aller Spiele davor – ▲ ab 2 Punkten besser, ▼ ab 2 Punkten schlechter, ● gleichbleibend; ohne Zeichen: weniger als 5 Spiele.</p></div>
- <div class="res fcard"><button class="back" data-seg="pv" data-val="list">‹ Zur Spielerliste</button><div class="ph"><div><small class="note">${sel.seed?"WM-Setzplatz "+sel.seed:"WM ungesetzt"}${FLN[sel.n]!=null?" · "+FLK[FLN[sel.n]]:""} · ${["Viertel 1","Viertel 2","Viertel 3","Viertel 4"][sel.i>>5]} · <a class="wos" href="https://www.youtube.com/results?search_query=${encodeURIComponent(sel.n+" darts walk-on song")}" target="_blank" rel="noopener" aria-label="Einlaufsong von ${esc(sel.n)} bei YouTube suchen (öffnet YouTube)">♪ Einlaufsong</a></small><div class="sb">${esc(sel.n)} ${flg(sel)}</div></div></div>
+ <div class="res fcard"><button class="back" data-seg="pv" data-val="list">‹ Zur Spielerliste</button><div class="ph"><div><small class="note">${sel.seed?"WM-Setzplatz "+sel.seed:"WM ungesetzt"}${FLN[sel.n]!=null?" · "+FLK[FLN[sel.n]]:""} · ${["Viertel 1","Viertel 2","Viertel 3","Viertel 4"][sel.i>>5]}</small><div class="sb">${esc(sel.n)} ${flg(sel)}</div></div></div>
  ${(()=>{const w=wmOf(sel.i),run=runOf(sel.i);if(!w.ms.length)return`<p class="first">Erstes WM-Spiel: <b>${si!=null?wd(SES[si].d,{weekday:"long",day:"2-digit",month:"2-digit"})+", Session "+SES[si].t+" Uhr":""}</b> gegen <button class="pl inl" data-ps="${esc(opp.n)}">${esc(opp.n)}</button>${opp.seed?" ("+opp.seed+")":""}</p>`;const m=w.ms[w.ms.length-1],kk=sel.i>>run.r,cc=candOff(run.r,kk),o2=cc.find(x=>x!=null&&x!==sel.i);return`<p class="first">Letztes WM-Spiel: <b>${m.me}:${m.them}</b> gegen <button class="pl inl" data-ps="${esc(m.op)}">${esc(m.op)}</button> (${esc(RD[m.r].n)})<br>${run.champ?"<b>Weltmeister!</b>":run.out?`<span class="note">Ausgeschieden in der ${esc(RD[run.r].n)}</span>`:`Nächstes: <b>${esc(RD[run.r].n)}</b>${o2!=null?` gegen <button class="pl inl" data-ps="${esc(P[o2].n)}">${esc(P[o2].n)}</button>`:""} · ${esc((()=>{/*PATCH8*/const s2=sesOf(run.r,kk);return s2!=null?wd(SES[s2].d,{weekday:"long",day:"2-digit",month:"2-digit"})+", Session "+SES[s2].t+" Uhr":RD[run.r].w})())}`}</p>`})()}
  ${seg("pt",[["ueb","Form"],["wm","Aktuelle WM"],["form","Turniere"],["hist","WM-Historie"]],pt,"Profil")}
  <div class="ptab">${tab}</div>
