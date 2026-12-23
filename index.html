@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="7">
+<meta name="bau" content="8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#150a20">
@@ -1100,6 +1100,7 @@ function matchRow(r,k,no){const c=cand(r,k),w=W(r,k),ids=c;
  const key=r+"-"+k,sc=scores[key],av=avgs[key],lv=live[key],both=c[0]!=null&&c[1]!=null,cs=curSes;let mid="",btn="Vorschau ›",cls="";
  const hm=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Berlin"});
  if(sc){const[x,y]=sc.split("-").map(Number);mid=`<span class="mid">${upsetKey(key)?'<small class="ups">Überraschung</small>':""}<span class="score"><b class="${x>y?"hi":""}">${x}</b><b class="${y>x?"hi":""}">${y}</b></span><small class="mst">${av?`Ø ${f1(av[0])} · ${f1(av[1])}`:"Beendet"}</small></span>`;btn="Statistik ›";cls="isend"}
+ else if(window.LFV&&window.LFV.k===key){const V=window.LFV;mid=`<span class="mid"><span class="score"><b>${V.s[0]}</b><b>${V.s[1]}</b></span><small class="mst">${V.e?"Beendet · Statistik folgt":"Beendet · Ergebnis folgt"}</small></span>`;btn="Match-Center ›";cls="isend"}
  else if(lv){const[x,y]=lv.split("-");mid=`<span class="mid"><span class="livb"><i class="ld"></i>LIVE ${x}:${y}${legs[key]?` <small class="lgs">Legs ${esc(legs[key].replace("-",":"))}</small>`:""}</span>${rstOf(key)?`<small class="mst rst">${rstT(key)}</small>`:""}${av?`<small class="mst">Ø ${f1(av[0])} · ${f1(av[1])}</small>`:""}<small class="mst">${window.LFK===key?"Direkt · Beta":window.UPD?"Stand "+esc(String(window.UPD).split(", ").pop()):""}</small></span>`;btn="Match-Center ›";cls="islive"}
  else if(!both){mid=`<span class="mid"><small class="mst">Paarung noch offen</small></span>`;btn="";cls="isopen"}
  else{let txt="";if(cs&&no){const est=new Date(sStart(cs.s).getTime()+(no-1)*cs.dur);const started=new Date()>=sStart(cs.s);
@@ -1168,13 +1169,14 @@ function mcHTML(key){const[r,k]=key.split("-").map(Number),c=cand(r,k),A=c[0]!=n
  const nm=i=>{const x=i?B:A;return x?`${x.seed?`<span class="seed">${x.seed}</span>`:""}${esc(x.n)}${flg(x)?" "+flg(x):""}`:`<span class="note">${esc(sideLabel(r,k,i)||"offen")}</span>`};
  const si=/*PATCH8*/sesOf(r,k),when=(()=>{/*PATCH3*/if(si==null)return RD[r].w;const s=SES[si],dS=wd(s.d,{weekday:"long",day:"2-digit",month:"2-digit"});if(scores[key])return dS;if(live[key])return dS+" · Live";const od=order[si],keys=od&&od.length?od:(s.m?s.m.map(n=>"1-"+DRAW.findIndex(x=>x[0]===n)):[]),no=keys.indexOf(key)+1;const tS=(window.STT||{})[key];if(no<=1)return tS?`${dS}, ca. ${tS} Uhr`:`${dS}, ${s.t} Uhr`;const now=new Date(),est=new Date(sStart(s).getTime()+(no-1)*(sEnd(s)-sStart(s))/Math.max(1,keys.length||4)),open=keys.slice(0,no-1).filter(q=>!scores[q]).length,hm=d=>d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Berlin"});const eT=tS||(est>now?hm(new Date(Math.round(est/3e5)*3e5)):"");if(now>=sStart(s)&&!open)return dS+" · als Nächstes"+(eT?`, ca. ${eT} Uhr`:"");return eT?`${dS}, ca. ${eT} Uhr`:dS+" · in Kürze"})();
  const sc=scores[key],lv=live[key],av=avgs[key],t=s180[key],co=cop[key];
- const st2=sc?"Beendet":lv?"Läuft":"Noch nicht gespielt",hc=hco[key];
- const [x,y]=(sc||lv||"").split("-");
+ const vg=!sc&&!lv&&window.LFV&&window.LFV.k===key?window.LFV:null;
+ const st2=sc?"Beendet":lv?"Läuft":vg?(vg.e?"Beendet · Statistik folgt":"Beendet · Ergebnis folgt"):"Noch nicht gespielt",hc=hco[key];
+ const [x,y]=(sc||lv||(vg?vg.s.join("-"):"")).split("-");
  const lg=lv&&legs[key]?legs[key].split("-").map(Number):null,setNo=lv?(+x||0)+(+y||0)+1:0;
  const cell=(v,o,f)=>`<td class="${v!=null&&o!=null&&v>o?"hi":""}">${v!=null?f(v):"–"}</td>`;
  const sr=(lab,pr,f)=>pr?`<tr>${cell(pr[0],pr[1],f)}<th>${lab}</th>${cell(pr[1],pr[0],f)}</tr>`:"";
  const row=(lab,pr,f,cls)=>pr?`<tr class="${cls||""}">${cell(pr[0],pr[1],f)}<th>${lab}</th>${cell(pr[1],pr[0],f)}</tr>`:"";
- const board=(sc||lv?row("Sätze",[+x,+y],String,"big"):"")+(lg?row(`Legs <small>${setNo}. Satz</small>`,lg,String,"lgr"):"")+(lv&&window.LFK!==key&&rstOf(key)?`<tr class="rsr"><td>${atw[key]===0?'<span class="atw" aria-hidden="true">▸</span><span class="vh">am Wurf: </span>':""}${rest[key][0]}</td><th>Rest</th><td>${rest[key][1]}${atw[key]===1?'<span class="atw" aria-hidden="true">◂</span><span class="vh"> am Wurf</span>':""}</td></tr>`:"")+row("Average",av,fa)+row("180er",t,v=>String(v))+row("Checkout",co,v=>Math.round(v)+" %")+(sc?row("Höchstes Finish",hc,v=>String(v)):"");
+ const board=(sc||lv||vg?row("Sätze",[+x,+y],String,"big"):"")+(lg?row(`Legs <small>${setNo}. Satz</small>`,lg,String,"lgr"):"")+(lv&&window.LFK!==key&&rstOf(key)?`<tr class="rsr"><td>${atw[key]===0?'<span class="atw" aria-hidden="true">▸</span><span class="vh">am Wurf: </span>':""}${rest[key][0]}</td><th>Rest</th><td>${rest[key][1]}${atw[key]===1?'<span class="atw" aria-hidden="true">◂</span><span class="vh"> am Wurf</span>':""}</td></tr>`:"")+row("Average",av,fa)+row("180er",t,v=>String(v))+row("Checkout",co,v=>Math.round(v)+" %")+(sc?row("Höchstes Finish",hc,v=>String(v)):"");
  const ctx=(lab,f)=>{const a=A?f(A):null,b=B?f(B):null;return a==null&&b==null?"":`<tr>${cell(a,b,fa)}<th>${lab}</th>${cell(b,a,fa)}</tr>`};
  const ctxRows=ctx("WM 2027 bisher Ø",p=>wmOf(p.i).avg)+ctx("Form seit Ende Sept. Ø",p=>{const f=formSum(p.n);return f.l.length?f.avg:null})+ctx("WM 2026 Ø",p=>((HIST[p.n]||{})["2026"]||[])[3]??null);
  return`<div class="mch"><div><h2 id="mcT" class="mch2">${esc(RD[r].n)} · Best of ${RD[r].bo}</h2><small class="note">${esc(when)}</small></div><button class="btn mcx" data-mcx="1" aria-label="Schließen">✕</button></div>
@@ -1472,14 +1474,15 @@ setInterval(()=>{const v=window.NEUBAU;if(!v)return;const a=document.activeEleme
 </script>
 <script id="livefeed">/*LIVEFEED v3 23.12.2026: eigene TV-Erfassung (nur Zahlen) vom Erfassungs-PC über Supabase; Bot-Stand bleibt Rückfallebene*/(()=>{
 const URL_="https://znxfhfaivzetylajmyhn.supabase.co",KEY="sb_publishable_crxBjex-ph-3bSpMYcUHGw_ZCmHdPf-";if(!(/(^|\.)ironleedarts\.(de|github\.io)$/.test(location.hostname)||window.LFTEST))return;
-const roh=OFFICIAL,TOT=9e4,HALT=24e5;let base=null,F=null,seen="",seenAt=0,last="",ac=null,tm=0,fehl=0,letzt=0;
+const roh=OFFICIAL,TOT=9e4,HALT=24e5;let base=null,F=null,seen="",seenAt=0,last="",ac=null,tm=0,fehl=0,letzt=0,V=null;try{V=JSON.parse(localStorage.getItem("lfV")||"null");if(!V||!/^[1-7]-\d+$/.test(V.k)||!Array.isArray(V.s)||V.s.length!==2||!V.s.every(Number.isInteger))V=null}catch(e){V=null}
 const sum=v=>(Array.isArray(v)?v:String(v||"0-0").split("-")).reduce((a,b)=>a+ +b,0),num=(v,lo,hi)=>Array.isArray(v)&&v.length===2&&v.every(x=>Number.isInteger(x)&&x>=lo&&x<=hi);
 const ok=d=>d&&/^[1-7]-\d+$/.test(d.k)&&num(d.s,0,7)&&num(d.l,0,7)&&num(d.r,0,501);
 const akt=()=>base||(base=JSON.parse(document.getElementById("official").textContent));
 const lebt=()=>!!F&&Date.now()-seenAt<TOT;                    /* PC meldet sich (alle 15 s, auch in der Werbung) */
 const pause=()=>!lebt()||F.t-(F.tl||F.t)>75;                    /* gerade keine Spielstand-Grafik im TV */
 const gilt=()=>!!F&&seenAt>0&&Date.now()-seenAt<HALT;           /* Satz-/Leg-Stand bleibt auch bei Ausfall stehen, statt zurückzuspringen */
-const misch=d=>{window.LFK=null;if(!gilt()||(d.winners||{})[F.k]!=null)return d;const end=num(F.end,0,7)?F.end:null,st=end||F.s,o=(d.live||{})[F.k];
+const vorig=d=>{const v=V&&Date.now()-V.at<HALT&&(d.winners||{})[V.k]==null&&!(F&&F.k===V.k)?V:null;window.LFV=v;if(!v||!(d.live||{})[v.k])return d;const l={...d.live};delete l[v.k];return{...d,live:l}};   /* nächstes Spiel läuft, altes noch nicht eingetragen */
+const misch=d=>{window.LFK=null;d=vorig(d);if(!gilt()||(d.winners||{})[F.k]!=null)return d;const end=num(F.end,0,7)?F.end:null,st=end||F.s,o=(d.live||{})[F.k];
  if(!o&&pause()&&Object.keys(d.live||{}).length)return d;        /* Bot meldet schon ein anderes Spiel */
  if(o&&(sum(o)>sum(st)||(sum(o)===sum(st)&&!end&&sum((d.legs||{})[F.k])>sum(F.l))))return d;
  const q={...d,live:{[F.k]:st.join("-")},legs:{},rest:{},atw:{}};if(!end){q.legs={[F.k]:F.l.join("-")};if(!pause()&&Math.min(...F.r)>=2){q.rest={[F.k]:F.r};if(F.w===0||F.w===1)q.atw={[F.k]:F.w}}}
@@ -1498,7 +1501,7 @@ const mcOffen=()=>{const m=document.getElementById("mc");return!!m&&!m.hidden};
 const plan=()=>{clearTimeout(tm);if(!document.hidden)tm=setTimeout(hol,takt())};
 async function hol(){clearTimeout(tm);if(document.hidden||ac)return;letzt=Date.now();const c=ac=new AbortController(),to=setTimeout(()=>c.abort(),5000);
  try{const r=await fetch(URL_+"/rest/v1/live?id=eq.1&select=d"+(seen?"&d->>t=neq."+encodeURIComponent(seen):"")+"&apikey="+KEY,{cache:"no-store",signal:c.signal,credentials:"omit"});if(!r.ok)throw 0;const d=((await r.json())[0]||{}).d;fehl=0;
-  if(ok(d)&&String(d.t)!==seen){const erst=!seen;seen=String(d.t);F=d;seenAt=erst?Math.min(Date.now(),d.t*1e3):Date.now()}}catch(e){fehl++}finally{clearTimeout(to);ac=null;zeig();plan()}}
+  if(ok(d)&&String(d.t)!==seen){const erst=!seen;seen=String(d.t);if(F&&F.k!==d.k){V=sum(F.end||F.s)>=2?{k:F.k,s:F.end||F.s,e:F.end?1:0,at:Date.now()}:V;try{localStorage.setItem("lfV",JSON.stringify(V))}catch(e){}}F=d;seenAt=erst?Math.min(Date.now(),d.t*1e3):Date.now()}}catch(e){fehl++}finally{clearTimeout(to);ac=null;zeig();plan()}}
 const jetzt=()=>{if(!document.hidden&&Date.now()-letzt>800){fehl=0;hol()}};
 document.addEventListener("visibilitychange",jetzt);window.addEventListener("online",jetzt);window.addEventListener("pageshow",jetzt);document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-mc]"))jetzt()});
 setInterval(()=>{if(!document.hidden&&!ac&&Date.now()-letzt>takt()+5e3)hol()},5e3);hol()})();
