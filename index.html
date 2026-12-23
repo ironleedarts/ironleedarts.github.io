@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="6">
+<meta name="bau" content="7">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#150a20">
@@ -896,6 +896,13 @@ h1 span{background:#6a35e6!important;box-shadow:none!important;border-radius:0!i
 .qmap .tab:last-child{grid-column:auto}
 .bx button.found{outline:2px solid var(--champ);outline-offset:-2px}
 
+/* Spielplan: immer das ganze Feld markieren und anklickbar machen, nie einen einzelnen Spieler */
+@media(min-width:761px){.tl .mt .no{padding-left:14px}.tl .mt.islive .no{padding-left:4px}.tl .mt{grid-template-columns:3em minmax(0,1fr) auto minmax(0,1fr) 6px!important}}
+.tl .mt:has([data-mc]){cursor:pointer}.tl .mt:has([data-mc]) .pl:hover,.tl .mt:has([data-mc]) .pl:active{text-decoration:none!important;color:inherit}
+.tl .mt:not(.islive):hover{box-shadow:none;background:none}
+@media(hover:hover){.tl .mt:has([data-mc]):not(.islive):hover{background:var(--surf2);box-shadow:inset 0 0 0 1px var(--champ)}.tl .mt.islive:hover{box-shadow:inset 4px 0 0 var(--red),inset 0 0 0 1px var(--red)!important}}
+.tl .mt:has([data-mc]):focus-within:has(:focus-visible){box-shadow:inset 0 0 0 2px var(--cream)}.tl .mt [data-mc]:focus-visible{outline:none;text-decoration:none!important}
+
 /* Live-Weltrangliste */
 .rli{margin:4px 0 12px;max-width:62ch;font-size:15px;line-height:1.5;color:var(--mute)}
 .rlts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
@@ -1185,6 +1192,7 @@ function closeMC(){const el=$("mc");if(el&&!el.hidden){el.hidden=true;document.b
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMC()});
 document.addEventListener("click",e=>{if(e.target.closest("[data-reload]"))location.reload()});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-mc],[data-mcx]");if(!t)return;e.stopPropagation();if(t.dataset.mcx)return closeMC();openMC(t.dataset.mc)},true);
+document.addEventListener("click",e=>{if(e.target.closest("button,a"))return;const m=e.target.closest(".tl .mt"),b=m&&m.querySelector("[data-mc]");if(b)openMC(b.dataset.mc)});
 // ---- Spieler ----
 const EV=[
 {id:"wgp",n:"World Grand Prix",s:"WGP",d:"28.09.–04.10.",end:"2026-10-04",unit:"Sätze",R:[
