@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="3">
+<meta name="bau" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Duell-Rechner und Statistik. Privates, werbefreies Fanprojekt.">
+<meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#150a20">
 <link rel="canonical" href="https://ironleedarts.de/">
 <meta property="og:type" content="website">
@@ -895,6 +895,30 @@ h1 span{background:#6a35e6!important;box-shadow:none!important;border-radius:0!i
 .qmap .tab[aria-selected=true]{background:var(--surf2)!important;box-shadow:inset 0 -2px 0 var(--green)!important;border-color:rgb(72 255 154 / 45%)!important}
 .qmap .tab:last-child{grid-column:auto}
 .bx button.found{outline:2px solid var(--champ);outline-offset:-2px}
+
+/* Live-Weltrangliste */
+.rli{margin:4px 0 12px;max-width:62ch;font-size:15px;line-height:1.5;color:var(--mute)}
+.rlts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.rlt{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surf2);border:1px solid var(--hairc);border-radius:var(--r);padding:10px 12px;display:grid;gap:2px;min-width:0}
+.rlt small{font-size:13px;color:var(--mute)}.rlt b{font:700 19px/1.15 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}.rlt span{font-size:14px;color:var(--champ);font-variant-numeric:tabular-nums}
+.rlt:focus-visible,.rl1 summary:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+.rlq{margin:10px 0 8px;font-size:17px!important}
+.rl1{border:0!important;border-bottom:1px solid var(--hairc)!important;margin:0!important;padding:0!important;background:none!important}
+.rl1>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:2.1em 3em minmax(0,1fr) auto;gap:8px;align-items:center;min-height:54px;padding:6px 4px}
+.rl1>summary::-webkit-details-marker{display:none}.rl1>summary::after,.rl1>summary::before{content:none!important}
+.rlp{font:800 21px/1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.rld{font:700 14px/1 "Barlow Condensed",sans-serif;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.rld.up{color:var(--green)}.rld.dn{color:#ff8791}.rld.ne{font-weight:600}
+.rln{min-width:0;display:grid;gap:1px}.rln strong{font:700 18px/1.2 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}.rln small{font-size:13px;color:var(--mute)}
+.rls{font:700 18px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl1.de .rln strong{color:var(--champ)}.rl1.fv .rlp::before{content:"★";font-size:12px;color:var(--champ);margin-right:2px;vertical-align:4px}
+.rl1[open]{background:var(--surf2)!important}.rll{color:var(--cream);display:inline-flex;align-items:center;gap:6px}
+.rlx{padding:2px 12px 14px;max-width:520px}.rlx h4{margin:14px 0 2px;font:700 16px "Barlow Condensed",sans-serif}.rlx .btn{margin-top:12px}.rlx .note{margin:6px 0 0}
+.rlc{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.rlc th{text-align:left;font-weight:500;padding:6px 8px 6px 0}.rlc td{text-align:right;padding:6px 0 6px 8px;white-space:nowrap}.rlc small{color:var(--mute)}
+.rlc .mi td{color:#ff8791}.rlc .plu td{color:var(--green)}.rlc .su th,.rlc .su td{border-top:1px solid var(--wire);font-weight:700}
+.rlcut{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;border-top:2px solid var(--champ);border-bottom:1px solid var(--hairc);padding:8px 4px;color:var(--champ);font-size:14px}.rlcut span{color:var(--mute)}
+.rlf{margin-top:12px}.rlf a{color:inherit}
+@media(max-width:480px){.rlts{grid-template-columns:1fr}.rlt{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 10px;padding:8px 12px}.rlt small{grid-column:1/-1}.rl1>summary{grid-template-columns:1.7em 2.6em minmax(0,1fr) auto;gap:6px}.rlx{padding:2px 4px 14px}}
+.rlh{white-space:nowrap;font-size:clamp(25px,7.6vw,34px)}
 </style>
 <style id="pol2">/*POL2 Champagner statt Neon (Review 20.12.)*/
 .tab[aria-selected=true]{box-shadow:inset 0 -2px 0 var(--champ)!important}
@@ -934,26 +958,26 @@ h1 span{background:#6a35e6!important;box-shadow:none!important;border-radius:0!i
 <nav class="tabs" aria-label="Bereiche"><div class="tin">
   <button class="tab" data-v="spielplan">Spielplan</button>
   <button class="tab" data-v="baum">Turnier<span class="lg">baum</span></button>
-  <button class="tab" data-v="duell">Duell<span class="lg">-Rechner</span></button>
   <button class="tab" data-v="spieler">Spieler<span class="lg"> &amp; Form</span></button>
   <button class="tab" data-v="zahlen">Statistik</button>
+  <button class="tab" data-v="rang"><span class="lg">Live-</span>Weltrangliste</button>
   <div class="tog"><button class="mbtn" id="menuBtn" aria-label="Spieler suchen"><span aria-hidden="true">⌕</span> <span class="lg2">Spieler </span>suchen<i id="menuDot" hidden></i></button></div>
 </div></nav>
 <div class="menu" id="menu" hidden><div class="mnin"><b class="mh">Filter</b><button class="chipb" id="tDE" aria-pressed="false">Deutsche hervorheben</button><button class="chipb" id="tFav" aria-pressed="false">Nur meine Spieler</button><span class="msep"></span><b class="mh">Mehr</b><button class="mlink" id="helpBtn" aria-expanded="false">So geht’s</button><button class="mlink" data-open="vfb">VfB-Ecke</button><button class="mlink" data-open="info">Infos &amp; Datenstand</button></div></div>
-<nav class="bnav" aria-label="Bereiche (unten)"><button class="tab" data-v="spielplan"><i aria-hidden="true">◷</i>Spielplan</button><button class="tab" data-v="baum"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 2.5H7V7.5H1M7 5H13"/><path d="M1 12.5H7V17.5H1M7 15H13"/><path d="M13 5V15M13 10H22"/></svg></i>Baum</button><button class="tab" data-v="duell"><i aria-hidden="true">⇄</i>Duell</button><button class="tab" data-v="spieler"><i aria-hidden="true">◎</i>Spieler</button><button class="tab" data-v="zahlen"><i aria-hidden="true">∑</i>Statistik</button></nav>
+<nav class="bnav" aria-label="Bereiche (unten)"><button class="tab" data-v="spielplan"><i aria-hidden="true">◷</i>Spielplan</button><button class="tab" data-v="baum"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 2.5H7V7.5H1M7 5H13"/><path d="M1 12.5H7V17.5H1M7 15H13"/><path d="M13 5V15M13 10H22"/></svg></i>Baum</button><button class="tab" data-v="spieler"><i aria-hidden="true">◎</i>Spieler</button><button class="tab" data-v="zahlen"><i aria-hidden="true">∑</i>Statistik</button><button class="tab" data-v="rang"><i aria-hidden="true"><svg class="bic" viewBox="0 0 24 20" width="22" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M1.5 18.5V10H8.5V18.5M8.5 18.5V3H15.5V18.5M15.5 18.5V12.5H22.5V18.5M0 18.5H24"/></svg></i>Rangliste</button></nav>
 <main>
   <div class="afil" id="afil" hidden></div>
 <style id="swcss">#swm{margin:20px 0 0}.thx{text-align:center;margin:6px auto 14px;font-size:13px;color:var(--champ,#d9b76e);letter-spacing:.01em}.thx.thxh{text-align:left;margin:4px 0 0;font-size:12px}.thx a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}#swm .swt{margin-top:8px;font-size:13px;color:var(--champ,#d9b76e)}#swm .swt a{color:inherit;font-weight:600}#swm .swc.on{border:0;padding:0;background:none}#swm .swi{border-radius:14px;overflow:hidden;background:#1c1027;isolation:isolate}#swm .swf{margin-top:8px}#swm:empty{display:none}#swm .swc{background:var(--surf2,#251832);border:1px solid var(--hairc,rgb(244 240 250 / 9%));border-radius:var(--r,8px);padding:14px 16px}#swm .swh{font:600 13px/1.4 inherit;color:var(--champ,#d9b76e);letter-spacing:.02em;margin:0 0 6px}#swm p{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--mute,#bdafcc)}#swm button{font:inherit;font-size:14px;color:var(--ink,#17101f);background:var(--champ,#d9b76e);border:0;border-radius:6px;padding:9px 14px;cursor:pointer}#swm button:focus-visible{outline:2px solid var(--cream,#f4f0fa);outline-offset:2px}#swm label{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;color:var(--mute,#bdafcc)}#swm iframe{display:block;width:100%;height:300px;border:0;border-radius:6px;background:transparent}#swm .swf{margin-top:6px;font-size:11px;color:var(--mute,#bdafcc)}#swm .swx{background:none;color:var(--mute,#bdafcc);padding:0;font-size:11px;text-decoration:underline;border-radius:0}</style>
   <section class="view" id="v-spielplan"></section>
   <section class="view" id="v-baum"></section>
-  <section class="view" id="v-duell"></section>
   <section class="view" id="v-spieler"></section>
   <section class="view" id="v-zahlen"></section>
+  <section class="view" id="v-rang"></section>
   <p class="sig"><span class="bm">IRONLEE</span> Für Fans</p>
   <p class="thx" id="thx">Mit freundlicher Unterstützung von <a href="https://www.sofascore.com" target="_blank" rel="noopener">Sofascore</a> – danke für das Live-Widget!</p>
-  <div class="fbox" role="group" aria-label="Infos zur Seite"><details class="info" id="begriffe"><summary>Begriffe</summary><div class="note legal"><dl class="gl"><dt>3-Dart-Average (Ø)</dt><dd>Durchschnittliche Punkte pro Aufnahme mit 3 Darts. Ab etwa 95 sehr stark, über 100 Weltklasse.</dd><dt>Checkout-Quote</dt><dd>Anteil der Würfe auf ein Doppel, die das Leg beenden.</dd><dt>Sätze und Legs</dt><dd>Ein Leg geht von 501 auf null, das letzte Dart muss ein Doppel treffen. Wer zuerst 3 Legs hat, gewinnt den Satz.</dd><dt>Setzplatz</dt><dd>Die kleine Zahl vor dem Namen: Platz in der Weltrangliste (Top 32 gesetzt).</dd><dt>Turnier-Ø</dt><dd>Durchschnitt aller WM-Spiele eines Spielers.</dd><dt>Beste Form</dt><dd>Bilanz und Average bei den großen TV-Turnieren seit Ende September.</dd><dt>Überraschung</dt><dd>Ein Gesetzter verliert gegen einen Ungesetzten oder einen deutlich schlechter Gesetzten.</dd><dt>Bo5, Bo7 …</dt><dd>Best of 5 Sätze: Wer zuerst 3 Sätze hat, gewinnt.</dd></dl></div></details>
+  <div class="fbox" role="group" aria-label="Infos zur Seite"><details class="info" id="begriffe"><summary>Begriffe</summary><div class="note legal"><dl class="gl"><dt>3-Dart-Average (Ø)</dt><dd>Durchschnittliche Punkte pro Aufnahme mit 3 Darts. Ab etwa 95 sehr stark, über 100 Weltklasse.</dd><dt>Checkout-Quote</dt><dd>Anteil der Würfe auf ein Doppel, die das Leg beenden.</dd><dt>Sätze und Legs</dt><dd>Ein Leg geht von 501 auf null, das letzte Dart muss ein Doppel treffen. Wer zuerst 3 Legs hat, gewinnt den Satz.</dd><dt>Setzplatz</dt><dd>Die kleine Zahl vor dem Namen: Platz in der Weltrangliste (Top 32 gesetzt).</dd><dt>Live-Weltrangliste</dt><dd>Die Weltrangliste zählt Preisgeld aus zwei Jahren. Hier ist das Geld der WM 2025 schon abgezogen, das nach dieser WM wegfällt, und das bei dieser WM sichere Preisgeld schon dazugerechnet.</dd><dt>Tour Card</dt><dd>Die Spielberechtigung für die PDC-Tour. Die Top 64 nach der WM behalten sie, die übrigen Plätze gehen u. a. über die Q-School weg.</dd><dt>Turnier-Ø</dt><dd>Durchschnitt aller WM-Spiele eines Spielers.</dd><dt>Beste Form</dt><dd>Bilanz und Average bei den großen TV-Turnieren seit Ende September.</dd><dt>Überraschung</dt><dd>Ein Gesetzter verliert gegen einen Ungesetzten oder einen deutlich schlechter Gesetzten.</dd><dt>Bo5, Bo7 …</dt><dd>Best of 5 Sätze: Wer zuerst 3 Sätze hat, gewinnt.</dd></dl></div></details>
   <details class="info"><summary>Datenstand &amp; TV · <span id="stand"></span></summary><p class="note">Aktualisierung: während der Sessions etwa alle 3–5 Minuten, offene Seiten laden selbst nach · Spielplan: PDC, Auslosung vom 01.12.2026 · 3–4 Spiele pro Session, je ca. 1 Std. · TV: SPORT1 (Free-TV, Stream), DAZN (alle Sessions, Abo) · Favoriten (★) und Filter: nur auf deinem Gerät gespeichert. <span class="sync" id="sync"></span></p></details>
-  <details class="info" id="quellen"><summary>Quellen &amp; Hinweise</summary><div class="note legal"><p><b>Spielplan und Auslosung:</b> PDC (pdc.tv). <b>Ergebnisse und Spielstatistik</b> (Sätze, Averages, 180er, Checkout-Quote, Finishes): eigene Erfassung nach öffentlichen Berichten, u. a. PDC, Sporting Life und Fachpresse. Live-Spielstände: eigene Erfassung anhand der öffentlich zugänglichen TV-Übertragung, ohne Gewähr. Im Match-Center eines Spiels kann zusätzlich das offizielle Live-Widget von Sofascore geladen werden. Vielen Dank an <a href="https://www.sofascore.com" target="_blank" rel="noopener">Sofascore</a> für die freundliche Erlaubnis, das Widget auf dieser privaten Fanseite einzubinden.</p><p><b>Auswertungen:</b> Alle Ranglisten, Rekordvergleiche, Formwerte und Analysen sind eigene Berechnungen aus diesen Einzeldaten. Historische Rekorde: WM-Statistik der PDC und Wikipedia.</p><p><b>Kein offizielles Angebot:</b> Diese Seite ist ein privates, werbefreies Fanprojekt ohne Verbindung zur PDC, zu Spielern, Veranstaltern oder Sendern. Genannte Namen und Marken gehören ihren Inhabern. Es werden keine Wettquoten gezeigt und keine Wettanbieter beworben.</p><p><b>Technik:</b> Keine Werbung; diese Seite selbst setzt kein Tracking und keine Cookies. Schriften werden von dieser Seite selbst geladen (SIL Open Font License). Favoriten und Filter speichert nur dein Browser (localStorage). Links zu Quellen führen auf fremde Seiten. Das optionale Sofascore-Widget wird erst nach deinem Klick geladen und kann dann Cookies oder ähnliche Techniken von Sofascore verwenden.</p></div></details>
+  <details class="info" id="quellen"><summary>Quellen &amp; Hinweise</summary><div class="note legal"><p><b>Spielplan und Auslosung:</b> PDC (pdc.tv). <b>Ergebnisse und Spielstatistik</b> (Sätze, Averages, 180er, Checkout-Quote, Finishes): eigene Erfassung nach öffentlichen Berichten, u. a. PDC, Sporting Life und Fachpresse. Live-Spielstände: eigene Erfassung anhand der öffentlich zugänglichen TV-Übertragung, ohne Gewähr. Im Match-Center eines Spiels kann zusätzlich das offizielle Live-Widget von Sofascore geladen werden. Vielen Dank an <a href="https://www.sofascore.com" target="_blank" rel="noopener">Sofascore</a> für die freundliche Erlaubnis, das Widget auf dieser privaten Fanseite einzubinden.</p><p><b>Auswertungen:</b> Alle Ranglisten, Rekordvergleiche, Formwerte und Analysen sind eigene Berechnungen aus diesen Einzeldaten. Historische Rekorde: WM-Statistik der PDC und Wikipedia. <b>Live-Weltrangliste:</b> eigene Berechnung auf Basis der PDC Order of Merit vom 29.11.2026, Preisgelder laut <a href="https://www.dartsrankings.com" target="_blank" rel="noopener">dartsrankings.com</a>; inoffiziell und ohne Gewähr.</p><p><b>Kein offizielles Angebot:</b> Diese Seite ist ein privates, werbefreies Fanprojekt ohne Verbindung zur PDC, zu Spielern, Veranstaltern oder Sendern. Genannte Namen und Marken gehören ihren Inhabern. Es werden keine Wettquoten gezeigt und keine Wettanbieter beworben.</p><p><b>Technik:</b> Keine Werbung; diese Seite selbst setzt kein Tracking und keine Cookies. Schriften werden von dieser Seite selbst geladen (SIL Open Font License). Favoriten und Filter speichert nur dein Browser (localStorage). Links zu Quellen führen auf fremde Seiten. Das optionale Sofascore-Widget wird erst nach deinem Klick geladen und kann dann Cookies oder ähnliche Techniken von Sofascore verwenden.</p></div></details>
   <details class="info" id="impressum"><summary>Impressum</summary><div class="note legal">
 <p><b>Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV</b><br>Florian Eisele<br>Kappelgasse 9, 73525 Schwäbisch Gmünd</p>
 <p><b>Kontakt:</b> kontakt@ironleedarts.de</p>
@@ -1007,10 +1031,11 @@ const sStart=s=>new Date(s.d+"T"+s.t+":00+01:00"); // deutsche Winterzeit, unabh
 const sEnd=s=>new Date(sStart(s).getTime()+4.2*36e5);
 const wd=(d,o)=>ld(d).toLocaleDateString("de-DE",o||{weekday:"short",day:"2-digit",month:"2-digit"});
 // ---- Zustand: Tipps, Favoriten, offizielle Ergebnisse ----
-let st={picks:{},fav:[],de:false,onlyFav:false,view:"spielplan",day:null,q:0,dA:"Luke Littler",dB:"Martin Schindler",pSel:"Martin Schindler",pq:""};
+let st={picks:{},fav:[],de:false,onlyFav:false,view:"spielplan",day:null,q:0,pSel:"Martin Schindler",pq:""};
 let official={},scores={},order={},avgs={},live={},s180={},cop={},hco={},nine=[],legs={},rest={},atw={},fav={};window.FAVAT="";
 const fa=v=>Number(v).toFixed(2).replace(".",",");const f1=v=>Number(v).toFixed(1).replace(".",",");/*RUNDUP2*/
 try{Object.assign(st,JSON.parse(localStorage.getItem("darts27")||"{}"))}catch(e){}
+if(st.view==="duell")st.view="rang";
 if(!st.ui||typeof st.ui!=="object")st.ui={};st.de=false;st.onlyFav=false;/*UMBAU2*/
 const seg=(name,opts,cur,lab)=>`<div class="seg" role="tablist"${lab?` aria-label="${lab}"`:""}>${opts.map(([v,l])=>`<button role="tab" data-seg="${name}" data-val="${v}" aria-selected="${v===cur}">${l}</button>`).join("")}</div>`;
 const ui=(k,d)=>st.ui[k]??d;
@@ -1034,7 +1059,6 @@ function setPick(r,k,p){const key=r+"-"+k;if(official[key]!=null)return;undoSnap
  // abhängige Tipps prüfen
  for(let rr=r+1;rr<=7;rr++){const kk=k>>(rr-r),v=st.picks[rr+"-"+kk];if(v!=null&&!cand(rr,kk).includes(v))delete st.picks[rr+"-"+kk]}
  save();render();toast(on?(prevP!=null?`Tipp umgesteckt: <s class="chalk">${esc(P[prevP].last)}</s> → <b>${esc(P[p].last)}</b>`:`Tipp sitzt: <b>${esc(P[p].last)}</b> kommt weiter`):"Tipp zurückgenommen",true)}
-function meetRound(i,j){if(i===j)return 0;return 32-Math.clz32(i^j)}
 // ---- Darstellung Spieler ----
 const fs=()=>favSet();
 function pHTML(p,o){if(p==null)return`<span class="open">${esc(o&&o.label||"offen")}</span>`;const x=P[p];const f=fs().has(p);
@@ -1128,13 +1152,8 @@ function vBaum(){const q=st.q;let cols="";
  <div class="bk"><div class="cols">${cols}</div></div>`}
 function autoFill(pref){for(let r=1;r<=7;r++)for(let k=0;k<(128>>r);k++){const key=r+"-"+k;if(official[key]!=null)continue;const c=cand(r,k);if(c[0]==null||c[1]==null)continue;
  const sc=p=>{const x=P[p];return(pref==="de"&&x.de?-100:0)+(x.seed||64)};st.picks[key]=sc(c[0])<=sc(c[1])?c[0]:c[1]}save();render()}
-// ---- Duell-Rechner ----
+// ---- Match-Center ----
 const byName=n=>P.find(p=>p.n.toLowerCase()===String(n).trim().toLowerCase());
-function pathHTML(a,round){let li="";for(let r=1;r<round;r++){const own=a>>(r-1),sibBlock=P.slice(((own^1)<<(r-1)),((own^1)<<(r-1))+(1<<(r-1)));
-  const w=W(r,a>>r),c=cand(r,a>>r),opp=c.find(p=>p!==a&&p!=null&&sibBlock.some(x=>x.i===p));
-  const sP=/*PATCH8*/sesOf(r,a>>r),when=sP!=null&&(r===1||candOff(r,a>>r).includes(a))?`${wd(SES[sP].d)}, ${SES[sP].t}`:RD[r].w;
-  const who=opp!=null?esc(P[opp].n)+(r>1&&!(W(r-1,(opp>>(r-1)))||{}).off?" <small style=\"display:inline\">· laut Tipp</small>":""):sibBlock.length===1?esc(sibBlock[0].n):`Favorit: ${esc(topOf(sibBlock).n)} <small style="display:inline">(einer von ${sibBlock.length})</small>`;
-  li+=`<li class="${w?(w.p===a?"won":"lost"):""}"><b>${RD[r].n}</b><span>${who}<small>${when} · Bo${RD[r].bo}</small></span></li>`}return li}
 let mcKey=null;
 function mcHTML(key){const[r,k]=key.split("-").map(Number),c=cand(r,k),A=c[0]!=null?P[c[0]]:null,B=c[1]!=null?P[c[1]]:null;
  const nm=i=>{const x=i?B:A;return x?`${x.seed?`<span class="seed">${x.seed}</span>`:""}${esc(x.n)}${flg(x)?" "+flg(x):""}`:`<span class="note">${esc(sideLabel(r,k,i)||"offen")}</span>`};
@@ -1157,32 +1176,13 @@ function mcHTML(key){const[r,k]=key.split("-").map(Number),c=cand(r,k),A=c[0]!=n
 
 
  ${ctxRows?`<details class="mcmore"><summary>Form &amp; Historie</summary><table class="mct"><tbody>${ctxRows}</tbody></table></details>`:""}<details class="mcmore"><summary>Spielregeln</summary><p class="note mcfmt">1 Satz = Best of 5 Legs · im Entscheidungssatz 2 Legs Vorsprung (bei 5:5 entscheidet ein Sudden-Death-Leg) · jedes Leg 501, Double-Out.</p><p class="note mcfmt">Der Live-Stand wird während des Spiels laufend aktualisiert.</p></details>
- <details class="mcmore"><summary>Spielerprofile &amp; mehr</summary><div class="acts">${A?`<button class="btn" data-ps="${esc(A.n)}">Profil ${esc(A.last)}</button>`:""}${B?`<button class="btn" data-ps="${esc(B.n)}">Profil ${esc(B.last)}</button>`:""}${A&&B?`<button class="btn" data-qa="${esc(A.n)}" data-qb="${esc(B.n)}" data-go="duell">Vergleichen</button>`:""}${A&&B&&(sc||lv)?`<button class="btn" data-share="${key}">Teilen</button>`:""}</div></details>
+ <details class="mcmore"><summary>Spielerprofile &amp; mehr</summary><div class="acts">${A?`<button class="btn" data-ps="${esc(A.n)}">Profil ${esc(A.last)}</button>`:""}${B?`<button class="btn" data-ps="${esc(B.n)}">Profil ${esc(B.last)}</button>`:""}${A&&B&&(sc||lv)?`<button class="btn" data-share="${key}">Teilen</button>`:""}</div></details>
 `}
 function openMC(key){mcKey=key;let el=$("mc");if(!el){el=document.createElement("div");el.id="mc";el.className="mcw";el.innerHTML='<div class="mcbg" data-mcx="1"></div><div class="mcd" role="dialog" aria-modal="true" aria-labelledby="mcT" tabindex="-1"><div class="mcin"></div><div id="swm" aria-live="polite"></div></div>';document.body.appendChild(el)}el.querySelector(".mcin").innerHTML=mcHTML(key);el.hidden=false;document.body.classList.add("mcopen");el.querySelector(".mcd").focus();window.SWM&&SWM(key)}
 function closeMC(){const el=$("mc");if(el&&!el.hidden){el.hidden=true;document.body.classList.remove("mcopen");const k=mcKey;mcKey=null;window.SWMX&&SWMX();const b=document.querySelector(`[data-mc="${k}"]`);b&&b.focus()}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMC()});
 document.addEventListener("click",e=>{if(e.target.closest("[data-reload]"))location.reload()});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-mc],[data-mcx]");if(!t)return;e.stopPropagation();if(t.dataset.mcx)return closeMC();openMC(t.dataset.mc)},true);
-function cmpHTML(a,b){const fA=formSum(a.n),fB=formSum(b.n),hA=HIST[a.n]||{},hB=HIST[b.n]||{},wA=wmOf(a.i),wB=wmOf(b.i);const best=h=>{const v=Object.values(h).map(x=>x[4]).filter(x=>x!=null);return v.length?Math.max(...v):null};
- const row=(lab,x,y)=>`<tr><th>${lab}</th><td class="${x!=null&&(y==null||x>y)?"hi":""}">${x!=null?fa(x):"–"}</td><td class="${y!=null&&(x==null||y>x)?"hi":""}">${y!=null?fa(y):"–"}</td></tr>`;
- const res=(h)=>h["2026"]?histRes(h["2026"]):"nicht dabei";
- const head=`<thead><tr><th></th><th>${esc(a.last)}</th><th>${esc(b.last)}</th></tr></thead>`,wmR=wA.avg!=null||wB.avg!=null;
- const core=(wmR?row("Ø WM 2027",wA.avg,wB.avg):"")+row("Ø Form seit Sept.",fA.l.length?fA.avg:null,fB.l.length?fB.avg:null)+row("Ø WM 2026",(hA["2026"]||[])[3]??null,(hB["2026"]||[])[3]??null);
- const more=`${wA.t180!=null||wB.t180!=null?`<tr><th>180er WM 2027</th><td class="${(wA.t180??-1)>(wB.t180??-1)?"hi":""}">${wA.t180??"–"}</td><td class="${(wB.t180??-1)>(wA.t180??-1)?"hi":""}">${wB.t180??"–"}</td></tr>`:""}${wA.co!=null||wB.co!=null?row("Checkout-% WM 2027",wA.co,wB.co):""}<tr><th>WM 2026 Ergebnis</th><td>${esc(res(hA))}</td><td>${esc(res(hB))}</td></tr>${row("Bester WM-Ø 2024–26",best(hA),best(hB))}`;
- return`<div class="cmp"><table>${head}<tbody>${core}</tbody></table><details class="cmore"><summary>Weitere Statistiken</summary><table>${head}<tbody>${more}</tbody></table></details></div>`}
-function vDuell(){const a=byName(st.dA),b=byName(st.dB);let res="";
- if(a&&b&&a.i!==b.i){const r=meetRound(a.i,b.i),k=a.i>>r;let when=RD[r].w;{/*PATCH8*/const si=sesOf(r,k),co=candOff(r,k);if(si!=null&&(r===1||(co.includes(a.i)&&co.includes(b.i))))when=`${wd(SES[si].d,{weekday:"long",day:"2-digit",month:"2-digit"})}, ${SES[si].t} Uhr`}
-  const c=cand(r,k),real=c.includes(a.i)&&c.includes(b.i);
-  res=`<div class="res"><small class="note">Frühestes Aufeinandertreffen</small><div class="sb">${RD[r].n}</div><p style="margin:4px 0 0;font-size:18px"><b>${esc(a.n)}</b> gegen <b>${esc(b.n)}</b> · ${esc(when)} · Best of ${RD[r].bo} Sätze</p><p class="note" style="margin:6px 0 0">${r===1?"Steht schon fest.":real?"Kommt laut Turnierbaum genau so.":`Beide brauchen dafür ${r-1} Sieg${r-1>1?"e":""}.`}</p>
-  </div>${seg("dt",[["vgl","Vergleich"],["weg","Möglicher Turnierweg"]],ui("dt","vgl"),"Ansicht")}${ui("dt","vgl")==="weg"?`<div class="paths"><div class="path"><h3>Weg von ${esc(a.n)}</h3><ol>${pathHTML(a.i,r)||"<li><b>–</b><span>direkt</span></li>"}</ol></div><div class="path"><h3>Weg von ${esc(b.n)}</h3><ol>${pathHTML(b.i,r)||"<li><b>–</b><span>direkt</span></li>"}</ol></div></div>`:cmpHTML(a,b)}`}
- else res=`<div class="res"><p>Zwei verschiedene Spieler wählen.</p></div>`;
- if(st.dErr){const q=st.dErr.v.toLowerCase(),sg=P.filter(p=>p.n.toLowerCase().includes(q)||SN(p.n).toLowerCase().startsWith(q.slice(0,3))).slice(0,4);res=`<div class="res derr" role="alert"><p><b>„${esc(st.dErr.v)}“</b> gibt es im WM-Feld nicht.${sg.length?" Meintest du:":" Tippe die ersten Buchstaben und wähle aus der Liste."}</p>${sg.length?`<div class="acts">${sg.map(p=>`<button class="btn" data-fix="${st.dErr.f}" data-name="${esc(p.n)}">${esc(p.n)}</button>`).join("")}</div>`:""}</div>`+res}
- const quick=[["Luke Littler","Luke Humphries"],["Luke Littler","Gian van Veen"],["Martin Schindler","Niko Springer"],["Ricardo Pietreczko","Gabriel Clemens"],["Michael van Gerwen","Gerwyn Price"]];
- $("v-duell").innerHTML=`<h2>Duell-Rechner</h2>
- <datalist id="names">${P.map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist>
- <div class="duo"><label class="f">Spieler A<input class="in" id="dA" list="names" value="${esc(st.dA)}" autocomplete="off"></label><button class="btn" id="swap" aria-label="Tauschen">⇄</button><label class="f">Spieler B<input class="in" id="dB" list="names" value="${esc(st.dB)}" autocomplete="off"></label></div>
- <div class="qrow" aria-label="Beispiele"><span class="note">Beispiele:</span>${quick.slice(0,3).map(([x,y])=>`<button class="chip" data-qa="${esc(x)}" data-qb="${esc(y)}">${esc(SN(x))} – ${esc(SN(y))}</button>`).join("")}</div>${res}`}
 // ---- Spieler ----
 const EV=[
 {id:"wgp",n:"World Grand Prix",s:"WGP",d:"28.09.–04.10.",end:"2026-10-04",unit:"Sätze",R:[
@@ -1373,10 +1373,42 @@ function ledPaint(){const el=$("led");if(!el)return;const now=new Date(),it=[],n
 function sign180(){const v=$("v-"+st.view);if(!v)return;let best=null,bv=4;v.querySelectorAll(".mt.isend .mcb[data-mc]").forEach(b=>{const a=s180[b.dataset.mc];if(!a)return;const m=Math.max(...a);if(m>bv){bv=m;best=b}});
  if(!best)return;const key=best.dataset.mc,a=s180[key],c=cand(...key.split("-").map(Number)),p=c[a[0]>=a[1]?0:1],m=best.querySelector(".mst");if(!m||m.querySelector(".p180"))return;
  m.insertAdjacentHTML("beforeend",` <span class="p180 ${flashK.has(key)?"pop":""}" title="Meiste 180er an diesem Tag: ${esc(P[p].last)}">180<small>×${bv}</small></span>`)}
+// ---- Live-Weltrangliste ----
+// Name | Order of Merit vom 29.11.2026 ohne WM-2025-Geld | wegfallendes WM-2025-Geld (je in 1.000 £)
+const RLB="Luke Littler|2447.5|500;Gian van Veen|1116.25|15;Gerwyn Price|984.5|50;Luke Humphries|934.5|35;Jonny Clayton|711.75|35;Michael van Gerwen|484.5|200;Ross Smith|667|15;James Wade|663|15;Nathan Aspinall|574|50;Stephen Bunting|522.75|100;Wessel Nijman|584.25|15;Martin Schindler|583|15;Josh Rock|569.25|25;Ryan Searle|566|25;Danny Noppert|562|15;Chris Dobey|475|100;Kevin Doets|491.75|35;Gary Anderson|504.5|15;Luke Woodhouse|483|35;Jermaine Wattimena|486|25;Krzysztof Ratajski|477.75|25;Damon Heta|398.75|25;Dirk van Duijvenbode|388.75|15;Rob Cross|379.25|15;Cameron Menzies|375|7.5;Niels Zonneveld|358.75|7.5;Ryan Joyce|330.25|35;Andrew Gilding|334.5|25;William O'Connor|284|7.5;Niko Springer|290.75|0;Daryl Gurney|259.5|25;Joe Cullen|257.5|25;Dave Chisnall|265.25|15;Ricardo Pietreczko|192.25|35;Mike De Decker|209.25|15;Peter Wright|170|50;Michael Smith|200.25|15;Karel Sedlacek|205.5|0;Justin Hood|205.5|0;Jeffrey de Graaf|162|35;Sebastian Bialecki|196.25|0;Callan Rydz|145.25|50;Gabriel Clemens|177|15;Kim Huybrechts|181.5|7.5;James Hurrell|166.5|15;Ricky Evans|152|25;Brendan Dolan|148.25|25;Mickey Mansell|156.25|15;Madars Razma|143.75|25;Raymond van Barneveld|151.5|15;Scott Williams|136.75|25;Bradley Brooks|155.25|0;Mensur Suljovic|144.25|7.5;Keane Barry|132|15;Connor Scutt|130.75|15;Alan Soutar|136.5|7.5;Richard Veenstra|133.75|7.5;Ritchie Edhouse|123|15;Ian White|112.25|25;Rob Owen|100.25|35;Maik Kuivenhoven|126.25|0;Cristo Reyes|121.25|0;Max Hopp|120.25|0;Dimitri Van den Bergh|95.25|25;Lukas Wenig|119.5|0;Nick Kenny|91|25;Cam Crabtree|112.75|0;Martin Lukeman|95|15;Tommy Morris|109.75|0;Ryan Meikle|94.25|15;Mario Vandenbogaerde|107.5|0;Wesley Plaisier|103.5|0;Beau Greaves|101.75|0;Tom Sykes|101.25|0;Thibault Tricole|77|15;Tom Bissell|88.25|0;Adam Lipscombe|81.25|0;Charlie Manby|78.25|0;Darryl Pilgrim|76|0;Cor Dekker|68.75|0;Christian Kist|67|0;Dominik Grüllich|65.25|0;Andy Boulton|57.25|0;Joe Hunt|57|0;Henry Coates|56.75|0;Jim Long|56.5|0;Darius Labanauskas|53.25|0;Oskar Lukasiak|49.75|0;Jimmy van Schie|46.25|0;Thomas Lovely|44.25|0;Alexander Merkx|42|0;Leon Weber|41.25|0;Viktor Tingström|41|0;Shane McGuirk|39.25|0;Marvin van Velzen|39|0;Owen Bates|37.5|0;Tavis Dudeney|37.25|0;Adam Gawlas|37|0;Jurjen van der Velde|35|0;Greg Ritchie|34.75|0;Jeffrey de Zwaan|34|0;Kai Gotthardt|33|0;Adam Paxton|32.75|0;David Sharp|32.5|0;Stephen Burton|32.25|0;Chris Landman|30.75|0;Mervyn King|30.25|0;Benjamin Pratnemer|29.75|0;Martijn Dragt|29.5|0;Dennie Olde Kalter|28.75|0;Adam Warner|28.75|0;Jeffrey Sparidaans|28.25|0;Tyler Thorpe|28.25|0;Tommy Lishman|27|0;Sietse Lap|24.5|0;Derek Coulson|24|0;Niall Culleton|24|0;Rusty-Jake Rodriguez|22.5|0;Stefan Bellmont|22.5|0;Adam Leek|22.5|0;Scott Waites|22.5|0;Steve Lennon|22|0;Carl Sneyd|21.75|0;Jack Tweddell|21.75|0;Arno Merk|21.5|0;Maximilian Czerwinski|20|0;Stephen Rosney|19.5|0;Rhys Griffin|19.25|0;Stefaan Henderyck|18|0;Nathan Potter|17|0;Anton Ostlund|16.5|0;Harry Ward|16.25|0;Tytus Kanik|15|0;Daniel Klose|13.25|0;Paolo Nebrida|12.5|0;Paul Krohne|9.5|0;Archie Self|6.25|0;Adam Sevada|5|0;Raymond Smith|5|0;Lisa Ashton|5|0;Andras Borbely|2|0;Jamai van den Herik|1.25|0;Jesus Salate|0.75|0;Kam Weng Cheng|0|0;Dawid Herberg|0|0;Carl Wilson|0|0;Mal Cuming|0|0;Jack Drayton|0|0;David Fidler|0|0;Kaya Baysal|0|0;Lihao Wen|0|0;Lok Yin Lee|0|0;Haruki Muramatsu|0|0;David Munyua|0|0;Christian Perez|0|0;Fred Krueger|0|0;Stef Kosters|0|0;Brayden Hall|0|0;Daniel Larsson|0|0;Brody Klinge|0|0;David Cameron|0|0;Gary Mawson|0|0;Motomu Sakai|0|0;Vicky Pruim|0|0;Rudie van Staden|0|0;Gemma Hayter|0|0;Ryuta Arihara|0|0;Ben Robb|0|0;Man Lok Leung|0|0;Jose Marques|0|0;Fallon Sherrock|0|0;Nitin Kumar|0|0".split(";").map(x=>{const[n,b,w]=x.split("|");return{n,base:Math.round(b*1e3),weg:Math.round(w*1e3)}});
+const RLDE=new Set([...DE,"Dominik Grüllich","Kai Gotthardt","Arno Merk"]);
+{const l=RLB.map(x=>({x,o:x.base+x.weg})).sort((a,b)=>b.o-a.o);l.forEach(({x,o},i)=>{x.off=o;x.op=o>=5000?(i&&l[i-1].o===o?l[i-1].x.op:i+1):null;const p=P.find(q=>q.n.toLowerCase()===x.n.toLowerCase());x.i=p?p.i:null})}
+const rlOpen=new Set();
+// Rangliste mit dem jetzt sicheren WM-Geld; gleiche Summe = gleicher Platz
+function rlRows(){const l=RLB.map(x=>{const run=x.i==null?null:runOf(x.i);return{...x,run,neu:run?run.prize:0,sum:x.base+(run?run.prize:0)}}).sort((a,b)=>b.sum-a.sum||b.off-a.off||a.n.localeCompare(b.n));l.forEach((r,i)=>r.pl=i&&l[i-1].sum===r.sum?l[i-1].pl:i+1);return l}
+const rlDelta=r=>r.op==null?`<span class="rld ne">neu</span>`:r.op===r.pl?`<span class="rld" aria-label="unverändert">–</span>`:`<span class="rld ${r.op>r.pl?"up":"dn"}" aria-label="${Math.abs(r.op-r.pl)} ${r.op>r.pl?"Plätze besser":"Plätze schlechter"}">${r.op>r.pl?"▲":"▼"}${Math.abs(r.op-r.pl)}</span>`;
+function rlLive(r){if(!r.run||r.run.out||r.run.champ)return null;const k=r.run.r+"-"+(r.i>>r.run.r);return live[k]?k:null}
+function rlDetail(r,all){const m=(l,v,c)=>`<tr class="${c||""}"><th>${l}</th><td>${v}</td></tr>`;
+ const calc=`<table class="rlc"><tbody>${m(`Offiziell vor der WM${r.op?` <small>(Platz ${r.op})</small>`:""}`,gbp(r.off))}${m("WM 2025 fällt weg",r.weg?"−"+gbp(r.weg):"–",r.weg?"mi":"")}${m("WM 2027 sicher",r.neu?"+"+gbp(r.neu):"nicht dabei",r.neu?"plu":"")}${m(`Live <small>(Platz ${r.pl})</small>`,gbp(r.sum),"su")}</tbody></table>`;
+ let wenn="";if(r.run&&!r.run.out&&!r.run.champ){const st2=[];for(let q=r.run.r+1;q<=8;q++)st2.push([q===8?"Weltmeister":q===7?"Finale":RD[q].n,q===8?CHAMP:PRIZE[q]]);
+  wenn=`<h4>Wenn er noch weiterkommt</h4><table class="rlc rlw"><tbody>${st2.map(([n,g])=>{const t=r.base+g,pl=1+all.filter(o=>o!==r&&o.sum>t).length;return`<tr><th>${n}</th><td>${gbp(t)}</td><td><b>Platz ${pl}</b></td></tr>`}).join("")}</tbody></table><p class="note">Nur sein Ergebnis ändert sich, alle anderen bleiben beim jetzigen Geld.</p>`.replace(/Wenn er noch|Nur sein/g,m=>!/^(Beau Greaves|Lisa Ashton|Fallon Sherrock|Gemma Hayter|Vicky Pruim)$/.test(r.n)?m:m==="Nur sein"?"Nur ihr":"Wenn sie noch")}
+ return calc+wenn+(r.i!=null?`<button class="btn" data-ps="${esc(P[r.i].n)}">Profil ansehen</button>`:"")}
+function rlRow(r,all){const lv=rlLive(r),sub=r.i==null?"nicht bei der WM":lv?`<span class="rll"><i class="ld"></i>spielt gerade</span>`:r.run.champ?"Weltmeister":r.run.out?`raus: ${RD[r.run.r].n}`:`noch dabei: ${RD[r.run.r].n}`;
+ return`<details class="rl1${RLDE.has(r.n)&&st.de?" de":""}${r.i!=null&&fs().has(r.i)?" fv":""}" data-rl="${esc(r.n)}"${rlOpen.has(r.n)?" open":""}><summary><b class="rlp">${r.pl}</b>${rlDelta(r)}<span class="rln"><strong>${esc(r.n)}${r.i!=null?" "+flg(P[r.i]):""}</strong><small>${sub}</small></span><span class="rls">${gbp(r.sum)}</span></summary><div class="rlx">${rlOpen.has(r.n)?rlDetail(r,all):""}</div></details>`}
+function rlList(all){const f=ui("rl","64"),q=(st.rq||"").toLowerCase().trim();let l=all.filter(r=>(!st.onlyFav||r.i!=null&&fs().has(r.i))&&(q?r.n.toLowerCase().includes(q):f==="de"?RLDE.has(r.n):f==="32"?r.pl<=32:f==="64"?r.pl<=80:true));
+ if(!l.length)return`<p class="note">${q?"Kein Spieler mit diesem Namen in der Liste.":"Hier ist gerade niemand. Prüfe den Filter „Nur meine Spieler“."}</p>`;
+ const cut=!q&&!st.onlyFav&&(f==="64"||f==="alle");let done=false;
+ return l.map(r=>{const c=cut&&!done&&r.pl>64;if(c)done=true;return(c?`<div class="rlcut" role="note"><b>Tour-Card-Grenze</b><span>Die Top 64 nach der WM behalten ihre Tour Card. Alle dahinter brauchen eine Karte, die noch ein Jahr gilt, oder müssen zur Q-School.</span></div>`:"")+rlRow(r,all)}).join("")}
+function vRang(){const all=rlRows(),wm=all.filter(r=>r.op!=null&&r.op<=100),by=(a,b)=>(b.op-b.pl)-(a.op-a.pl),up=[...wm].sort(by)[0],dn=[...wm].sort(by).pop(),de=all.find(r=>RLDE.has(r.n));
+ const fertig=official["7-0"]!=null,tile=(l,r)=>r?`<button class="rlt" data-rlgo="${esc(r.n)}"><small>${l}</small><b>${esc(r.n)}</b><span>${r.op==null||r.op===r.pl?"Platz "+r.pl:`Platz ${r.op} → ${r.pl}`}</span></button>`:"";
+ $("v-rang").innerHTML=`<h2 class="rlh">Live-Weltrangliste</h2><p class="rli">${fertig?"So steht die Weltrangliste nach dieser WM.":"So stünde die Weltrangliste, wenn die WM jetzt enden würde."} Ohne das Preisgeld der WM 2025, mit dem schon sicheren Geld dieser WM. Die Pfeile zeigen die Plätze seit WM-Beginn. Spieler antippen für die Rechnung.</p>
+ <div class="rlts">${tile("Größter Sprung",up)}${tile("Größter Absturz",dn)}${tile("Bester Deutscher",de)}</div>
+ ${seg("rl",[["32","Top 32"],["64","Top 64"],["de","Deutsche"],["alle","Alle"]],ui("rl","64"),"Ausschnitt")}
+ <input class="in rlq" id="rq" type="search" placeholder="Spieler suchen …" aria-label="Spieler in der Weltrangliste suchen" autocomplete="off" value="${esc(st.rq||"")}">
+ <div id="rlL">${rlList(all)}</div>
+ <p class="note rlf">Stand: ${esc(window.UPD||"")}. Ändert sich nach jedem beendeten Spiel. Bei gleichem Geld zeigen wir denselben Platz, die PDC entscheidet dann nach den letzten Turnieren. Inoffizielle Berechnung auf Basis der PDC Order of Merit vom 29.11.2026, Preisgelder laut <a href="https://www.dartsrankings.com" target="_blank" rel="noopener">dartsrankings.com</a>.</p>`}
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||d.dataset.rl==null)return;const n=d.dataset.rl;if(d.open){rlOpen.add(n);const x=d.querySelector(".rlx");if(!x.innerHTML){const all=rlRows();x.innerHTML=rlDetail(all.find(r=>r.n===n),all)}}else rlOpen.delete(n)},true);
+document.addEventListener("input",e=>{if(e.target.id==="rq"){st.rq=e.target.value;$("rlL").innerHTML=rlList(rlRows())}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-rlgo]");if(!t)return;const n=t.dataset.rlgo;st.rq="";const r=rlRows().find(x=>x.n===n);st.ui.rl=r.pl<=80?"64":"alle";rlOpen.add(n);save();render();const d=[...document.querySelectorAll("[data-rl]")].find(x=>x.dataset.rl===n);if(d){d.scrollIntoView({block:"center"});d.querySelector("summary").focus({preventScroll:true})}});
 function render(){document.querySelectorAll(".tab[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===st.view));
- ["spielplan","baum","duell","spieler","zahlen"].forEach(v=>$("v-"+v).hidden=v!==st.view);
+ ["spielplan","baum","spieler","zahlen","rang"].forEach(v=>$("v-"+v).hidden=v!==st.view);
  $("tDE").setAttribute("aria-pressed",st.de);$("tFav").setAttribute("aria-pressed",st.onlyFav);$("menuDot").hidden=!(st.de||st.onlyFav);{const a=$("afil"),f=[st.de?["tDE","Deutsche hervorgehoben"]:null,st.onlyFav?["tFav","Nur meine Spieler"]:null].filter(Boolean);a.hidden=!f.length;a.innerHTML=f.length?`<span class="note">Filter aktiv:</span>${f.map(([id,l])=>`<button class="chip afx" data-afx="${id}">${l} ×</button>`).join("")}`:""}
- ({spielplan:vPlan,baum:vBaum,duell:vDuell,spieler:vSpieler,zahlen:vZahlen})[st.view]();paintCd();try{ledPaint();sign180()}catch(e){console.warn(e)}}
+ ({spielplan:vPlan,baum:vBaum,spieler:vSpieler,zahlen:vZahlen,rang:vRang})[st.view]();paintCd();try{ledPaint();sign180()}catch(e){console.warn(e)}}
 function go(v){st.view=v;save();if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo({top:0})}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.v)return go(t.dataset.v);
@@ -1385,22 +1417,15 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  if(t.dataset.q!=null&&t.closest(".qsel")){st.q=+t.dataset.q;save();return render()}
  
  if(t.dataset.p){st.pSel=P[+t.dataset.p].n;return go("spieler")}
- if(t.dataset.ps||t.dataset.qa)closeMC();
+ if(t.dataset.ps)closeMC();
  if(t.dataset.ps){st.pSel=t.dataset.ps;st.ui.pv="prof";if(st.view!=="spieler")return go("spieler");save();render();if(innerWidth<760)document.querySelector(".fcard")?.scrollIntoView({behavior:"smooth",block:"start"});return}
- if(t.dataset.cmp){const a=t.dataset.cmp;st.dA=a;if(st.dB===a)st.dB=a==="Luke Littler"?"Luke Humphries":"Luke Littler";st.dErr=null;st.ui.dt="vgl";return go("duell")}
- if(t.dataset.qa){st.dA=t.dataset.qa;st.dB=t.dataset.qb;st.dErr=null;if(t.dataset.go)return go(t.dataset.go);save();return render()}
- if(t.dataset.fix){st[t.dataset.fix]=t.dataset.name;st.dErr=null;save();return render()}
  switch(t.id){case"menuBtn":{st.pq="";st.ui.pv="list";go("spieler");setTimeout(()=>{const q=$("pq");if(q){q.focus();q.scrollIntoView({block:"center"})}},80);return}case"helpBtn":{$("menu").hidden=true;$("menuBtn").setAttribute("aria-expanded",false);const h=$("help"),o=h.hidden;h.hidden=!o;h.open=o;t.setAttribute("aria-expanded",o);if(o)h.scrollIntoView({behavior:"smooth",block:"nearest"});return}case"tDE":case"tFav":{if(t.id==="tDE")st.de=!st.de;else st.onlyFav=!st.onlyFav;$("menu").hidden=true;$("menuBtn").setAttribute("aria-expanded",false);save();return render()}
   
   case"undo":if(undoSnap){st.picks=JSON.parse(undoSnap);save();render()}return toast("Rückgängig gemacht");
-  case"swap":[st.dA,st.dB]=[st.dB,st.dA];save();return render();
   case"star":{const p=byName(st.pSel),f=new Set(st.fav);f.has(p.i)?f.delete(p.i):f.add(p.i);st.fav=[...f];save();return render()}
-  case"toDuel":st.dA=st.pSel;if(st.dB===st.dA)st.dB="Luke Littler";return go("duell");
   case"toBaum":st.q=byName(st.pSel).i>>5;return go("baum")}});
-document.addEventListener("change",e=>{if(e.target.id==="dA"||e.target.id==="dB"){const v=e.target.value.trim();if(byName(v)){st[e.target.id]=byName(v).n;st.dErr=null;save();render()}else if(v){st.dErr={f:e.target.id,v};render()}}});
-document.addEventListener("input",e=>{ if((e.target.id==="dA"||e.target.id==="dB")&&byName(e.target.value)){st[e.target.id]=byName(e.target.value).n;save();const id=e.target.id;render();$(id).focus()}});
-addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["spielplan","baum","duell","spieler","zahlen"].includes(v)&&v!==st.view){st.view=v;render()}});
-const hv=location.hash.slice(1);if(["spielplan","baum","duell","spieler","zahlen"].includes(hv))st.view=hv;
+addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["spielplan","baum","spieler","zahlen","rang"].includes(v)&&v!==st.view){st.view=v;render()}});
+const hv=location.hash.slice(1);if(["spielplan","baum","spieler","zahlen","rang"].includes(hv))st.view=hv;
 let upd="";try{const d=JSON.parse($("official").textContent);upd=String(d.updated||"");OFFICIAL(d)}catch(e){}
 $("stand").textContent=upd;
 
