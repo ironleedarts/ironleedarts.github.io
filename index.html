@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="28">
+<meta name="bau" content="29">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#064a2b">
@@ -1221,7 +1221,7 @@ const W=(r,k)=>{/*UMBAU1*/const o=official[r+"-"+k];return o!=null?{p:o,off:true
 function cand(r,k){if(r===1)return[2*k,2*k+1];const a=W(r-1,2*k),b=W(r-1,2*k+1);return[a?a.p:null,b?b.p:null]}
 function block(r,k){const n=1<<r,s=k*n;return P.slice(s,s+n)} // alle Spieler im Teilbaum
 const topOf=arr=>arr.filter(p=>p.seed).sort((a,b)=>a.seed-b.seed)[0]||arr[0];
-function sideLabel(r,k,side){const c=cand(r,k)[side];if(c!=null)return null;const b=block(r-1,2*k+side);if(r===2)return"Sieger "+b.map(p=>p.last).join(" – ");const kk=2*k+side;if(r===6)return"Sieger Bereich "+(kk+1);if(r===7)return"Sieger Halbfinale "+(kk+1);const pc=cand(r-1,kk);return pc[0]!=null&&pc[1]!=null?"Sieger "+P[pc[0]].last+" – "+P[pc[1]].last:"noch offen"}
+function sideLabel(r,k,side){const c=cand(r,k)[side];if(c!=null)return null;const b=block(r-1,2*k+side);if(r===2)return"Sieger "+b.map(p=>p.last).join(" – ");const kk=2*k+side;if(r===6)return"Sieger Bereich "+(kk+1);if(r===7)return"Sieger Halbfinale "+(kk+1);const pc=cand(r-1,kk);return pc[0]!=null&&pc[1]!=null?"Sieger "+P[pc[0]].last+" – "+P[pc[1]].last:(()=>{try{const a=b.filter(p=>!runOf(p.i).out).map(p=>p.last);return a.length&&a.length<=8?a.join(" / "):"noch offen"}catch(e){return"noch offen"}})()}
 let undoSnap=null;
 const where=()=>ref?"in deinem Konto gespeichert":"auf diesem Gerät gespeichert";
 function toast(msg,undo){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}if(!undo)undoSnap=null;el.innerHTML=`<span>${msg}</span>${undo?'<button class="btn" id="undo">Rückgängig</button>':""}`;el.className="show";clearTimeout(el._t);el._t=setTimeout(()=>{el.className=""},6000)}
