@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="26">
+<meta name="bau" content="27">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#064a2b">
@@ -1300,19 +1300,20 @@ curSes=null;
 function boxHTML(r,k){const c=cand(r,k),w=W(r,k);let meta="";
  {/*PATCH8*/const si=sesOf(r,k);if(si!=null)meta=`${wd(SES[si].d)} · ${SES[si].t}`;else if(r>1)meta=RD[r].w}
  const sc=(scores[r+"-"+k]||"").split("-");return`<div class="bx ${rowHl(c)?"hl":""}"><span class="meta">${esc(meta)}</span>${c.map((p,i)=>`<button ${p==null?"disabled":`data-p="${p}"`} class="${w&&w.p===p?(w.off?"w off":"w"):""}">${pHTML(p,{short:r>=3||innerWidth<760,label:r>1?sideLabel(r,k,i):""})}${sc[1]?`<span class="sb" style="margin-left:auto;font-size:18px">${sc[i]}</span>`:""}</button>`).join("")}</div>`}
-window.bFind=function(name){const p=P.find(x=>x.n.toLowerCase()===String(name).trim().toLowerCase());if(!p)return;const ro=runOf(p.i),r=Math.min(ro.r,7);if(r>=6){st.q=4;st.ui.br=String(Math.min(r-5,3))}else{st.q=p.i>>5;st.ui.br=String(Math.max(0,r-1))}save();render();setTimeout(()=>{const b=document.querySelector(`#v-baum .bx button[data-p="${p.i}"]`);if(b){b.classList.add("found");b.scrollIntoView({block:"center",behavior:"smooth"})}},60)};
-function vBaum(){const q=st.q;let cols="";
+function bkR0(){let r0=1;while(r0<5&&Array.from({length:128>>r0},(_,k)=>k).every(k=>W(r0,k)))r0++;return r0}
+window.bFind=function(name){const p=P.find(x=>x.n.toLowerCase()===String(name).trim().toLowerCase());if(!p)return;const ro=runOf(p.i),r=Math.min(ro.r,7);if(r>=6){st.q=4;st.ui.br=String(Math.min(r-5,3))}else{st.q=p.i>>5;st.ui.br=String(Math.max(0,r-bkR0()))}save();render();setTimeout(()=>{const b=document.querySelector(`#v-baum .bx button[data-p="${p.i}"]`);if(b){b.classList.add("found");b.scrollIntoView({block:"center",behavior:"smooth"})}},60)};
+function vBaum(){const q=st.q;let cols="";const r0=bkR0();
  const colH=(t,sub,arr,last)=>{let body="";if(arr.length===1)body=`<div class="pr one"><div class="bxw">${arr[0]}</div></div>`;else for(let x=0;x<arr.length;x+=2)body+=`<div class="pr"><div class="bxw">${arr[x]}</div><div class="bxw">${arr[x+1]}</div></div>`;return`<div class="col${last?"":" hasn"}"><h3>${t}${sub?`<small>${sub}</small>`:""}</h3><div class="colb">${body}</div></div>`};
- if(q<4){for(let r=1;r<=5;r++){const per=32>>r,s=q*per,arr=[];for(let k=s;k<s+per;k++)arr.push(boxHTML(r,k));cols+=colH(RD[r].n,`${RD[r].w} · Bo${RD[r].bo}`,arr,r===5)}}
+ if(q<4){for(let r=r0;r<=5;r++){const per=32>>r,s=q*per,arr=[];for(let k=s;k<s+per;k++)arr.push(boxHTML(r,k));cols+=colH(RD[r].n,`${RD[r].w} · Bo${RD[r].bo}`,arr,r===5)}}
  else{cols=colH("Viertelfinale",RD[5].w,[0,1,2,3].map(k=>boxHTML(5,k)))+colH("Halbfinale",RD[6].w,[0,1].map(k=>boxHTML(6,k)))+colH("Finale",RD[7].w,[boxHTML(7,0)]);
   const c=W(7,0);cols+=colH("Weltmeister","",[`<div class="champ"><small class="note">Sid Waddell Trophy</small><div class="sb">${c?esc(P[c.p].n):"?"}</div><small class="note">${c?"offiziell":"noch offen"}</small></div>`],true)}
  const qn=["Viertel 1 · Littler","Viertel 2 · Humphries","Viertel 3 · van Veen","Viertel 4 · Price","Finaltage"];
  const n=Object.keys(st.picks).length;
- const colN=q<4?["1. Runde","2. Runde","3. Runde","Achtelfinale","Viertelfinale"]:["Viertelfinale","Halbfinale","Finale","Sieger"],br=Math.min(+ui("br",0),colN.length-1);
+ const colN=q<4?["1. Runde","2. Runde","3. Runde","Achtelfinale","Viertelfinale"].slice(r0-1):["Viertelfinale","Halbfinale","Finale","Sieger"],br=Math.min(+ui("br",0),colN.length-1);
  cols=cols.replace(/<div class="col( hasn)?">/g,(()=>{let c=0;return(m,h)=>{const i=c++;return`<div class="col${h||""}${i===br?" sel":i===br+1?" sel2":""}">`}})());
  $("v-baum").innerHTML=`<h2>Turnierbaum</h2>
- <p class="note bkin">Das Feld ist in vier Bereiche mit je 32 Spielern aufgeteilt. Die vier Bereichssieger spielen Halbfinale und Finale.</p>
- <div class="bfind"><input class="in" id="bfind" list="bfl" type="search" placeholder="Spieler im Turnierbaum finden …" aria-label="Spieler im Turnierbaum finden" autocomplete="off"><datalist id="bfl">${P.map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist></div>
+ <p class="note bkin">Das Feld ist in vier Bereiche mit je 32 Spielern aufgeteilt. Die vier Bereichssieger spielen Halbfinale und Finale.${r0>1?" Gezeigt wird ab der "+RD[r0].n+" – wer ausgeschieden ist, steht nicht mehr im Baum.":""}</p>
+ <div class="bfind"><input class="in" id="bfind" list="bfl" type="search" placeholder="Spieler im Turnierbaum finden …" aria-label="Spieler im Turnierbaum finden" autocomplete="off"><datalist id="bfl">${P.filter(p=>r0<2||!runOf(p.i).out).map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist></div>
  <div class="qsel qmap" role="group" aria-label="Bereich wählen">${[0,1,2,3].map(i=>{const al=P.slice(i*32,i*32+32).filter(p=>!runOf(p.i).out).length;return`<button class="tab qb qb${i}" data-q="${i}" aria-selected="${i===q}"><b>Bereich ${i+1}</b><small>${al===32?"32 Spieler":al+" von 32 dabei"}</small></button>`}).join("")}<button class="tab qf" data-q="4" aria-selected="${q===4}"><b>Halbfinale &amp; Finale</b><small>ab Fr 01.01.</small></button></div>
  <div class="rsel">${seg("br",colN.map((l,i)=>[String(i),l]),String(br),"Runde")}</div>
  <div class="bk"><div class="cols">${cols}</div></div>`}
