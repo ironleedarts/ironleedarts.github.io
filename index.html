@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="27">
+<meta name="bau" content="28">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#064a2b">
@@ -1101,6 +1101,12 @@ a{color:var(--g1)}
 .sgl a[hidden]{display:none}
 .sgl a b{flex:none;background:var(--g1);color:#fff;font:700 13px Archivo,sans-serif;padding:5px 10px;border-radius:3px}
 .sgl a:hover b,.sgl a:focus-visible b{background:var(--g2)}
+.qslim{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-areas:none!important;grid-template-rows:auto!important;gap:0!important;border:1px solid var(--wire);border-radius:4px;overflow:hidden;margin:8px 0 10px!important;background:#fff}
+.qslim .tab{grid-area:auto!important;grid-row:auto!important;grid-column:auto!important;min-height:46px!important;padding:5px 2px!important;border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;margin:0!important;background:#fff!important}
+.qslim .tab:last-child{border-right:0!important}
+.qslim .tab b{font-size:14px!important;display:block;line-height:1.15}.qslim .tab small{font-size:11px!important;display:block}
+.qslim .tab[aria-selected=true]{background:var(--g1)!important}.qslim .tab[aria-selected=true] b,.qslim .tab[aria-selected=true] small{color:#fff!important}
+#v-baum .rsel .seg{margin:0 0 8px!important}
 /* Runde 5 */
 .seg button{font-family:"Barlow Condensed",Archivo,sans-serif!important;font-weight:700!important;font-size:16px!important}
 .rlh small{display:block!important;font-size:14px!important;margin-top:4px}
@@ -1312,9 +1318,9 @@ function vBaum(){const q=st.q;let cols="";const r0=bkR0();
  const colN=q<4?["1. Runde","2. Runde","3. Runde","Achtelfinale","Viertelfinale"].slice(r0-1):["Viertelfinale","Halbfinale","Finale","Sieger"],br=Math.min(+ui("br",0),colN.length-1);
  cols=cols.replace(/<div class="col( hasn)?">/g,(()=>{let c=0;return(m,h)=>{const i=c++;return`<div class="col${h||""}${i===br?" sel":i===br+1?" sel2":""}">`}})());
  $("v-baum").innerHTML=`<h2>Turnierbaum</h2>
- <p class="note bkin">Das Feld ist in vier Bereiche mit je 32 Spielern aufgeteilt. Die vier Bereichssieger spielen Halbfinale und Finale.${r0>1?" Gezeigt wird ab der "+RD[r0].n+" – wer ausgeschieden ist, steht nicht mehr im Baum.":""}</p>
- <div class="bfind"><input class="in" id="bfind" list="bfl" type="search" placeholder="Spieler im Turnierbaum finden …" aria-label="Spieler im Turnierbaum finden" autocomplete="off"><datalist id="bfl">${P.filter(p=>r0<2||!runOf(p.i).out).map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist></div>
- <div class="qsel qmap" role="group" aria-label="Bereich wählen">${[0,1,2,3].map(i=>{const al=P.slice(i*32,i*32+32).filter(p=>!runOf(p.i).out).length;return`<button class="tab qb qb${i}" data-q="${i}" aria-selected="${i===q}"><b>Bereich ${i+1}</b><small>${al===32?"32 Spieler":al+" von 32 dabei"}</small></button>`}).join("")}<button class="tab qf" data-q="4" aria-selected="${q===4}"><b>Halbfinale &amp; Finale</b><small>ab Fr 01.01.</small></button></div>
+ ${r0>1?"":`<p class="note bkin">Das Feld ist in vier Bereiche mit je 32 Spielern aufgeteilt. Die vier Bereichssieger spielen Halbfinale und Finale.${r0>1?" Gezeigt wird ab der "+RD[r0].n+" – wer ausgeschieden ist, steht nicht mehr im Baum.":""}</p>
+ <div class="bfind"><input class="in" id="bfind" list="bfl" type="search" placeholder="Spieler im Turnierbaum finden …" aria-label="Spieler im Turnierbaum finden" autocomplete="off"><datalist id="bfl">${P.filter(p=>r0<2||!runOf(p.i).out).map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist></div>`}
+ <div class="qsel qmap${r0>1?" qslim":""}" role="group" aria-label="Bereich wählen">${[0,1,2,3].map(i=>{const al=P.slice(i*32,i*32+32).filter(p=>!runOf(p.i).out).length;return`<button class="tab qb qb${i}" data-q="${i}" aria-selected="${i===q}"><b>Bereich ${i+1}</b><small>${al===32?"32 Spieler":r0>1?al+" Spieler":al+" von 32 dabei"}</small></button>`}).join("")}<button class="tab qf" data-q="4" aria-selected="${q===4}">${r0>1?"<b>Finaltage</b><small>ab 01.01.</small>":"<b>Halbfinale &amp; Finale</b><small>ab Fr 01.01.</small>"}</button></div>
  <div class="rsel">${seg("br",colN.map((l,i)=>[String(i),l]),String(br),"Runde")}</div>
  <div class="bk"><div class="cols">${cols}</div></div>`}
 function autoFill(pref){for(let r=1;r<=7;r++)for(let k=0;k<(128>>r);k++){const key=r+"-"+k;if(official[key]!=null)continue;const c=cand(r,k);if(c[0]==null||c[1]==null)continue;
