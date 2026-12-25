@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="35">
+<meta name="bau" content="36">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#064a2b">
@@ -1107,15 +1107,17 @@ a{color:var(--g1)}
 .qslim .tab b{font-size:14px!important;display:block;line-height:1.15}.qslim .tab small{font-size:11px!important;display:block}
 .qslim .tab[aria-selected=true]{background:var(--g1)!important}.qslim .tab[aria-selected=true] b,.qslim .tab[aria-selected=true] small{color:#fff!important}
 #v-baum .rsel .seg{margin:0 0 8px!important}
-.ti{display:block;width:24px;height:24px;overflow:visible}
-.ti .tp{fill:currentColor;stroke:none}
-.bnav .tab i{display:block!important;line-height:0!important;margin-bottom:5px;background:none!important;color:#1b3528!important}
-.bnav .tab[aria-selected=true] i{color:#fff!important}
-.bnav .tab{min-height:60px!important;gap:0!important;padding-top:8px!important;padding-bottom:6px!important;color:#1b3528;font-size:11.5px!important;font-weight:600!important;letter-spacing:.02em!important}
-.bnav .tab[aria-selected=true]{font-weight:600!important}
-.tabs .tab .tic{display:inline-block;vertical-align:-4px;margin-right:9px;line-height:0;background:none;color:#1b3528}
-.tabs .tab[aria-selected=true] .tic{color:#fff}
-.tabs .tab .tic .ti{width:19px;height:19px}
+.ti{display:block;width:25px;height:25px;overflow:visible}
+.bnav{border-top:1px solid #cfd8cf!important;border-bottom:0!important}
+.bnav .tab i{display:block!important;line-height:0!important;margin-bottom:5px;background:none!important;color:#96a39a!important}
+.bnav .tab{min-height:62px!important;gap:0!important;padding-top:9px!important;padding-bottom:6px!important;color:#6f7c73!important;font-size:11.5px!important;font-weight:600!important;letter-spacing:.02em!important;background:#fff!important}
+.bnav .tab[aria-selected=true]{background:#fff!important;color:#064a2b!important;font-weight:700!important;box-shadow:inset 0 3px 0 var(--g1)!important}
+.bnav .tab[aria-selected=true] i{color:var(--g1)!important}
+.tabs .tab{color:#5f6c63!important}
+.tabs .tab .tic{display:inline-block;vertical-align:-4px;margin-right:9px;line-height:0;background:none;color:#96a39a}
+.tabs .tab .tic .ti{width:20px;height:20px}
+.tabs .tab[aria-selected=true]{background:#fff!important;color:#064a2b!important;box-shadow:inset 0 -3px 0 var(--g1)!important}
+.tabs .tab[aria-selected=true] .tic{color:var(--g1)}
 /* Runde 5 */
 .seg button{font-family:"Barlow Condensed",Archivo,sans-serif!important;font-weight:700!important;font-size:16px!important}
 .rlh small{display:block!important;font-size:14px!important;margin-top:4px}
@@ -1132,14 +1134,14 @@ a{color:var(--g1)}
 </div></header>
 <div class="led" id="led" role="marquee" aria-label="Laufband: aktuelle Infos"></div>
 <nav class="tabs" aria-label="Bereiche"><div class="tin">
-  <button class="tab" data-v="spielplan"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.75h17M8 3v3.5M16 3v3.5"/><circle class="tp" cx="15.8" cy="15.6" r="1.25"/></svg></i>Spielplan</button>
-  <button class="tab" data-v="baum"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h5.5v6H3M3 13.5h5.5v6H3M8.500 7.500h5v9h-5M13.5 12H21"/></svg></i>Turnier<span class="lg">baum</span></button>
-  <button class="tab" data-v="zahlen"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="12" r="4.9"/><circle class="tp" cx="12" cy="12" r="1.35"/></svg></i>Spielerdaten</button>
-  <button class="tab" data-v="rang"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20.500v-6h6v-9h6v6h6v9z"/><path d="M9 14.500v6M15 11.500v9"/></svg></i>Order of Merit</button>
+  <button class="tab" data-v="spielplan"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="currentColor"><path d="M7 2.500a1 1 0 0 1 2 0V4h6V2.500a1 1 0 0 1 2 0V4h1.500A2.500 2.500 0 0 1 21 6.500V9H3V6.500A2.500 2.500 0 0 1 5.500 4H7z"/><path fill-rule="evenodd" d="M3 10.500h18v8A2.500 2.500 0 0 1 18.500 21h-13A2.500 2.500 0 0 1 3 18.500zm11.500 3.500v3h3v-3z"/></svg></i>Spielplan</button>
+  <button class="tab" data-v="baum"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 5H9v5.500H3.500M3.500 13.500H9V19H3.500M9 7.750h5v8.500H9M14 12h6.500"/></svg></i>Turnier<span class="lg">baum</span></button>
+  <button class="tab" data-v="zahlen"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="currentColor"><path fill-rule="evenodd" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 3.200a6.300 6.300 0 1 1 0 12.600 6.300 6.300 0 0 1 0-12.600zm0 2.300a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600z"/></svg></i>Spielerdaten</button>
+  <button class="tab" data-v="rang"><i class="tic" aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="currentColor"><path d="M9.200 4.500h5.600a1 1 0 0 1 1 1v15h-7.600v-15a1 1 0 0 1 1-1zM3.500 13H7v7.500H2.500V14a1 1 0 0 1 1-1zM17 10.500h3.500a1 1 0 0 1 1 1v9H17z"/></svg></i>Order of Merit</button>
   <div class="tog" hidden><button class="mbtn" id="menuBtn" tabindex="-1" aria-label="Spieler suchen"><span aria-hidden="true">⌕</span> <span class="lg2">Spieler </span>suchen<i id="menuDot" hidden></i></button></div>
 </div></nav>
 <div class="menu" id="menu" hidden><div class="mnin"><b class="mh">Mehr</b><button class="mlink" id="helpBtn" aria-expanded="false">So geht’s</button><button class="mlink" data-open="info">Infos &amp; Datenstand</button></div></div>
-<nav class="bnav" aria-label="Bereiche (unten)"><button class="tab" data-v="spielplan"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.75h17M8 3v3.5M16 3v3.5"/><circle class="tp" cx="15.8" cy="15.6" r="1.25"/></svg></i>Spielplan</button><button class="tab" data-v="baum"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h5.5v6H3M3 13.5h5.5v6H3M8.500 7.500h5v9h-5M13.5 12H21"/></svg></i>Turnierbaum</button><button class="tab" data-v="zahlen"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.75"/><circle cx="12" cy="12" r="4.9"/><circle class="tp" cx="12" cy="12" r="1.35"/></svg></i>Spielerdaten</button><button class="tab" data-v="rang"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 20.500v-6h6v-9h6v6h6v9z"/><path d="M9 14.500v6M15 11.500v9"/></svg></i>Order of Merit</button></nav>
+<nav class="bnav" aria-label="Bereiche (unten)"><button class="tab" data-v="spielplan"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="currentColor"><path d="M7 2.500a1 1 0 0 1 2 0V4h6V2.500a1 1 0 0 1 2 0V4h1.500A2.500 2.500 0 0 1 21 6.500V9H3V6.500A2.500 2.500 0 0 1 5.500 4H7z"/><path fill-rule="evenodd" d="M3 10.500h18v8A2.500 2.500 0 0 1 18.500 21h-13A2.500 2.500 0 0 1 3 18.500zm11.500 3.500v3h3v-3z"/></svg></i>Spielplan</button><button class="tab" data-v="baum"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 5H9v5.500H3.500M3.500 13.500H9V19H3.500M9 7.750h5v8.500H9M14 12h6.500"/></svg></i>Turnierbaum</button><button class="tab" data-v="zahlen"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="currentColor"><path fill-rule="evenodd" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 3.200a6.300 6.300 0 1 1 0 12.600 6.300 6.300 0 0 1 0-12.600zm0 2.300a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2.200a1.800 1.800 0 1 1 0 3.600 1.800 1.800 0 0 1 0-3.600z"/></svg></i>Spielerdaten</button><button class="tab" data-v="rang"><i aria-hidden="true"><svg class="ti" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true" focusable="false" fill="currentColor"><path d="M9.200 4.500h5.600a1 1 0 0 1 1 1v15h-7.600v-15a1 1 0 0 1 1-1zM3.500 13H7v7.500H2.500V14a1 1 0 0 1 1-1zM17 10.500h3.500a1 1 0 0 1 1 1v9H17z"/></svg></i>Order of Merit</button></nav>
 <main>
   <div class="afil" id="afil" hidden></div>
   <section class="view" id="v-spielplan"></section>
