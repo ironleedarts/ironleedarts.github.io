@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="38">
+<meta name="bau" content="39">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#064a2b">
@@ -1410,7 +1410,7 @@ html body .plist button .mono,html body .plist button .fw3{font:600 13.5px/1 Arc
 html body .sgl a{font:600 17px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.005em}
 html body .flg{border-radius:2px}
 /* breite Tabellen: Schatten zeigt, dass es seitlich weitergeht */
-html body .ztw{background:linear-gradient(90deg,#fff 30%,rgb(255 255 255/0)) left/36px 100% no-repeat local,linear-gradient(270deg,#fff 30%,rgb(255 255 255/0)) right/36px 100% no-repeat local,linear-gradient(90deg,rgb(6 40 22/14%),rgb(6 40 22/0)) left/12px 100% no-repeat scroll,linear-gradient(270deg,rgb(6 40 22/14%),rgb(6 40 22/0)) right/12px 100% no-repeat scroll}
+html body .ztw{background:linear-gradient(90deg,#fff 30%,rgb(255 255 255/0)) left/36px 100% no-repeat local,linear-gradient(270deg,#fff 30%,rgb(255 255 255/0)) right/36px 100% no-repeat local,linear-gradient(90deg,rgb(6 40 22/24%),rgb(6 40 22/0)) left/18px 100% no-repeat scroll,linear-gradient(270deg,rgb(6 40 22/24%),rgb(6 40 22/0)) right/18px 100% no-repeat scroll}
 html body .ztw .ztab{background:none!important}
 /* Match-Center: Ziffern wie in den Karten */
 html body .mcsb tr.big td{color:#a6b0a8!important}
@@ -1448,6 +1448,29 @@ html body .fbox>details.info>summary{justify-content:flex-start!important;margin
 html body .fbox>details.info>summary::after{margin-left:auto!important}
 html body .fbox{max-width:760px}
 html body main h2.rlh{padding-bottom:16px!important}html body main h2.rlh small{margin-top:4px!important}
+
+/* ═════ BAU39 – Programmtafel "Als Naechstes", Listenbreiten ═════ */
+html body .nx .nxc:not(.live){grid-template-areas:"z k" "t t"!important;grid-template-columns:auto minmax(0,1fr)!important;row-gap:12px!important;align-items:center}
+html body .nx .nxc:not(.live)>.sb{border-right:1px solid rgb(255 255 255/16%)}
+html body .nxl{display:grid;gap:0;border-top:1px solid rgb(255 255 255/12%)}
+html body .nxl i,html body .nxl em,html body .nxl b{all:unset}
+html body .nxr{display:flex;align-items:center;gap:12px;min-height:40px;border-bottom:1px solid rgb(255 255 255/9%)}
+html body .nxr:last-child{border-bottom:0}
+html body .nxr em{flex:none;width:46px;font:700 14px/1 Archivo,sans-serif;color:var(--ye);font-variant-numeric:tabular-nums}
+html body .nxp{display:flex;align-items:center;gap:8px;min-width:0;font:700 20px/1.1 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:.005em}
+html body .nxp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .nxp i{color:#7fae96;font-weight:400}
+html body .nxp .flg{flex:none}
+html body .nx .nxc:not(.live) span.t{columns:auto!important}
+@media(min-width:900px){
+ html body .nxl{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 28px;border-top:0}
+ html body .nxr{border-bottom:0;border-top:1px solid rgb(255 255 255/12%);min-height:48px}
+ html body .nxp{font-size:23px}
+ html body #rlL,html body .rlb,html body .rlts{max-width:760px}
+}
+@media(max-width:480px){html body .nx .nxc:not(.live){padding-right:30px!important}html body .nx .nxc:not(.live)::after{right:8px!important}}
+@media(max-width:380px){html body .nxr{gap:8px}html body .nxr em{width:40px;font-size:13px}html body .nxp{font-size:18px;gap:6px}}
+@media(max-width:340px){html body .nxp{font-size:17px;gap:5px}html body .nxp .flg:last-child{display:none}html body .nx .nxc:not(.live)>.sb{font-size:46px!important;padding-right:10px!important}html body .nx .nxc{column-gap:10px}}
 </style>
 </head>
 <body>
@@ -1631,7 +1654,7 @@ curSes=null;
  const sesTxt=s=>{const si=SES.indexOf(s),od=order[si];if(od&&od.length)return od.map(key=>{const[r,k]=key.split("-").map(Number);const c=cand(r,k);return c.map(p=>p!=null?P[p].last:"?").join("–")}).join(", ");if(s.m)return s.m.map(n=>short(DRAW.findIndex(x=>x[0]===n))).join(", ");return rName(s.r)+" – Paarungen folgen"};
  const liveS=SES.find(s=>sStart(s)<=now&&now<sEnd(s)),nextS=SES.filter(s=>sStart(s)>now).slice(0,3);
  const mine=p=>P[p].de||fs().has(p),myNext=/*PATCH8*/SES.flatMap((s,si)=>sEnd(s)>now?sesKeys(si).map(key=>{const[r,k]=key.split("-").map(Number);return{s,r,k,key,c:candOff(r,k)}}):[]).find(x=>x.c.some(p=>p!=null&&mine(p))&&official[x.key]==null);
- const relX=d=>{const m=Math.round((d-new Date())/6e4);return m>1440?"in "+Math.round(m/1440)+" Tagen":relIn(d)};const lvLine=()=>{const k=Object.keys(live)[0];if(!k)return"";const[r,n]=k.split("-").map(Number),c=cand(r,n);if(c[0]==null||c[1]==null)return"";const[x,y]=live[k].split("-"),a=avgs[k];/*BAU37*/const L=legs[k]?legs[k].split("-"):null,R=rstOf(k),sx=[x,y],rw=i=>`<span class="lvr${+sx[i]>+sx[1-i]?" ld":""}"><span class="lvn">${flg(P[c[i]])}<span>${esc(P[c[i]].last)}</span>${R&&atw[k]===i?'<i class="lvw"></i>':""}</span><i class="lvs">${esc(sx[i])}</i>${L?`<i class="lvg">${esc(L[i])}</i>`:""}${R?`<i class="lvx">${R[i]}</i>`:""}</span>`;return`<span class="lvl lv2"><b class="vh">${esc(P[c[0]].last)} ${x}:${y} ${esc(P[c[1]].last)}</b>${legs[k]?`<span class="lvi vh">Legs ${esc(legs[k].replace("-",":"))}</span>`:""}${R?`<span class="lvi vh">${rstT(k)}</span>`:""}<span class="lvb" aria-hidden="true"><span class="lvr lvh"><span class="lvn"></span><i>Sätze</i>${L?"<i>Legs</i>":""}${R?"<i>Rest</i>":""}</span>${rw(0)}${rw(1)}</span>${a?`<span class="lvi">Ø ${f1(a[0])} · ${f1(a[1])}</span>`:""}</span>`};const nxLine=s=>{const N=nxNow(s);return N?`<span class="lvl"><b>${esc(N.a)} – ${esc(N.b)}</b><span class="lvi">Als Nächstes${N.t?" · ca. "+N.t+" Uhr":""}</span></span>`:""};const card=(lab,s,cls)=>`<button class="nxc ${cls||""}" data-d="${s.d}"${cls==="live"&&lvLine()?` data-mc="${Object.keys(live)[0]}" aria-label="Match-Center zum Live-Spiel öffnen"`:""}><span class="sb">${cls==="live"?"LIVE":s.t}</span><span><small>${lab} · ${wd(s.d)}${relX(sStart(s))?" · "+relX(sStart(s)):""} · TV: SPORT1, DAZN</small><span class="t">${cls==="live"&&(lvLine()||nxLine(s))?(lvLine()||nxLine(s)):sesTxt(s).split(", ").map(esc).join("<br>")}</span></span></button>`;
+ const relX=d=>{const m=Math.round((d-new Date())/6e4),t=Math.round(m/1440);return m>1440?(t===1?"morgen":"in "+t+" Tagen"):relIn(d)};/*BAU39*/const nxRows=s=>{const si=SES.indexOf(s),od=order[si];if(!(od&&od.length))return"";const du=(sEnd(s)-sStart(s))/od.length,tm=i=>i?new Date(Math.round((sStart(s).getTime()+i*du)/3e5)*3e5).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Berlin"}):s.t;return`<span class="nxl">${od.map((key,i)=>{const[r,k]=key.split("-").map(Number),c=cand(r,k),n=j=>c[j]!=null?esc(P[c[j]].last):"?",f=j=>c[j]!=null?flg(P[c[j]]):"";return`<span class="nxr"><em>${tm(i)}</em><span class="nxp">${f(0)}<b>${n(0)}</b><i>–</i><b>${n(1)}</b>${f(1)}</span></span>`}).join("")}</span>`};const lvLine=()=>{const k=Object.keys(live)[0];if(!k)return"";const[r,n]=k.split("-").map(Number),c=cand(r,n);if(c[0]==null||c[1]==null)return"";const[x,y]=live[k].split("-"),a=avgs[k];/*BAU37*/const L=legs[k]?legs[k].split("-"):null,R=rstOf(k),sx=[x,y],rw=i=>`<span class="lvr${+sx[i]>+sx[1-i]?" ld":""}"><span class="lvn">${flg(P[c[i]])}<span>${esc(P[c[i]].last)}</span>${R&&atw[k]===i?'<i class="lvw"></i>':""}</span><i class="lvs">${esc(sx[i])}</i>${L?`<i class="lvg">${esc(L[i])}</i>`:""}${R?`<i class="lvx">${R[i]}</i>`:""}</span>`;return`<span class="lvl lv2"><b class="vh">${esc(P[c[0]].last)} ${x}:${y} ${esc(P[c[1]].last)}</b>${legs[k]?`<span class="lvi vh">Legs ${esc(legs[k].replace("-",":"))}</span>`:""}${R?`<span class="lvi vh">${rstT(k)}</span>`:""}<span class="lvb" aria-hidden="true"><span class="lvr lvh"><span class="lvn"></span><i>Sätze</i>${L?"<i>Legs</i>":""}${R?"<i>Rest</i>":""}</span>${rw(0)}${rw(1)}</span>${a?`<span class="lvi">Ø ${f1(a[0])} · ${f1(a[1])}</span>`:""}</span>`};const nxLine=s=>{const N=nxNow(s);return N?`<span class="lvl"><b>${esc(N.a)} – ${esc(N.b)}</b><span class="lvi">Als Nächstes${N.t?" · ca. "+N.t+" Uhr":""}</span></span>`:""};const card=(lab,s,cls)=>`<button class="nxc ${cls||""}" data-d="${s.d}"${cls==="live"&&lvLine()?` data-mc="${Object.keys(live)[0]}" aria-label="Match-Center zum Live-Spiel öffnen"`:""}><span class="sb">${cls==="live"?"LIVE":s.t}</span><span><small>${lab} · ${wd(s.d)}${relX(sStart(s))?" · "+relX(sStart(s)):""} · TV: SPORT1, DAZN</small><span class="t">${cls==="live"&&(lvLine()||nxLine(s))?(lvLine()||nxLine(s)):(nxRows(s)||sesTxt(s).split(", ").map(esc).join("<br>"))}</span></span></button>`;
  const nxHTML=`<div class="nx nx2" aria-label="Als Nächstes">${liveS&&(lvNow()||nxNow(liveS)||!sKeys7(liveS).length)?card("Live",liveS,"live"):nextS[0]?card("Als Nächstes",nextS[0]):""}${myNext&&(st.de||st.fav.length)?`<button class="nxc" data-d="${myNext.s.d}"><span class="sb">${/*PATCH6*/(window.STT||{})[myNext.key]||myNext.s.t}</span><span><small>${st.fav.length?"Deine Spieler / Deutsche":"Nächster Deutscher"} · ${wd(myNext.s.d)}${(window.STT||{})[myNext.key]?" · geplant":""}${relIn(sStart(myNext.s))?" · "+relIn(sStart(myNext.s)):""}</small><span class="t">${esc(myNext.c.map(p=>p!=null?P[p].n:"offen").join(" – "))}</span></span></button>`:""}</div>`;
  const oldStrip=$("v-spielplan").querySelector(".days"),keep=oldStrip?oldStrip.scrollLeft:null;
  const sf=ui("sf","alle");let sfHint="";if(sf!=="alle"){const ok=d=>SES.filter(s=>s.d===d&&s.m).some(s=>s.m.some(n=>{const k=DRAW.findIndex(x=>x[0]===n);return[2*k,2*k+1].some(p=>sf==="de"?P[p].de:fs().has(p))}));if(!ok(st.day)){const nd=dates.find(d=>d>st.day&&ok(d))||dates.find(ok);sfHint=`<p class="note sfh">${sf==="de"?"An diesem Tag spielt kein Deutscher":"An diesem Tag spielt keiner deiner Spieler"}${nd?` – <button class="chip" data-d="${nd}">nächster Spieltag: ${wd(nd)} ›</button>`:"."}</p>`}}
