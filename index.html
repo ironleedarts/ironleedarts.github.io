@@ -2,10 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="40">
+<meta name="bau" content="41">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
-<meta name="theme-color" content="#064a2b">
+<meta name="theme-color" content="#032f1d">
 <link rel="canonical" href="https://ironleedarts.de/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
@@ -1486,6 +1486,57 @@ html body .fcard .ph .sb,html body .fcard .sb{color:var(--g2)!important}
 html body .zups .zup{border:0!important;border-bottom:1px solid var(--ln)!important;border-radius:0!important;background:none!important;padding:10px 0!important}
 html body .zups .zup:last-child{border-bottom:0!important}
 html body .zc h3{font:800 24px/1.1 "Big Shoulders Display",sans-serif!important;color:var(--g2)!important;letter-spacing:.005em!important}
+
+/* ═════ BAU41 – Turnierfortschritt, Flaechenwechsel, Uebergaenge ═════ */
+html,html body{background:linear-gradient(180deg,#e4ece5 0,#eef1ec 460px,#eef1ec 100%) no-repeat,#eef1ec!important}
+/* Fortschritt: die gelbe Linie unter dem Kopf zeigt jetzt die 7 Runden */
+html body .hero.hastp::after{display:none!important}
+html body #tprog{position:absolute;left:0;right:0;bottom:0;display:flex;gap:3px;height:4px;z-index:2;background:var(--g0)}
+html body #tprog i{all:unset;flex:1 1 0;position:relative;background:rgb(255 255 255/20%)}
+html body #tprog i.d{background:var(--ye)}
+html body #tprog i.c{background:linear-gradient(90deg,var(--ye) var(--p),rgb(255 255 255/34%) var(--p))}
+html body #tprog i span{position:absolute;right:0;bottom:8px;white-space:nowrap;font:600 10.5px/1 Archivo,sans-serif;letter-spacing:.03em;color:rgb(255 255 255/45%);display:none}
+html body #tprog i.c span{display:block;right:auto;left:auto;color:var(--ye);font-weight:700}
+@media(max-width:760px){
+ html body #tprog i.c span{position:fixed;position:absolute;bottom:15px;left:auto;right:auto;font-size:11.5px;letter-spacing:.04em}
+ html body #tprog{overflow:visible}
+ html body #tprog i.c span{transform:none}
+ html body #tprog i.c{position:static}
+ html body #tprog{position:absolute}
+ html body #tprog i.c span{right:16px;bottom:17px;padding-left:13px}
+ html body #tprog i.c span::before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:var(--ye)}
+ html body .bnav .tab{min-height:56px!important;padding-top:7px!important;padding-bottom:5px!important}
+ html body .bnav .tab i{margin-bottom:3px!important}
+ html body .bnav .ti{width:22px;height:22px}
+}
+@media(min-width:761px){
+ html body .hero .hin{padding-bottom:20px!important}
+ html body #tprog{left:max(4vw,16px);right:max(4vw,16px);max-width:calc(1280px - 2*max(4vw,16px));margin:0 auto;bottom:10px;height:5px;background:none;gap:4px}
+ html body #tprog i{border-radius:3px}
+ html body #tprog i span{display:block;left:0;right:auto;bottom:10px}
+ html body #tprog i.d span{color:rgb(255 255 255/70%)}
+ html body .hero .cd{padding-bottom:26px!important}
+}
+/* Sessions als ruhige Flaechen, Karten darin weiss */
+html body .tl .sc{background:#e3eae4!important;border-radius:14px!important;padding:12px 10px 10px!important}
+html body .tl .sc.past{background:#e9eee9!important}
+html body .tl .sc.now{background:#e3eae4!important;box-shadow:inset 0 0 0 1px rgb(217 45 54/35%)!important}
+html body .tl .sch{padding:0 4px 9px!important;margin-bottom:9px!important}
+html body .sess.tl{gap:16px!important}
+html body .tl .mt{box-shadow:0 1px 2px rgb(6 40 22/7%)!important;border-color:#dce4dd!important}
+@media(min-width:900px){html body .sess.tl{gap:20px 24px!important}html body .tl .sc{padding:14px 12px 12px!important}}
+/* Bereichswechsel weich einblenden */
+@keyframes t41in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+html body main>.view:not([hidden]){animation:t41in .16s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){html body main>.view:not([hidden]){animation:none}}
+/* Live-Tafel: Legs klarer */
+html body .lvb .lvr .lvg{color:#fff}
+@media(max-width:480px){html body .tl .sc{padding:10px 8px 8px!important}html body .tl .mt{padding-left:12px!important}html body .tl .mt .mst{font-size:14px!important}html body .tl .mt{gap:0 8px!important}html body .tl .mt>.mcb{gap:1px 2px!important}}
+html body #tprog i.c{background:linear-gradient(90deg,var(--ye) var(--p),rgb(255 255 255/42%) var(--p))}
+/* Namen nie abschneiden: lieber zweizeilig */
+html body .tl .mt .pl>span:not(.seed):not(.flg){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.08}
+html body .tl .mt .pl{padding:3px 0!important}
+html body .tl .mt .pl:disabled{font:500 15px/1.15 Archivo,sans-serif!important;color:var(--mu)!important}
 </style>
 </head>
 <body>
@@ -2072,5 +2123,13 @@ setInterval(()=>{if(!document.hidden&&!ac&&Date.now()-letzt>takt()+5e3)hol()},5e
 </script>
 <script>try{localStorage.removeItem("swKeep")}catch(e){}</script>
 <script id="umzug">(()=>{/*UMZUG 21.12.2026: auf anderen Adressen als ironleedarts.de Hinweis zeigen*/const h=location.hostname;if(/(^|\.)ironleedarts\.de$|ironleedarts\.github\.io$/.test(h))return;const b=document.createElement("a");b.href="https://ironleedarts.de/";b.target="_top";b.rel="noopener";b.textContent="Die Seite ist umgezogen: ironleedarts.de – dort geht es weiter ›";b.style.cssText="display:block;text-align:center;background:#d9b76e;color:#17101f;font:600 14px/1.4 system-ui,sans-serif;padding:10px 14px;text-decoration:none";document.body.prepend(b)})();</script>
+<script id="tp41">/* BAU41: Turnierfortschritt im Kopf – liest nur die Tagesleiste, aendert keine Daten */
+(function(){var F={"Achtelf.":"Achtelfinale","Viertelf.":"Viertelfinale","Halbf.":"Halbfinale"};
+function upd(){try{var ds=[].slice.call(document.querySelectorAll(".days .day")),h=document.querySelector(".hero");if(!ds.length||!h)return;
+var rs=[],m={};ds.forEach(function(d){var e=d.querySelector("small:last-child"),n=e?e.textContent.trim():"";if(!n)return;if(!(n in m)){m[n]=rs.length;rs.push({n:n,all:0,past:0})}var r=rs[m[n]];r.all++;if(d.classList.contains("past"))r.past++});
+if(rs.length<2)return;var cur=-1,k=rs.map(function(r,i){var c=r.past>=r.all?"d":(cur<0?(cur=i,"c"):"");return'<i class="'+c+'" style="--p:'+Math.round(100*r.past/r.all)+'%"><span>'+(F[r.n]||r.n)+"</span></i>"}).join("");
+var b=document.getElementById("tprog");if(!b){b=document.createElement("div");b.id="tprog";b.setAttribute("role","img");h.appendChild(b);h.classList.add("hastp")}
+if(b.getAttribute("data-k")!==k){b.setAttribute("data-k",k);b.innerHTML=k;b.setAttribute("aria-label","Turnierfortschritt: "+(cur<0?"Turnier beendet":(F[rs[cur].n]||rs[cur].n)+", Runde "+(cur+1)+" von "+rs.length))}}catch(e){}}
+upd();setTimeout(upd,800);setInterval(upd,60000)})();</script>
 </body>
 </html>
