@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="44">
+<meta name="bau" content="45">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#032f1d">
@@ -2101,8 +2101,10 @@ const akt=()=>base||(base=JSON.parse(document.getElementById("official").textCon
 const lebt=()=>!!F&&Date.now()-seenAt<TOT;                    /* PC meldet sich (alle 15 s, auch in der Werbung) */
 const pause=()=>!lebt()||F.t-(F.tl||F.t)>75;                    /* gerade keine Spielstand-Grafik im TV */
 const gilt=()=>!!F&&seenAt>0&&Date.now()-seenAt<HALT;           /* Satz-/Leg-Stand bleibt auch bei Ausfall stehen, statt zurückzuspringen */
-const vorig=d=>{const v=V&&Date.now()-V.at<HALT&&(d.winners||{})[V.k]==null&&!(F&&F.k===V.k)?V:null;window.LFV=v;if(!v||!(d.live||{})[v.k])return d;const l={...d.live};delete l[v.k];return{...d,live:l}};   /* nächstes Spiel läuft, altes noch nicht eingetragen */
-const misch=d=>{window.LFK=null;d=vorig(d);if(!gilt()||(d.winners||{})[F.k]!=null)return d;const end=num(F.end,0,7)?F.end:null,st=end||F.s,o=(d.live||{})[F.k];
+/*BAU45: Hat die Direkt-Erfassung das Spielende gesehen, gilt das Spiel sofort als beendet (Sieger + Ergebnis), nicht erst, wenn das Ergebnis eingetragen ist.*/
+const fin=(d,k,s,av)=>{try{const[r,n]=k.split("-").map(Number),z=[0,3,3,4,4,5,6,7][r],c=cand(r,n);if(Math.max(...s)!==z||Math.min(...s)>=z||c[0]==null||c[1]==null)return null;const l={...(d.live||{})};delete l[k];const q={...d,live:l,scores:{...(d.scores||{}),[k]:s.join("-")},winners:{...(d.winners||{}),[k]:c[s[0]>s[1]?0:1]}};if(Array.isArray(av)&&av.length===2&&av.every(x=>x>=40&&x<=130)&&!(d.avg||{})[k])q.avg={...(d.avg||{}),[k]:av};return q}catch(e){return null}};
+const vorig=d=>{const v=V&&Date.now()-V.at<HALT&&(d.winners||{})[V.k]==null&&!(F&&F.k===V.k)?V:null;window.LFV=v;if(!v)return d;if(v.e){const q=fin(d,v.k,v.s,v.a);if(q)return q}if(!(d.live||{})[v.k])return d;const l={...d.live};delete l[v.k];return{...d,live:l}};   /* nächstes Spiel läuft, altes noch nicht eingetragen */
+const misch=d=>{window.LFK=null;d=vorig(d);if(!gilt()||(d.winners||{})[F.k]!=null)return d;const end=num(F.end,0,7)?F.end:null,st=end||F.s,o=(d.live||{})[F.k];if(end){const q=fin(d,F.k,end,F.avg);if(q)return q}
  if(!o&&pause()&&Object.keys(d.live||{}).length)return d;        /* Bot meldet schon ein anderes Spiel */
  if(o&&(sum(o)>sum(st)||(sum(o)===sum(st)&&!end&&sum((d.legs||{})[F.k])>sum(F.l))))return d;
  const q={...d,live:{[F.k]:st.join("-")},legs:{},rest:{},atw:{}};if(!end){q.legs={[F.k]:F.l.join("-")};if(!pause()&&Math.min(...F.r)>=2){q.rest={[F.k]:F.r};if(F.w===0||F.w===1)q.atw={[F.k]:F.w}}}
@@ -2121,7 +2123,7 @@ const mcOffen=()=>{const m=document.getElementById("mc");return!!m&&!m.hidden};
 const plan=()=>{clearTimeout(tm);if(!document.hidden)tm=setTimeout(hol,takt())};
 async function hol(){clearTimeout(tm);if(document.hidden||ac)return;letzt=Date.now();const c=ac=new AbortController(),to=setTimeout(()=>c.abort(),5000);
  try{const r=await fetch(URL_+"/rest/v1/live?id=eq.1&select=d"+(seen?"&d->>t=neq."+encodeURIComponent(seen):"")+"&apikey="+KEY,{cache:"no-store",signal:c.signal,credentials:"omit"});if(!r.ok)throw 0;const d=((await r.json())[0]||{}).d;fehl=0;
-  if(ok(d)&&String(d.t)!==seen){const erst=!seen;seen=String(d.t);if(F&&F.k!==d.k){V=sum(F.end||F.s)>=2?{k:F.k,s:F.end||F.s,e:F.end?1:0,at:Date.now()}:V;try{localStorage.setItem("lfV",JSON.stringify(V))}catch(e){}}F=d;seenAt=erst?Math.min(Date.now(),d.t*1e3):Date.now()}}catch(e){fehl++}finally{clearTimeout(to);ac=null;zeig();plan()}}
+  if(ok(d)&&String(d.t)!==seen){const erst=!seen;seen=String(d.t);if(F&&F.k!==d.k){V=sum(F.end||F.s)>=2?{k:F.k,s:F.end||F.s,e:F.end?1:0,a:F.avg,at:Date.now()}:V;try{localStorage.setItem("lfV",JSON.stringify(V))}catch(e){}}F=d;seenAt=erst?Math.min(Date.now(),d.t*1e3):Date.now()}}catch(e){fehl++}finally{clearTimeout(to);ac=null;zeig();plan()}}
 const jetzt=()=>{if(!document.hidden&&Date.now()-letzt>800){fehl=0;hol()}};
 document.addEventListener("visibilitychange",jetzt);window.addEventListener("online",jetzt);window.addEventListener("pageshow",jetzt);document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-mc]"))jetzt()});
 setInterval(()=>{if(!document.hidden&&!ac&&Date.now()-letzt>takt()+5e3)hol()},5e3);hol()})();
