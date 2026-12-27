@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="43">
+<meta name="bau" content="44">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#032f1d">
@@ -1818,7 +1818,7 @@ const FORM={};
 EV.forEach((e,ei)=>{const n=e.R.length;e.R.slice().reverse().forEach(([rn,ms],ri)=>ms.forEach(([a,sa,sb,b,aa,ab])=>{
  [[a,b,sa,sb,aa,ab,true],[b,a,sb,sa,ab,aa,false]].forEach(([me,op,x,y,am,ao,win])=>{(FORM[me]=FORM[me]||[]).push({ei,ri,rn,op,x,y,am,ao,win})})}))});
 Object.values(FORM).forEach(l=>l.sort((p,q)=>p.ei-q.ei||p.ri-q.ri));
-/*BAU43: Durchschnitte wie offiziell nach Darts gewichtet. Darts je Spiel sind nicht bekannt, deshalb geschaetzt: Punkte P = 501 je gewonnenes + 380 je verlorenes Leg (im Satz-Modus 3 + 1,125 Legs je Satz), Darts = 3P/Average. Gesamt-Average = Summe P / Summe (P/Average).*/
+/*BAU43: Durchschnitte wie offiziell nach Darts gewichtet. Darts je Spiel sind nicht bekannt, deshalb geschaetzt: Punkte P = 501 je gewonnenes + 380 je verlorenes Leg (im Satz-Modus 3 + 1,125 Legs je Satz), Darts = 3P/Average. Gesamt-Average = Summe P / Summe (P/Average). Checkout-Quoten: einfaches Mittel der Spiel-Quoten (Versuche je Spiel nicht bekannt; im Abgleich mit der PDC-Gesamtquote am naechsten).*/
 const pkt=(x,y,sets)=>{const W=sets?3*x+1.125*y:x,V=sets?1.125*x+3*y:y,p=501*W+380*V;return p>0?p:1};
 const gAvg=l=>{let P=0,D=0;for(const[a,p]of l)if(a>0&&p>0){P+=p;D+=p/a}return D?P/D:null};
 const gMit=l=>{let s=0,w=0;for(const[v,p]of l)if(v!=null&&p>0){s+=v*p;w+=p}return w?s/w:null};
@@ -1826,7 +1826,7 @@ const formSum=n=>{const l=FORM[n]||[];const w=l.filter(m=>m.win).length,avg=gAvg
  const titles=l.filter(m=>m.win&&m.rn==="Finale").length;return{l,w,lo:l.length-w,avg,best,titles}};
 const fmtA=v=>v.toFixed(2).replace(".",",");
 function evResult(n,ei){const l=(FORM[n]||[]).filter(m=>m.ei===ei);if(!l.length)return null;const last=l[l.length-1];return last.win&&last.rn==="Finale"?"Sieger":last.win?"weiter":last.rn==="Finale"?"Finale":"Aus: "+last.rn}
-function wmOf(i){const ms=[];for(const key of Object.keys(scores)){const[r,k]=key.split("-").map(Number);if((i>>r)!==k)continue;const c=cand(r,k),sd=c.indexOf(i);if(sd<0)continue;const[x,y]=scores[key].split("-").map(Number),av=avgs[key],o=c[1-sd];ms.push({r,op:o!=null?P[o].n:"?",me:sd?y:x,them:sd?x:y,am:av?av[sd]:null,ao:av?av[1-sd]:null,t:s180[key]?s180[key][sd]:null,c:cop[key]?cop[key][sd]:null})}ms.sort((a,b)=>a.r-b.r);const a=ms.filter(m=>m.am!=null),t=ms.filter(m=>m.t!=null),c=ms.filter(m=>m.c!=null);return{ms,avg:gAvg(a.map(m=>[m.am,pkt(m.me,m.them,1)])),t180:t.length?t.reduce((x,m)=>x+m.t,0):null,co:gMit(c.map(m=>[m.c,m.me+m.them]))}}
+function wmOf(i){const ms=[];for(const key of Object.keys(scores)){const[r,k]=key.split("-").map(Number);if((i>>r)!==k)continue;const c=cand(r,k),sd=c.indexOf(i);if(sd<0)continue;const[x,y]=scores[key].split("-").map(Number),av=avgs[key],o=c[1-sd];ms.push({r,op:o!=null?P[o].n:"?",me:sd?y:x,them:sd?x:y,am:av?av[sd]:null,ao:av?av[1-sd]:null,t:s180[key]?s180[key][sd]:null,c:cop[key]?cop[key][sd]:null})}ms.sort((a,b)=>a.r-b.r);const a=ms.filter(m=>m.am!=null),t=ms.filter(m=>m.t!=null),c=ms.filter(m=>m.c!=null);return{ms,avg:gAvg(a.map(m=>[m.am,pkt(m.me,m.them,1)])),t180:t.length?t.reduce((x,m)=>x+m.t,0):null,co:gMit(c.map(m=>[m.c,1]))}}
 function vSpieler(){if(st.ui.sg)return vSongs();const q=(st.pq||"").toLowerCase().trim();
  const pf=ui("pf","alle"),pt=ui("pt","ueb"),pw=FW[ui("pw","wochen")]?ui("pw","wochen"):"wochen",ps=["form","wm","trend"].includes(st.psort)?st.psort:"seed";
  const rows=P.map(p=>{const a=spAll(p);return{p,s:spWin(a,pw),t:spTrend(a)}}),bySeed=(a,b)=>(a.p.seed||99)-(b.p.seed||99)||a.p.n.localeCompare(b.p.n);
@@ -1886,7 +1886,7 @@ const trD=t=>(t.d>=0?"+":"−")+f1(Math.abs(t.d));
 function runOf(i){for(let r=1;r<=7;r++){const k=i>>r,o=official[r+"-"+k];if(o==null)return{r,out:false,prize:PRIZE[r]};if(o!==i)return{r,out:true,prize:PRIZE[r]}}return{r:8,out:false,champ:true,prize:CHAMP}}
 function relIn(d){const m=Math.round((d-new Date())/6e4);if(m<0||m>1440)return"";if(m<60)return"in "+m+" Min";const h=Math.floor(m/60);return"in "+h+" Std"+(m%60?" "+(m%60)+" Min":"")}
 function vZahlen(){const ms=allMatches(),n=ms.length,pl={};
- const add=(i,av,t,co,hc,x,y)=>{const o=pl[i]||(pl[i]={i,av:[],avp:[],cop:[],t:0,tn:0,co:[],hc:0,mt:0});if(av!=null){o.av.push(av);o.avp.push([av,pkt(x,y,1)])}if(co!=null)o.cop.push([co,x+y]);if(t!=null){o.t+=t;o.tn++;o.mt=Math.max(o.mt,t)}if(co!=null)o.co.push(co);if(hc!=null)o.hc=Math.max(o.hc,hc)};
+ const add=(i,av,t,co,hc,x,y)=>{const o=pl[i]||(pl[i]={i,av:[],avp:[],cop:[],t:0,tn:0,co:[],hc:0,mt:0});if(av!=null){o.av.push(av);o.avp.push([av,pkt(x,y,1)])}if(co!=null)o.cop.push([co,1]);if(t!=null){o.t+=t;o.tn++;o.mt=Math.max(o.mt,t)}if(co!=null)o.co.push(co);if(hc!=null)o.hc=Math.max(o.hc,hc)};
  ms.forEach(m=>{const g=(a,j)=>a?a[j]:null;add(m.a,g(m.av,0),g(m.t,0),g(m.co,0),g(m.hc,0),m.x,m.y);add(m.b,g(m.av,1),g(m.t,1),g(m.co,1),g(m.hc,1),m.y,m.x)});
  const L=Object.values(pl),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const sides=ms.flatMap(m=>[0,1].map(j=>({m,i:j?m.b:m.a,o:j?m.a:m.b,pw:pkt(j?m.y:m.x,j?m.x:m.y,1),av:m.av?m.av[j]:null,t:m.t?m.t[j]:null,hc:m.hc?m.hc[j]:null})));
@@ -1913,7 +1913,7 @@ function vZahlen(){const ms=allMatches(),n=ms.length,pl={};
  const left=P.filter(p=>!runOf(p.i).out).length;
  const nineHTML=nine.length?`<ol class="zl">${nine.map(x=>{const[r]=x.k.split("-").map(Number);return`<li><span><b>${esc(x.p)}</b> <small class="note">${esc(RD[r].n)}</small></span><button class="btn" data-mc="${x.k}" style="min-height:30px;padding:0 8px">Spiel ›</button></li>`}).join("")}</ol>`:`<p class="note">Noch kein Neun-Darter bei dieser WM. Bisher gab es bei allen Weltmeisterschaften zusammen 16 – der erste 2009 von Raymond van Barneveld.</p>`;
 
- /*UMBAU1 Statistik*/const ag={};ms.forEach(m=>[0,1].forEach(j=>{const i=j?m.b:m.a,o=ag[i]||(ag[i]={i,sp:0,w:0,sw:0,sl:0,av:[],best:null,t:0,tn:0,co:[],hc:null});o.sp++;const me=j?m.y:m.x,op=j?m.x:m.y;if(me>op)o.w++;o.sw+=me;o.sl+=op;const av=m.av?m.av[j]:null;if(av!=null){(o.avp=o.avp||[]).push([av,pkt(me,op,1)]);o.av.push(av);o.best=o.best==null?av:Math.max(o.best,av)}const t=m.t?m.t[j]:null;if(t!=null){o.t+=t;o.tn++}const co=m.co?m.co[j]:null;if(co!=null){(o.cop=o.cop||[]).push([co,me+op]);o.co.push(co)}const hc=m.hc?m.hc[j]:null;if(hc!=null)o.hc=o.hc==null?hc:Math.max(o.hc,hc)}));
+ /*UMBAU1 Statistik*/const ag={};ms.forEach(m=>[0,1].forEach(j=>{const i=j?m.b:m.a,o=ag[i]||(ag[i]={i,sp:0,w:0,sw:0,sl:0,av:[],best:null,t:0,tn:0,co:[],hc:null});o.sp++;const me=j?m.y:m.x,op=j?m.x:m.y;if(me>op)o.w++;o.sw+=me;o.sl+=op;const av=m.av?m.av[j]:null;if(av!=null){(o.avp=o.avp||[]).push([av,pkt(me,op,1)]);o.av.push(av);o.best=o.best==null?av:Math.max(o.best,av)}const t=m.t?m.t[j]:null;if(t!=null){o.t+=t;o.tn++}const co=m.co?m.co[j]:null;if(co!=null){(o.cop=o.cop||[]).push([co,1]);o.co.push(co)}const hc=m.hc?m.hc[j]:null;if(hc!=null)o.hc=o.hc==null?hc:Math.max(o.hc,hc)}));
  const AG=Object.values(ag),mn=a=>a.length?mean(a):null,ts=ui("ts","av");
  const kf={av:o=>gAvg(o.avp||[]),best:o=>o.best,t:o=>o.t,tpm:o=>o.tn?o.t/o.tn:null,co:o=>gMit(o.cop||[]),hc:o=>o.hc,sets:o=>o.sw-o.sl,sp:o=>o.sp*100+o.w};
  const AGs=AG.slice().sort((a,b)=>((kf[ts](b)??-1e9)-(kf[ts](a)??-1e9))||(b.w-a.w));
@@ -1926,7 +1926,7 @@ function vZahlen(){const ms=allMatches(),n=ms.length,pl={};
  const sv=ms.filter(m=>(P[m.a].seed>0)!==(P[m.b].seed>0)),svW=sv.filter(m=>P[m.w].seed>0).length;
  const t180m=ms.filter(m=>m.t),p180=t180m.length?t180m.reduce((a,m)=>a+m.t[0]+m.t[1],0)/t180m.length:null;
  const dist={};ms.forEach(m=>{const k=RD[m.r].bo+"|"+Math.max(m.x,m.y)+":"+Math.min(m.x,m.y);dist[k]=(dist[k]||0)+1});
- const rRows=[1,2,3,4,5,6,7].map(r=>{const mm=ms.filter(m=>m.r===r);if(!mm.length)return"";const av=mm.flatMap(m=>m.av||[]),avp=mm.flatMap(m=>m.av?[[m.av[0],pkt(m.x,m.y,1)],[m.av[1],pkt(m.y,m.x,1)]]:[]),tt=mm.filter(m=>m.t),co=mm.flatMap(m=>m.co||[]),cop=mm.flatMap(m=>m.co?[[m.co[0],m.x+m.y],[m.co[1],m.x+m.y]]:[]),zz=mm.filter(m=>Math.min(m.x,m.y)===0).length,dd=mm.filter(m=>m.x+m.y===RD[m.r].bo).length;return`<tr><td>${RD[r].n}</td><td class="mono">${mm.length}</td><td class="mono">${av.length?fa(gAvg(avp)):"–"}</td><td class="mono">${tt.length?f1(tt.reduce((a,m)=>a+m.t[0]+m.t[1],0)/tt.length):"–"}</td><td class="mono">${co.length?f1(gMit(cop))+" %":"–"}</td><td class="mono">${zz}</td><td class="mono">${dd}</td></tr>`}).join("");
+ const rRows=[1,2,3,4,5,6,7].map(r=>{const mm=ms.filter(m=>m.r===r);if(!mm.length)return"";const av=mm.flatMap(m=>m.av||[]),avp=mm.flatMap(m=>m.av?[[m.av[0],pkt(m.x,m.y,1)],[m.av[1],pkt(m.y,m.x,1)]]:[]),tt=mm.filter(m=>m.t),co=mm.flatMap(m=>m.co||[]),cop=mm.flatMap(m=>m.co?[[m.co[0],1],[m.co[1],1]]:[]),zz=mm.filter(m=>Math.min(m.x,m.y)===0).length,dd=mm.filter(m=>m.x+m.y===RD[m.r].bo).length;return`<tr><td>${RD[r].n}</td><td class="mono">${mm.length}</td><td class="mono">${av.length?fa(gAvg(avp)):"–"}</td><td class="mono">${tt.length?f1(tt.reduce((a,m)=>a+m.t[0]+m.t[1],0)/tt.length):"–"}</td><td class="mono">${co.length?f1(gMit(cop))+" %":"–"}</td><td class="mono">${zz}</td><td class="mono">${dd}</td></tr>`}).join("");
  const distRows=Object.entries(dist).sort((a,b)=>a[0].localeCompare(b[0],"de",{numeric:true})).map(([k,v])=>{const[bo,r]=k.split("|");return`<tr><td>Best of ${bo}</td><td class="mono">${r}</td><td class="mono">${v}</td><td class="mono">${pct(v,ms.filter(m=>RD[m.r].bo==+bo).length)}</td></tr>`}).join("");
  const anaHTML=n?`<section class="zc"><h3>Was entscheidet Spiele?</h3><div class="zkv">${kv(pct(hiW,wAv.length),"Sieger mit höherem Ø")}${kv(wA.length?fa(mean(wA)):"–","Ø der Sieger")}${kv(lA.length?fa(mean(lA)):"–","Ø der Verlierer")}${kv(wC.length?f1(mean(wC))+" %":"–","Checkout Sieger")}${kv(lC.length?f1(mean(lC))+" %":"–","Checkout Verlierer")}${kv(pct(svW,sv.length),"Gesetzte gegen Ungesetzte")}${kv(p180!=null?f1(p180):"–","180er pro Spiel")}</div><p class="note">„Sieger mit höherem Ø“: In so vielen Spielen hatte der Sieger auch den besseren 3-Dart-Average (${hiW} von ${wAv.length}). Gesetzte gegen Ungesetzte: ${svW} Siege in ${sv.length} Duellen.</p></section>
  <section class="zc"><h3>Runde für Runde</h3><div class="ztw"><table class="ztab" style="min-width:480px"><thead><tr><th>Runde</th><th>Spiele</th><th>Ø</th><th>180/Sp</th><th>Checkout</th><th>Zu null</th><th>Entsch.-Satz</th></tr></thead><tbody>${rRows}</tbody></table></div></section>
