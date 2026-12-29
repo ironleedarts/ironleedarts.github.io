@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="51">
+<meta name="bau" content="52">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#032f1d">
@@ -1756,7 +1756,7 @@ function vBaum(){const q=st.q;let cols="";const r0=bkR0(),rS=q<4?Math.min(Math.m
  $("v-baum").innerHTML=`<h2>Turnierbaum</h2>
  ${r0>1?"":`<p class="note bkin">Das Feld ist in vier Bereiche mit je 32 Spielern aufgeteilt. Die vier Bereichssieger spielen Halbfinale und Finale.${r0>1?" Gezeigt wird ab der "+RD[r0].n+" – wer ausgeschieden ist, steht nicht mehr im Baum.":""}</p>
  <div class="bfind"><input class="in" id="bfind" list="bfl" type="search" placeholder="Spieler im Turnierbaum finden …" aria-label="Spieler im Turnierbaum finden" autocomplete="off"><datalist id="bfl">${P.filter(p=>r0<2||!runOf(p.i).out).map(p=>`<option value="${esc(p.n)}">`).join("")}</datalist></div>`}
- <div class="qsel qmap${r0>1?" qslim":""}" role="group" aria-label="Bereich wählen">${[0,1,2,3].map(i=>{const al=P.slice(i*32,i*32+32).filter(p=>!runOf(p.i).out).length;return`<button class="tab qb qb${i}" data-q="${i}" aria-selected="${i===q}"><b>Bereich ${i+1}</b><small>${al===32?"32 Spieler":r0>1?al+" Spieler":al+" von 32 dabei"}</small></button>`}).join("")}<button class="tab qf" data-q="4" aria-selected="${q===4}">${r0>1?"<b>Finaltage</b><small>ab 01.01.</small>":"<b>Halbfinale &amp; Finale</b><small>ab Fr 01.01.</small>"}</button></div>
+ <div class="qsel qmap${r0>1?" qslim":""}" role="group" aria-label="Bereich wählen">${[0,1,2,3].map(i=>{const al=P.slice(i*32,i*32+32).filter(p=>!runOf(p.i).out).length;return`<button class="tab qb qb${i}" data-q="${i}" aria-selected="${i===q}"><b>Bereich ${i+1}</b><small>${al===32?"32 Spieler":r0>1?"noch "+al+" dabei":al+" von 32 dabei"}</small></button>`}).join("")}<button class="tab qf" data-q="4" aria-selected="${q===4}">${r0>1?"<b>Finaltage</b><small>ab 01.01.</small>":"<b>Halbfinale &amp; Finale</b><small>ab Fr 01.01.</small>"}</button></div>
  <div class="rsel${q<4&&r0>1?" rr":""}">${q<4?seg("bk",colN.map((l,i)=>[String(i+1),l]),String(rS),"Runde"):seg("br",colN.map((l,i)=>[String(i),l]),String(br),"Runde")}</div>
  <div class="bk"><div class="cols">${cols}</div></div>`;
  if(q<4){const s=document.querySelector("#v-baum .rsel .seg"),b=s&&s.children[r0-1];if(s&&b){s.dataset.q="r";const z=()=>s.parentNode.classList.toggle("lk",s.scrollLeft>4);s.addEventListener("scroll",z,{passive:true});s.scrollLeft=BKX!=null?BKX:b.offsetLeft-s.children[0].offsetLeft-(r0>1?34:0);const a=s.children[rS-1],l=a.offsetLeft-s.children[0].offsetLeft;if(BKX!=null&&(l<s.scrollLeft||l+a.offsetWidth>s.scrollLeft+s.clientWidth))s.scrollLeft=l-34;z()}}}
