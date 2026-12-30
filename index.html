@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="58">
+<meta name="bau" content="59">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#032f1d">
@@ -2140,9 +2140,11 @@ const zeig=()=>{const s=gilt()?JSON.stringify([F.k,F.s,F.l,F.r,F.w,F.end||0,F.av
 const takt=()=>!spielzeit()&&!lebt()?6e5:fehl?Math.min(1e3*2**Math.min(fehl,4),15e3):!lebt()?15e3:pause()?5e3:mcOffen()?1500:3e3;
 const mcOffen=()=>{const m=document.getElementById("mc");return!!m&&!m.hidden};
 const plan=()=>{clearTimeout(tm);if(!document.hidden)tm=setTimeout(hol,takt())};
+/* Regelwerk WM: Satz = 3 Legs; Entscheidungssatz mit 2 Legs Vorsprung, bei 5:5 entscheidet das naechste Leg. Zeigt das TV-Bild den Satzgewinn nur noch als Legs, ist das Spiel trotzdem aus. */
+const aus=d=>{if(d.end)return;const z=[0,3,3,4,4,5,6,7][+d.k[0]];for(const i of[0,1]){const a=d.l[i],b=d.l[1-i];if(d.s[i]===z-1&&a>=3&&(d.s[1-i]<z-1||a-b>1||a>5)){d.end=[d.s[0],d.s[1]];d.end[i]=z}}};
 async function hol(){clearTimeout(tm);if(document.hidden||ac)return;letzt=Date.now();const c=ac=new AbortController(),to=setTimeout(()=>c.abort(),5000);
  try{const r=await fetch(URL_+"/rest/v1/live?id=eq.1&select=d"+(seen?"&d->>t=neq."+encodeURIComponent(seen):"")+"&apikey="+KEY,{cache:"no-store",signal:c.signal,credentials:"omit"});if(!r.ok)throw 0;const d=((await r.json())[0]||{}).d;fehl=0;
-  if(ok(d)&&String(d.t)!==seen){const erst=!seen;if(d.end&&window.LENDK!==d.k){window.LENDK=d.k;window.LEND=Math.min(Date.now(),(d.tl||d.t)*1e3)}seen=String(d.t);if(F&&F.k!==d.k){V=sum(F.end||F.s)>=2?{k:F.k,s:F.end||F.s,e:F.end?1:0,a:F.avg,at:Date.now()}:V;try{localStorage.setItem("lfV",JSON.stringify(V))}catch(e){}}const v=d.v;if(v&&v.k!==d.k&&/^[1-7]-\d+$/.test(v.k)&&num(v.s,0,7)&&v.at>0)V={k:v.k,s:v.s,e:1,a:V&&V.k===v.k?V.a:null,at:v.at*1e3};F=d;seenAt=erst?Math.min(Date.now(),d.t*1e3):Date.now()}}catch(e){fehl++}finally{clearTimeout(to);ac=null;zeig();plan()}}
+  if(ok(d)&&String(d.t)!==seen){aus(d);const erst=!seen;if(d.end&&window.LENDK!==d.k){window.LENDK=d.k;window.LEND=Math.min(Date.now(),(d.tl||d.t)*1e3)}seen=String(d.t);if(F&&F.k!==d.k){V=sum(F.end||F.s)>=2?{k:F.k,s:F.end||F.s,e:F.end?1:0,a:F.avg,at:Date.now()}:V;try{localStorage.setItem("lfV",JSON.stringify(V))}catch(e){}}const v=d.v;if(v&&v.k!==d.k&&/^[1-7]-\d+$/.test(v.k)&&num(v.s,0,7)&&v.at>0)V={k:v.k,s:v.s,e:1,a:V&&V.k===v.k?V.a:null,at:v.at*1e3};F=d;seenAt=erst?Math.min(Date.now(),d.t*1e3):Date.now()}}catch(e){fehl++}finally{clearTimeout(to);ac=null;zeig();plan()}}
 const jetzt=()=>{if(!document.hidden&&Date.now()-letzt>800){fehl=0;hol()}};
 document.addEventListener("visibilitychange",jetzt);window.addEventListener("online",jetzt);window.addEventListener("pageshow",jetzt);document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-mc]"))jetzt()});
 setInterval(()=>{if(!document.hidden&&!ac&&Date.now()-letzt>takt()+5e3)hol()},5e3);hol()})();
