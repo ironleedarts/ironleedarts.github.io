@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="bau" content="57">
+<meta name="bau" content="58">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Darts-WM 2026/27 im Alexandra Palace: Spielplan, Live-Stände, Turnierbaum, Live-Weltrangliste und Statistik. Privates, werbefreies Fanprojekt.">
 <meta name="theme-color" content="#032f1d">
@@ -1548,6 +1548,7 @@ html body .sig{margin-bottom:12px!important}
     <h1>Darts-WM <span>2027</span></h1>
     <p class="sub">Alexandra Palace · Great Hall · 11.12.2026 – 03.01.2027 · alle Zeiten deutsche Zeit</p>
   </div>
+  <a class="s27" href="https://ironleedarts.de/saison/"><span><span class="s27a">Alle </span>Turniere</span><i aria-hidden="true">›</i></a>
   <div class="cd"><div class="cdt" id="cdt"></div></div>
 </div></header>
 <div class="led" id="led" role="marquee" aria-label="Laufband: aktuelle Infos"></div>
@@ -1734,7 +1735,7 @@ curSes=null;
  const oldStrip=$("v-spielplan").querySelector(".days"),keep=oldStrip?oldStrip.scrollLeft:null;
  const sf=ui("sf","alle");let sfHint="";if(sf!=="alle"){const ok=d=>SES.filter(s=>s.d===d&&s.m).some(s=>s.m.some(n=>{const k=DRAW.findIndex(x=>x[0]===n);return[2*k,2*k+1].some(p=>sf==="de"?P[p].de:fs().has(p))}));if(!ok(st.day)){const nd=dates.find(d=>d>st.day&&ok(d))||dates.find(ok);sfHint=`<p class="note sfh">${sf==="de"?"An diesem Tag spielt kein Deutscher":"An diesem Tag spielt keiner deiner Spieler"}${nd?` – <button class="chip" data-d="${nd}">nächster Spieltag: ${wd(nd)} ›</button>`:"."}</p>`}}
  const jmp=ses.length>1?`<nav class="jump" aria-label="Zu Session springen">${ses.map(({s,si})=>`<button data-jump="ses-${si}" class="${sJetzt(s,now)?"lv":sEnd(s)<=now?"pa":""}">${s.t}</button>`).join("")}</nav>`:"";
- $("v-spielplan").innerHTML=nxHTML+'<a class="s27" href="/saison/"><span><b>Saison 2027</b> Alle Turniere und Termine</span><i aria-hidden="true">›</i></a>'+freshChip()+seenBanner()+`<div class="days" role="group" aria-label="Spieltage">${strip}</div>${jmp}<div class="sess tl">${cards}</div>${poolHTML}`;
+ $("v-spielplan").innerHTML=nxHTML+''+freshChip()+seenBanner()+`<div class="days" role="group" aria-label="Spieltage">${strip}</div>${jmp}<div class="sess tl">${cards}</div>${poolHTML}`;
  const ds=$("v-spielplan").querySelector(".days"),sel=ds.querySelector('.day[aria-pressed=true]');
  if(keep!=null)ds.scrollLeft=keep;
  if(sel){const l=sel.offsetLeft-ds.offsetLeft,r=l+sel.offsetWidth;if(keep==null||l<ds.scrollLeft||r>ds.scrollLeft+ds.clientWidth)ds.scrollLeft=Math.max(0,l-(ds.clientWidth-sel.offsetWidth)/2)}}
@@ -2240,12 +2241,17 @@ html body .sph{font:800 22px/1.1 "Big Shoulders Display",sans-serif!important}
 html body .zt,html body .ztiles .zt:nth-child(n){border-left-color:var(--ln)!important}
 html body .mcd{padding-top:20px!important;overflow:hidden auto!important;overscroll-behavior:contain}html body .mcd::before{position:absolute;left:0;right:0;top:0;height:5px}
 html body .rln .flg,html body .pl .flg{margin-left:6px}
-.s27{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 12px;padding:11px 14px;background:#ffd21f;color:#111;border-radius:var(--r);text-decoration:none;font:500 14.5px/1.3 Archivo,sans-serif}.s27 b{font:800 20px/1 "Big Shoulders Display",sans-serif;margin-right:7px}.s27 i{font:700 22px/1 Archivo,sans-serif}.s27:hover{background:#ffdc4d}.s27:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
 .rtr{margin:10px 2px 6px;font:700 13.5px/1 Archivo,sans-serif;color:var(--g2)}
 @media(min-width:481px){html body .tl .mt:has(.ups){padding-top:26px!important}html body .tl .mt .ups{top:7px;right:auto;left:14px}html body .tl .mt:has(.ups)>.pl:not(.r){padding-right:0!important}}
 /* BAU57 Lesbarkeit */
 html body .day.day.day small:nth-of-type(n){font-size:11px!important}html body .day.day.day:not(.today) small:nth-of-type(n),html body .day.past .sb{color:#5f6c64!important}
 html body .bnav .tab:not([aria-selected=true]){color:#5f6c64!important}html body .tl .mt .pl .seed{color:#5f6c64!important}
+/* BAU58 Knopf zur Saisonseite in der Kopfzeile */
+.s27{position:relative;z-index:3;align-self:center;flex:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;color:#fff;font:600 14.5px/1 Archivo,sans-serif;border:1px solid rgb(255 255 255/45%);border-radius:8px;padding:0 14px;min-height:44px}.s27 i{font:700 17px/1 Archivo,sans-serif;color:var(--ye)}.s27:hover{background:rgb(255 255 255/12%)}.s27:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+@media(min-width:761px){html body .hero .hin{grid-template-columns:minmax(0,1fr) auto fit-content(42%)}.s27{margin:0 26px 0 20px}html body .hero .ttl{border-right:0!important}html body .hero .cd{border-left:1px solid rgb(255 255 255/14%)}}
+@media(max-width:760px){.s27{border:0;padding:0;margin-left:auto;font-size:13px}.s27::before{content:"";position:absolute;inset:7px -10px;border:1px solid rgb(255 255 255/45%);border-radius:7px;pointer-events:none}.s27{margin-right:10px}html body #tprog i.c span{display:none!important}}
+@media(min-width:761px) and (max-width:1023px){.s27{margin:0 14px 0 10px;padding:0 11px}html body .hero h1{white-space:nowrap}}
+@media(max-width:359px){.s27a{display:none}}
 </style>
 <script id="km47">/* BAU47: Kommentare. Eigene Tabelle bei Supabase (kommentare): lesen und schreiben mit dem oeffentlichen Schluessel, Pruefung (Laenge, keine Links, Tempo) passiert in der Datenbank. Nicht anfassen. */
 (function(){var U="https://znxfhfaivzetylajmyhn.supabase.co/rest/v1/",K="sb_publishable_crxBjex-ph-3bSpMYcUHGw_ZCmHdPf-";
