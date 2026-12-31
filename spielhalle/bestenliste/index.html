@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Bestenliste der Spielhalle</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#3a2212"><link rel="apple-touch-icon" href="/spielhalle/symbol.png"><link rel="icon" href="/spielhalle/symbol.png"><link rel="stylesheet" href="/spielhalle/s.css">
+<style>
+body{background:#6b3f1c repeating-linear-gradient(90deg,#0000 0 118px,#4a2a1255 118px 121px);min-height:100%;height:auto}
+main{max-width:640px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 16px 30px}
+.zur{display:inline-block;padding:10px 2px;color:#f7e6c8}
+h1{font:400 clamp(30px,9.5vw,54px)/1.02 Bungee,Impact,sans-serif;margin:6px 0 8px;color:#ffcf1f;text-shadow:0 4px 0 #2a1a0e;text-align:center}
+.u{margin:0 auto 20px;max-width:32em;color:#f7e6c8;text-align:center}
+section,.ich,details{background:#f4e7c6;color:#2a1a0e;border-radius:18px;padding:16px 16px 12px;margin:0 0 16px}
+h2{font:400 20px/1.1 Bungee,Impact,sans-serif;margin:0 0 2px;color:var(--f,#b3261e)}
+.was{margin:0 0 10px;font-size:14px;color:#4a3523}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;align-items:baseline;padding:7px 8px;border-radius:9px;font-variant-numeric:tabular-nums}
+ol li:nth-child(odd){background:#eadbb5}
+ol li b{font-weight:700}ol li .pl{font:400 15px/1 Bungee,Impact,sans-serif;color:#4a3523}
+ol li:first-child .pl{color:#b3261e}
+ol li .gast{color:#6b5640;font-weight:500}
+ol li.ich{background:#ffcf1f;margin:0;padding:7px 8px;border-radius:9px}
+ol li .du{font-size:12px;font-weight:700;background:#2a1a0e;color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.leer{margin:0;padding:6px 0 4px;color:#4a3523}.leer a{font-weight:700}
+.ich label{display:block;font-weight:700;margin-bottom:8px}
+.ich form{display:flex;gap:8px;flex-wrap:wrap}
+.ich input{flex:1 1 150px;min-width:0;min-height:48px;border-radius:12px;border:2px solid #2a1a0e;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#2a1a0e}
+.ich button{min-height:48px;border-radius:12px;background:#1c7a45;color:#fff;font-weight:700;padding:0 16px}
+.ich button.weg{background:#2a1a0e}
+.ich p{margin:8px 0 0;font-size:14px;color:#4a3523}
+details summary{font-weight:700;cursor:pointer;padding:2px 0}details p{font-size:14px;color:#4a3523;margin:8px 0 4px}
+#status{text-align:center;color:#f7e6c8;margin:0 0 16px}
+:focus-visible{outline:3px solid #2a1a0e;outline-offset:2px}
+</style></head><body><main>
+<a class="zur" href="/spielhalle/">‹ Zur Spielhalle</a>
+<h1>Bestenliste</h1>
+<p class="u">Die besten zehn pro Spiel. Gespeichert wird nur die Punktzahl. Ein Name steht nur da, wenn ihn jemand selbst eingetragen hat.</p>
+<div class="ich"><label for="nm">Dein Spitzname (freiwillig)</label>
+<form id="nf"><input id="nm" maxlength="12" autocomplete="nickname" enterkeyhint="done" placeholder="z. B. Kalle"><button type="submit">Speichern</button><button type="button" class="weg" id="nw" hidden>Namen entfernen</button></form>
+<p id="nh">Ohne Namen stehst du als „Ein Gast“ in der Liste.</p></div>
+<p id="status" role="status">Bestenliste wird geladen …</p>
+<div id="listen"></div>
+<details id="datenschutz"><summary>Was wird gespeichert?</summary>
+<p>Für die Bestenliste wird dein bester Wert je Spiel bei Supabase gespeichert (Supabase Inc., Server in Frankfurt am Main), ohne Namen und ohne Anmeldung. Einen Spitznamen speicherst du nur, wenn du ihn selbst einträgst. Er ist dann für alle sichtbar, du kannst ihn hier jederzeit wieder entfernen.</p>
+<p>Beim Speichern und Abrufen wird technisch bedingt deine IP-Adresse an Supabase übertragen. Es gibt keine Cookies und keine Werbung. Auf deinem Gerät merkt sich die Seite deinen Rekord, deinen Spitznamen und einen Schlüssel, mit dem nur du deinen Eintrag ändern kannst.</p>
+<p>Löschwunsch oder Fragen: kurze Mail an kontakt@ironleedarts.de. <a href="/#datenschutz">Datenschutz der ganzen Seite</a></p></details>
+</main>
+<script>
+"use strict";
+const SB="https://znxfhfaivzetylajmyhn.supabase.co/rest/v1/",SK="sb_publishable_crxBjex-ph-3bSpMYcUHGw_ZCmHdPf-";
+const netz=(pfad,body)=>fetch(SB+pfad,{method:body?"POST":"GET",headers:{apikey:SK,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store",credentials:"omit"}).then(r=>r.ok?r.json():null).catch(()=>null);
+const zeit=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+" Std ":"")+(h||m?m+" Min ":"")+r+" s"};
+const zahl=n=>n.toLocaleString("de-DE");
+const SPIELE=[
+ ["toast","Toast Turbo 3000","Wer hat am längsten gewartet?","#a8501a","toast/",zeit],
+ ["kalle","Kalle muss heim","Punkte auf dem Heimweg","#28406e","kalle/",n=>zahl(n)+" Punkte"],
+ ["keller","Kalle im Keller","Punkte im Kneipenkeller","#5b3fa0","keller/",n=>zahl(n)+" Punkte"],
+ ["mikado","Tresen-Mikado","Punkte allein am Tresen","#0f6b6b","mikado/",n=>zahl(n)+" Punkte"],
+ ["deckel","Bierdeckel-Schnipsen","Die meisten Deckel in einem Fang","#b3261e","deckel/",n=>n+" Deckel"],
+ ["checkout","Checkout-Blitz","Punkte im Modus Blitz","#1c7a45","checkout/",n=>zahl(n)+" Punkte"],
+ ["checkoutPro","Checkout-Blitz Profi","Punkte im Modus Profi","#1c7a45","checkout/",n=>zahl(n)+" Punkte"]];
+const mein=()=>{try{return JSON.parse(localStorage.halleWelt||"{}")||{}}catch(e){return{}}};
+const E=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!=null)e.textContent=x;return e};
+async function lade(){const st=document.getElementById("status"),d=await netz("rekorde?select=id,spiel,punkte,name,am&order=punkte.desc,am.asc"),L=document.getElementById("listen");
+ if(!Array.isArray(d)){st.textContent="Die Bestenliste ist gerade nicht erreichbar. Versuch es später noch mal.";return}
+ st.textContent="";st.hidden=true;L.textContent="";const m=mein();
+ for(const[k,titel,was,farbe,pfad,fmt]of SPIELE){const s=E("section");s.style.setProperty("--f",farbe);s.append(E("h2","",titel),E("p","was",was));
+  const z=d.filter(r=>r.spiel===k).slice(0,10);
+  if(!z.length){const p=E("p","leer","Noch niemand. ");const a=E("a","","Hol dir Platz 1.");a.href="/spielhalle/"+pfad;p.append(a);s.append(p)}
+  else{const ol=E("ol");z.forEach((r,i)=>{const li=E("li",m[k]&&m[k].id===r.id?"ich":""),n=E("span",r.name?"":"gast",r.name||"Ein Gast");if(li.className)n.append(E("span","du","Das bist du"));li.append(E("span","pl",(i+1)+"."),n,E("b","",fmt(r.punkte)));ol.append(li)});s.append(ol)}
+  L.append(s)}}
+const nm=document.getElementById("nm"),nh=document.getElementById("nh"),nw=document.getElementById("nw");
+function zeig(){let n="";try{n=localStorage.halleName||""}catch(e){}nm.value=n;nw.hidden=!n;nh.textContent=n?"Du stehst als „"+n+"“ in der Liste.":"Ohne Namen stehst du als „Ein Gast“ in der Liste."}
+async function setz(n){const m=mein(),k=Object.keys(m);let ok=true;
+ if(n){const p=await netz("rpc/rekord_namen_pruefen",{p:n});if(p===null||p!==n.replace(/\s+/g," ")){nh.textContent="Der Name geht leider nicht. Nimm 2 bis 12 Buchstaben oder Zahlen.";return}}
+ for(const s of k){const r=await netz("rpc/rekord_name",{p_id:m[s].id,p_schluessel:m[s].schluessel,p_name:n||null});if(r===null)ok=false}
+ if(!ok){nh.textContent="Das hat gerade nicht geklappt. Versuch es später noch mal.";return}
+ try{if(n)localStorage.halleName=n;else localStorage.removeItem("halleName")}catch(e){}zeig();lade()}
+document.getElementById("nf").onsubmit=e=>{e.preventDefault();const n=nm.value.trim();if(n.length<2){nh.textContent="Mindestens 2 Zeichen.";return}setz(n)};
+nw.onclick=()=>setz("");
+zeig();lade();
+</script></body></html>

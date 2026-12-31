@@ -13,10 +13,25 @@ const S={X,W:390,H:700,s:1,ox:0,t:0,ptr:{x:195,y:400,an:false},tasten,
  kreis(x,y,r,f){X.fillStyle=f;X.beginPath();X.arc(x,y,Math.max(0,r),0,7);X.fill()},
  blase(t,x,y,max=230){X.font="700 14px Rubik,system-ui,sans-serif";const w=Math.min(max,X.measureText(t).width+22);x=Math.max(w/2+6,Math.min(384-w/2,x));S.kasten(x-w/2,y-15,w,30,12,"#fff");X.beginPath();X.moveTo(x-6,y+14);X.lineTo(x+7,y+14);X.lineTo(x,y+23);X.fill();S.txt(t,x,y+1,14,"#2a1a0e")},
  ende(o){if(!an)return;an=false;const k=o.key||g.id,b=S.best(k),neu=o.p>b;if(neu)S.merke(k,o.p);if(neu&&o.p>0)S.folge([523,659,784,1047]);else S.folge([392,330,262]);
-  E.innerHTML=`<div class="karte"><h1>${o.titel}</h1><p class="gross">${o.p.toLocaleString("de-DE")}</p><p>${o.einheit}</p>${neu&&o.p>0?'<p class="neu">Neuer Rekord!</p>':`<p>Dein Rekord: ${b.toLocaleString("de-DE")}</p>`}<p>${o.text||""}</p><button id="nm">Nochmal</button>${g.modi.length>1?'<button class="zwei" id="wm">Anderer Modus</button>':""}<a href="/spielhalle/">Zur Spielhalle</a></div>`;
+  E.innerHTML=`<div class="karte"><h1>${o.titel}</h1><p class="gross">${o.p.toLocaleString("de-DE")}</p><p>${o.einheit}</p>${neu&&o.p>0?'<p class="neu">Neuer Rekord!</p>':`<p>Dein Rekord: ${b.toLocaleString("de-DE")}</p>`}<p>${o.text||""}</p><button id="nm">Nochmal</button>${g.modi.length>1?'<button class="zwei" id="wm">Anderer Modus</button>':""}${WELT.includes(k)?'<a href="/spielhalle/bestenliste/">Bestenliste</a>':""}<a href="/spielhalle/">Zur Spielhalle</a></div>`;
+  const kt=E.firstElementChild;S.melde(k,o.p).then(a=>welt(a,kt,o.p));
   setTimeout(()=>{E.classList.add("an");E.querySelector("#nm").onclick=()=>los(modus);const w=E.querySelector("#wm");if(w)w.onclick=()=>{E.classList.remove("an");A.classList.add("an")}},o.warte||500)},
  start(k){g=k;A.innerHTML=`<div class="karte"><h1>${g.titel}</h1><p>${g.text}</p>${g.modi.map((m,i)=>`<button data-m="${i}">${m.n}${m.u?`<small>${m.u}</small>`:""}</button>`).join("")}<a href="/spielhalle/">Zur Spielhalle</a></div>`;A.classList.add("an");A.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>los(g.modi[b.dataset.m]));mass();requestAnimationFrame(lauf)},
  get an(){return an},get pause(){return pause}};
+// Bestenliste: nur die Punktzahl, ein Name nur, wenn ihn jemand selbst eintraegt
+const SB="https://znxfhfaivzetylajmyhn.supabase.co/rest/v1/",SK="sb_publishable_crxBjex-ph-3bSpMYcUHGw_ZCmHdPf-",WELT=["kalle","deckel","checkout","checkoutPro","toast","keller","mikado"];
+S.netz=(pfad,body)=>fetch(SB+pfad,{method:body?"POST":"GET",headers:{apikey:SK,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store",credentials:"omit",keepalive:!!body}).then(r=>r.ok?r.json():null).catch(()=>null);
+S.name=()=>{try{return localStorage.halleName||""}catch(e){return""}};
+S.melde=(spiel,punkte)=>{if(!WELT.includes(spiel)||!(punkte>0))return Promise.resolve(null);let h={};try{h=JSON.parse(localStorage.halleWelt||"{}")||{}}catch(e){}const alt=h[spiel]||{};
+ return S.netz("rpc/rekord_neu",{p_spiel:spiel,p_punkte:Math.round(punkte),p_name:S.name()||null,p_id:alt.id||null,p_schluessel:alt.schluessel||null}).then(a=>{if(a&&a.id){h[spiel]={id:a.id,schluessel:a.schluessel};try{localStorage.halleWelt=JSON.stringify(h)}catch(e){}}return a})};
+function welt(a,karte,p){if(!a||!a.platz||a.platz>10||!karte.isConnected)return;const d=document.createElement("div");d.className="welt";
+ const t=document.createElement("p");t.className="platz";t.textContent=a.punkte===Math.round(p)?"Platz "+a.platz+" der Bestenliste!":"Dein Bestwert steht auf Platz "+a.platz+".";d.append(t);
+ const fertig=n=>{const e=document.createElement("p");e.textContent="Eingetragen als "+n+".";return e};
+ if(a.name)d.append(fertig(a.name));else{const f=document.createElement("form");f.innerHTML='<input maxlength="12" placeholder="Spitzname" aria-label="Spitzname für die Bestenliste, freiwillig" autocomplete="nickname" enterkeyhint="done"><button type="submit">Eintragen</button>';
+  const h=document.createElement("p");h.className="hin";h.textContent="Freiwillig. Ohne Namen steht dort „Ein Gast“.";d.append(f,h);
+  f.onsubmit=e=>{e.preventDefault();const n=f.firstChild.value.trim();if(n.length<2){h.textContent="Mindestens 2 Zeichen.";return}f.lastChild.disabled=true;
+   S.netz("rpc/rekord_name",{p_id:a.id,p_schluessel:a.schluessel,p_name:n}).then(ok=>{if(ok===true){try{localStorage.halleName=n}catch(e){}f.replaceWith(fertig(n));h.remove()}else{f.lastChild.disabled=false;h.textContent="Der Name geht leider nicht. Nimm 2 bis 12 Buchstaben oder Zahlen."}})}}
+ karte.querySelector("#nm").before(d)}
 const el=(h)=>{const d=document.createElement("div");d.innerHTML=h;const e=d.firstElementChild;document.body.append(e);return e};
 el('<div id="leiste"><a href="/spielhalle/" aria-label="Zur Spielhalle">‹</a><span><button id="pa" aria-label="Pause">II</button><button id="to" aria-label="Ton aus- oder einschalten">♪</button></span></div>');
 const A=el('<div class="blatt"></div>'),E=el('<div class="blatt"></div>'),Q=el('<div class="blatt"><div class="karte"><h1>Pause</h1><button id="wt">Weiter</button><a href="/spielhalle/">Zur Spielhalle</a></div></div>');
