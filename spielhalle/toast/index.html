@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Toast Turbo 3000</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/spielhalle/symbol.png"><link rel="icon" href="/spielhalle/symbol.png"><link rel="stylesheet" href="/spielhalle/s.css"></head><body class="spiel"><canvas id="c" aria-label="Toast Turbo 3000"></canvas><script src="/spielhalle/s.js"></script>
+<script>
+"use strict";
+// Es passiert nichts. Das ist Absicht und bleibt so.
+const {X,txt,kasten,kreis}=S;let G={};const W=a=>a[Math.random()*a.length|0];
+const MELDE=["Bleib startbereit!","Gleich geht's los.","Letzte Vorbereitungen …","Daumen schon mal lockern.","Level 1 wird aufgebaut …","Nur noch 1 Minute.","Nicht weggehen!","Der Toast wärmt sich auf.","Verbinde mit anderen Spielern … 0 gefunden.","Gleich. Wirklich.","Anschnallen!","Grafik wird verbessert …","Du stehst auf Platz 1. Von 1.","Es kann jeden Moment losgehen.","Jetzt bloß nicht blinzeln.","Endgegner zieht sich noch um.","Bleib startbereit!","Schwierigkeit wird erhöht …","Nur noch 1 Minute."];
+const TIPP=["Noch nicht! Gleich.","Super Reflexe. Merk dir das für gleich.","Sehr gut, genau so.","Steuerung getestet: funktioniert.","Heb dir die Kraft auf.","Geduld!","Nicht so doll.","Perfekt. Und jetzt warten."];
+const M=[0,4,7,4,0,4,7,4,2,5,9,5,2,5,9,5,-1,2,7,2,-1,2,7,2,0,4,7,12,7,4,0,-99],B=[-12,-5,-12,-5,-10,-3,-10,-3,-13,-5,-13,-5,-12,-5,-12,-12],hz=n=>392*Math.pow(2,n/12);
+const zeit=s=>{const m=Math.floor(s/60);return m?m+" Min "+String(Math.floor(s%60)).padStart(2,"0")+" s":Math.floor(s)+" Sekunden"};
+S.start({id:"toast",titel:"Toast Turbo 3000",grund:"#f6c95c",text:"Das schnellste Toastbrot der Welt. Reaktion, Tempo, Nervenkitzel! Mach dich bereit, es geht jeden Moment los.",modi:[{n:"Spiel starten",u:"Halt dich gut fest"}],
+neu(){G={z:0,i:0,mt:5,m:"Bleib startbereit!",bal:0,ziel:.4,tip:0,tt:"",cd:-1,nc:16,n:0,nt:.4,s:0,blick:0,best:S.best("toast")}},
+tipp(){G.tt=W(TIPP);G.tip=1.7;S.ton(520,.07,"sine",.05)},taste(k){if(k===" "||k==="Enter"||k.startsWith("Arrow"))this.tipp()},
+schritt(dt){G.z+=dt;G.tip-=dt;G.blick-=dt;
+ G.nt-=dt;if(G.nt<0){G.nt+=.235;const a=M[G.n%M.length];if(a>-99)S.ton(hz(a),.17,"triangle",.05);if(G.n%2===0)S.ton(hz(B[(G.n>>1)%B.length])/2,.2,"sine",.09);G.n++}
+ if((G.mt-=dt)<0){G.i=(G.i+1)%MELDE.length;G.m=MELDE[G.i];G.mt=5.5}
+ // Ladebalken: kommt nie an
+ G.bal+=(G.ziel-G.bal)*dt*.7;if(Math.abs(G.ziel-G.bal)<.012)G.ziel=G.bal>.93?.35+Math.random()*.3:Math.min(.99,G.ziel+.08+Math.random()*.3);
+ // Countdown, der nie zündet
+ if((G.nc-=dt)<0&&G.cd<0){G.cd=4.6;G.cz=9}if(G.cd>=0){const v=Math.ceil(G.cd-1.6);if(v!==G.cz&&v>0){G.cz=v;S.ton(660,.12,"square",.05)}G.cd-=dt;if(G.cd<0){G.nc=34+Math.random()*30;G.blick=2.5}}
+ const s=Math.floor(G.z);if(s!==G.s){G.s=s;if(s>G.best){G.best=s;S.merke("toast",s)}}},
+bild(){const H=S.H,sw=(S.VW-390)/2,L=-sw-20,B=S.VW+40,ty=H*.70,z=(G.z||S.t*.6)*46;
+ // Küche
+ kasten(L,0,B,ty,0,"#f6c95c");X.strokeStyle="#e9b440";X.lineWidth=2;X.beginPath();for(let x=L-(z*.3)%52;x<L+B+52;x+=52){X.moveTo(x,0);X.lineTo(x,ty)}for(let y=ty%52;y<ty;y+=52){X.moveTo(L,y);X.lineTo(L+B,y)}X.stroke();
+ const n=Math.ceil(B/210)+2,o=(z*.55)%210,k0=Math.floor(z*.55/210);for(let i=-1;i<n;i++){const x=L+i*210-o+120,a=((i+k0)%4+4)%4;if(a===0){kasten(x-22,ty-62,44,62,8,"#c0392b");kasten(x-24,ty-74,48,16,4,"#fff");kasten(x-16,ty-44,32,22,3,"#fff3d6")}else if(a===1){kasten(x-48,ty-58,96,54,14,"#b9c4cc");kasten(x-34,ty-64,68,9,3,"#5c6870");kasten(x+48,ty-44,9,18,3,"#5c6870");kasten(x-40,ty-5,12,5,1,"#444");kasten(x+28,ty-5,12,5,1,"#444")}else if(a===2){kasten(x-44,ty-8,88,8,3,"#fff");kasten(x-30,ty-28,60,20,3,"#ffe98a")}else{kasten(x-17,ty-52,34,52,6,"#5aa469");kreis(x,ty-58,12,"#3f7d4e");kasten(x-12,ty-36,24,14,2,"#fff3d6")}}
+ kasten(L,ty,B,H-ty,0,"#a8642f");kasten(L,ty,B,9,0,"#c98045");X.strokeStyle="#8d5225";X.lineWidth=3;X.beginPath();for(let x=L-z%130;x<L+B+130;x+=130){X.moveTo(x,ty+34);X.lineTo(x+70,ty+34);X.moveTo(x+40,ty+76);X.lineTo(x+120,ty+76)}X.stroke();
+ toast(195,ty+30);if(!G.m)return;
+ const an=Math.floor(S.t*1.6)%2;kasten(35,84,320,52,14,"#2a1a0e");txt("GLEICH GEHT'S LOS",195,111,24,an?"#ffcf1f":"#fff",{b:1});
+ txt(G.m,195,160,16,"#2a1a0e");kasten(65,180,260,16,8,"#2a1a0e");kasten(68,183,Math.max(10,254*G.bal),10,5,"#35b566");txt(Math.min(99,Math.floor(G.bal*100))+" %",195,212,14,"#2a1a0e");
+ if(G.cd>=0){const v=Math.ceil(G.cd-1.6);txt(v>0?v:"Moment noch.",195,H*.42,v>0?110:36,"#fff",{b:1,r:12,rf:"#2a1a0e"})}
+ if(G.tip>0)S.blase(G.tt,195,ty-122,360);
+ txt("Startbereit seit "+zeit(G.z),195,H-34,16,"#ffe7c2",{r:4})}});
+function toast(x,y){const t=S.t*7,b=Math.abs(Math.sin(t))*5,g=Math.sin(t);X.fillStyle="#0003";X.beginPath();X.ellipse(x,y+5,44,8,0,0,7);X.fill();
+ X.strokeStyle="#5a3218";X.lineWidth=6;X.lineCap="round";X.beginPath();X.moveTo(x-14,y-26-b);X.lineTo(x-14+g*15,y-Math.max(0,-g)*8);X.moveTo(x+14,y-26-b);X.lineTo(x+14-g*15,y-Math.max(0,g)*8);X.stroke();
+ for(const[a,c]of[[x-14+g*15,y-Math.max(0,-g)*8],[x+14-g*15,y-Math.max(0,g)*8]])kasten(a-6,c-5,20,10,5,"#c0392b");
+ X.save();X.translate(x,y-26-b);X.rotate(g*.05);X.strokeStyle="#5a3218";X.lineWidth=5;X.beginPath();X.moveTo(-42,-38);X.lineTo(-56,-24-g*9);X.moveTo(42,-38);X.lineTo(57,-26+g*9);X.stroke();
+ const f=(r,c)=>{X.fillStyle=c;X.beginPath();X.moveTo(-40+r,-r);X.lineTo(-40+r,-54);X.bezierCurveTo(-66+r*1.4,-66,-54+r,-98+r,-28,-98+r);X.lineTo(28,-98+r);X.bezierCurveTo(54-r,-98+r,66-r*1.4,-66,40-r,-54);X.lineTo(40-r,-r);X.closePath();X.fill()};f(0,"#a8642f");f(6,"#f2d29a");
+ X.fillStyle="#e3b872";for(const[a,c]of[[-22,-22],[18,-18],[-8,-80],[26,-76],[4,-12]])kreis(a,c,2.4,"#e3b872");
+ const k=G.blick>0?0:4,zu=Math.sin(S.t*1.3)>.985;for(const a of[-14,16]){if(zu){kasten(a-6,-58,12,3,1,"#2a1a0e")}else{kreis(a,-57,8,"#fff");kreis(a+k,-56,4,"#2a1a0e")}}
+ X.strokeStyle="#2a1a0e";X.lineWidth=3;X.beginPath();if(G.blick>0){X.moveTo(-8,-34);X.lineTo(12,-34)}else X.arc(3,-41,11,.35,Math.PI-.35);X.stroke();X.restore()}
+window.__g=()=>G;
+</script></body></html>
