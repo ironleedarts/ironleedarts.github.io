@@ -4,15 +4,15 @@
 "use strict";
 const {X,txt,kasten,kreis}=S;let G={};
 const R=(a,b)=>a+Math.random()*(b-a),W=a=>a[Math.random()*a.length|0];
-const AUA={laterne:["Die stand gestern noch nicht da!","Tschuldigung, Herr Wachtmeister."],tonne:["Wer parkt denn hier?","Bio oder Restmüll?"],hund:["Braver Hund. Au.","Der wollt nur spielen!"],rad:["Kein Licht, aber ich!","Vorfahrt! Glaub ich."],ex:["Nicht jetzt, Moni!","Neues Handy, wer ist da?"],gully:["Kurze Abkürzung.","Da unten war's warm."],hydrant:["Wasser? Nein danke.","Kleiner roter Mann, au."]};
-const N={laterne:"Laterne",tonne:"Mülltonne",hund:"Hund",rad:"Fahrrad",ex:"Die Ex",gully:"Gully",hydrant:"Hydrant"},RAD={laterne:13,tonne:17,hund:14,rad:17,ex:15,gully:16,hydrant:13};
-function abend(n){Object.assign(G,{n,ph:"weg",px:0,ziel:4200+n*450,prom:Math.min(3,.9+n*.22),v:150+n*13,ob:[],naechst:260,x:195,vx:0,sch:0,inv:1.2,wd:0,bl:n>1?"Abend "+n+". Nur ein Bier, haben sie gesagt.":"Ich lauf. Ich kann noch laufen.",blt:2.4})}
-function reihe(y){const n=G.n,frei=[0,1,2,3,4].sort(()=>Math.random()-.5),z=Math.random()<Math.min(.65,.18+n*.08)?2:1,art=["laterne","tonne","hydrant","rad"];if(n>1)art.push("hund","gully");if(n>2)art.push("ex","hund");if(n===1&&G.px>2400)art.push("ex");
+const AUA={laterne:["Die stand gestern noch nicht da!","Tschuldigung, Herr Wachtmeister."],tonne:["Wer parkt denn hier?","Bio oder Restmüll?"],hund:["Braver Hund. Au.","Der wollt nur spielen!"],ex:["Nicht jetzt, Moni!","Neues Handy, wer ist da?"],gully:["Kurze Abkürzung.","Da unten war's warm."],hydrant:["Wasser? Nein danke.","Kleiner roter Mann, au."]};
+const N={laterne:"Laterne",tonne:"Mülltonne",hund:"Hund",ex:"Die Ex",gully:"Gully",hydrant:"Hydrant"},RAD={laterne:13,tonne:17,hund:14,rad:17,ex:15,gully:16,hydrant:13};
+function abend(n){Object.assign(G,{n,ph:"weg",px:0,ziel:4200+n*450,prom:Math.min(3,.9+n*.22),v:150+n*13,ob:[],naechst:260,x:195,vx:0,sch:0,inv:1.2,wd:0,rad:0,pol:null,rn:900+Math.random()*900,rz:0,bl:n>1?"Abend "+n+". Nur ein Bier, haben sie gesagt.":"Ich lauf. Ich kann noch laufen.",blt:2.4})}
+function reihe(y){const n=G.n,frei=[0,1,2,3,4].sort(()=>Math.random()-.5),z=Math.random()<Math.min(.65,.18+n*.08)?2:1,art=["laterne","tonne","hydrant"];if(n>1)art.push("hund","gully");if(n>2)art.push("ex","hund");if(n===1&&G.px>2400)art.push("ex");
  for(let i=0;i<z;i++){const a=W(art);G.ob.push({a,x:62+frei[i]*66.5,y,r:RAD[a],p:R(0,6)})}
- if(Math.random()<.55){const a=Math.random()<.42?"bier":Math.random()<.6?"wasser":"doener";G.ob.push({a,x:62+frei[3]*66.5,y:y-R(20,60),r:16,gut:1,p:R(0,6)})}else if(Math.random()<.4)G.ob.push({a:"pfuetze",x:62+frei[4]*66.5,y:y-50,r:20,gut:2,p:0})}
+ if(G.px>G.rn&&G.rad<=0){G.rn=G.px+2300;G.ob.push({a:"rad",x:62+frei[3]*66.5,y:y-50,r:20,gut:1,p:R(0,6)})}else if(Math.random()<.55){const a=Math.random()<.42?"bier":Math.random()<.6?"wasser":"doener";G.ob.push({a,x:62+frei[3]*66.5,y:y-R(20,60),r:16,gut:1,p:R(0,6)})}else if(Math.random()<.4)G.ob.push({a:"pfuetze",x:62+frei[4]*66.5,y:y-50,r:20,gut:2,p:0})}
 const sag=(t,d=2)=>{G.bl=t;G.blt=d};
 const plus=(t,x,y,f)=>G.fx.push({t,x,y,f,z:1.1});
-S.start({id:"kalle",titel:"Kalle muss heim",grund:"#0d1020",text:"Führ Kalle mit dem Finger (oder den Pfeiltasten) nach Hause. Er läuft, wohin du zeigst. Meistens. Bier bringt Punkte und Promille, Wasser und Döner machen nüchtern.",
+S.start({id:"kalle",titel:"Kalle muss heim",grund:"#0d1020",text:"Führ Kalle mit dem Finger (oder den Pfeiltasten) nach Hause. Er läuft, wohin du zeigst. Meistens. Bier bringt Punkte und Promille, Wasser und Döner machen nüchtern. Das Fahrrad ist der Turbo, aber dann kommt die Polizei.",
 modi:[{n:"Heimgehen"}],
 neu(){G={wuerde:3,pkt:0,m:0,fx:[],beben:0,n:1};abend(1)},
 tipp(){if(G.ph==="tuer")tuer()},
@@ -21,24 +21,27 @@ schritt(dt){
  G.blt-=dt;G.beben=Math.max(0,G.beben-dt*2);G.fx=G.fx.filter(f=>(f.z-=dt)>0);
  if(G.ph==="weg"){
   G.inv-=dt;G.wd-=dt;G.sch-=dt;G.prom=Math.min(3.9,G.prom+dt*.012);
-  const v=G.v*(G.wd>0?.45:1);G.px+=v*dt;const m=Math.floor(G.px/12);if(m>G.m0){G.pkt+=m-G.m0}G.m0=m;
+  const v=G.v*(G.rad>0?2.15:G.wd>0?.45:1);fahrt(dt);G.px+=v*dt;const m=Math.floor(G.px/12);if(m>G.m0){G.pkt+=m-G.m0}G.m0=m;
   let tx=null;if(S.ptr.an)tx=S.ptr.x;if(S.tasten.ArrowLeft||S.tasten.a)tx=G.x-75;if(S.tasten.ArrowRight||S.tasten.d)tx=G.x+75;
-  const sw=(Math.sin(S.t*3.1)+.7*Math.sin(S.t*5.3+1)+.5*Math.sin(S.t*1.7+2))*210*G.prom*(G.sch>0?1.9:1);
+  const sw=(Math.sin(S.t*3.1)+.7*Math.sin(S.t*5.3+1)+.5*Math.sin(S.t*1.7+2))*210*G.prom*(G.sch>0?1.9:1)*(G.rad>0?.7:1);
   G.vx+=((tx===null?0:Math.max(-120,Math.min(120,tx-G.x))*24)+sw-G.vx*5)*dt;G.x+=G.vx*dt;
   if(G.x<54){G.x=54;G.vx=Math.abs(G.vx)*.6;if(G.wd<-.6){S.ton(120,.1,"sine",.12);G.wd=.12}}if(G.x>336){G.x=336;G.vx=-Math.abs(G.vx)*.6;if(G.wd<-.6){S.ton(120,.1,"sine",.12);G.wd=.12}}
   G.naechst-=v*dt;if(G.naechst<0&&G.px<G.ziel-S.H-120){reihe(-60);G.naechst=Math.max(112,176-G.n*8)}
   const ky=S.H-150;
   for(const o of G.ob){o.y+=v*dt;if(o.a==="hund")o.x+=Math.sin(S.t*2+o.p)*70*dt;if(o.a==="ex"&&o.y<ky-20)o.x+=Math.sign(G.x-o.x)*Math.min(34,Math.abs(G.x-o.x)*2)*dt;
-   if(o.weg)continue;const d=Math.hypot(o.x-G.x,(o.y-ky)*1.15);
+   if(o.weg){if(o.fx){o.x+=o.fx*dt;o.y-=(v+o.fy)*dt;o.fy-=700*dt;o.dr+=9*dt}continue}const d=Math.hypot(o.x-G.x,(o.y-ky)*1.15);
    if(d<o.r+12){
-    if(o.gut===1){o.weg=1;if(o.a==="bier"){G.prom=Math.min(3.9,G.prom+.35);G.pkt+=100;plus("+100  +0,35 ‰",o.x,ky-60,"#ffcf1f");S.folge([330,440]);if(Math.random()<.5)sag(W(["Eins geht noch.","Das ist quasi Brot.","Prost, Laterne!"]),1.5)}
+    if(o.a==="rad"){o.weg=1;G.rad=6.5;G.rz=0;G.wd=0;G.sch=0;G.pol=null;G.inv=0;plus("TURBO!",o.x,ky-70,"#ffcf1f");sag(W(["Ich kann noch fahren!","Klingeling, Platz da!"]),1.4);S.folge([523,659,784,1047,1319],"square",.05)}
+    else if(G.rad>0&&!o.gut){G.pkt+=50;S.ton(180,.14,"square",.08,420);if(o.a==="ex"||o.a==="hund"||o.a==="gully"){o.weg=5;if(o.a!=="gully")o.x+=(o.x>195?-1:1)*70;plus(o.a==="gully"?"Hopp! +50":"Platz da! +50",o.x,ky-60,"#fff")}else{o.weg=4;o.fx=R(120,300)*(o.x<G.x?-1:1);o.fy=R(260,420);o.dr=0;plus("+50",o.x,ky-60,"#fff")}}
+    else if(G.rad>0&&o.gut===2){o.weg=2}
+    else if(o.gut===1){o.weg=1;if(o.a==="bier"){G.prom=Math.min(3.9,G.prom+.35);G.pkt+=100;plus("+100  +0,35 ‰",o.x,ky-60,"#ffcf1f");S.folge([330,440]);if(Math.random()<.5)sag(W(["Eins geht noch.","Das ist quasi Brot.","Prost, Laterne!"]),1.5)}
      else{const w=o.a==="wasser"?.35:.55;G.prom=Math.max(.3,G.prom-w);G.pkt+=30;plus("−"+(""+w).replace(".",",")+" ‰",o.x,ky-60,"#8fe0ff");S.folge([660,880]);if(o.a==="doener"&&Math.random()<.6)sag("Mit alles. Und scharf.",1.6)}}
     else if(o.gut===2){o.weg=2;G.sch=1.5;S.ton(300,.4,"sine",.1,90);sag("Huiii!",1)}
     else if(G.inv<0){o.weg=3;G.inv=1.5;G.wd=.5;G.wuerde--;G.beben=1;S.ton(90,.25,"sawtooth",.12,50);S.vib(80);sag(W(AUA[o.a]),2);G.zul=N[o.a];
      if(G.wuerde<=0){G.ph="aus";S.ende({titel:"Kalle schläft hier",p:G.pkt,einheit:"Punkte",text:`Abend ${G.n}, noch ${Math.max(0,Math.ceil((G.ziel-G.px)/12))} Meter bis nach Hause. Schuld war: ${G.zul}.`,warte:1100});return}}
    }}
   G.ob=G.ob.filter(o=>o.y<S.H+70&&!(o.weg===1));
-  if(G.px>=G.ziel){G.ph="tuer";G.ver=0;G.kt=0;sag("So. Jetzt nur noch der Schlüssel.",2.4);S.folge([523,659,784])}
+  if(G.px>=G.ziel){if(G.rad>0){G.rad=0;G.pol=null;G.pkt+=200;plus("Mit dem Rad bis vor die Tür! +200",195,ky-100,"#7df0a6")}G.ph="tuer";G.ver=0;G.kt=0;sag("So. Jetzt nur noch der Schlüssel.",2.4);S.folge([523,659,784])}
  }else if(G.ph==="tuer"){G.kt+=dt;G.x+=(195-G.x)*dt*4;G.kx=195+(Math.sin(G.kt*(1.7+G.n*.12))*.62+Math.sin(G.kt*3.7+1)*.38)*(70+G.prom*22)}
  else if(G.ph==="drin"){G.kt-=dt;if(G.kt<0){G.wuerde=Math.min(3,G.wuerde+1);abend(G.n+1)}}
 },
@@ -51,7 +54,8 @@ bild(){
  // Gehweg
  kasten(40,-20,310,H+40,0,"#4a4d63");X.strokeStyle="#5b5f78";X.lineWidth=2;X.beginPath();for(let i=-1;i<H/44+1;i++){const y=(off%88)+i*44;X.moveTo(40,y);X.lineTo(350,y);for(let j=0;j<5;j++){const x=71+j*62+((i&1)?31:0);if(x<350){X.moveTo(x,y);X.lineTo(x,y+44)}}}X.stroke();kasten(36,-20,6,H+40,0,"#8a8ea8");kasten(348,-20,6,H+40,0,"#8a8ea8");
  if(G.ob){const re=G.ziel-G.px;if(re<H){const y=ky-re-40;haus(y)}
- for(const o of G.ob)if(!(o.weg===3&&Math.floor(S.t*14)%2))ding(o)}
+ for(const o of G.ob)if(!(o.weg===3&&Math.floor(S.t*14)%2)){if(o.fx){X.save();X.translate(o.x,o.y);X.rotate(o.dr);X.translate(-o.x,-o.y);ding(o);X.restore()}else ding(o)}}
+ if(G.pol)polizei(G.pol.x,ky+G.pol.d)
  if(G.x)kalle(G.x,ky);else kalle(195,ky);
  for(const f of G.fx||[]){X.globalAlpha=Math.min(1,f.z*2);txt(f.t,f.x,f.y-(1.1-f.z)*40,16,f.f,{r:4});X.globalAlpha=1}
  if(G.blt>0)S.blase(G.bl,G.x,ky-68,300);
@@ -59,7 +63,7 @@ bild(){
  if(G.x){let y=78;txt("Abend "+G.n,195,34,19,"#fff",{b:1,r:5});txt(G.pkt.toLocaleString("de-DE"),195,60,22,"#ffcf1f",{b:1,r:5});
   for(let i=0;i<3;i++){X.globalAlpha=i<G.wuerde?1:.25;hut(28+i*26,y+22,.8);X.globalAlpha=1}txt("Würde",20,y+42,13,"#fff",{a:"left",r:4});
   txt(G.prom.toFixed(1).replace(".",",")+" ‰",370,y+18,20,G.prom>2.4?"#ff8a7a":"#fff",{a:"right",b:1,r:5});
-  const f=Math.min(1,G.px/G.ziel);kasten(95,y+8,200,10,5,"#0008");kasten(95,y+8,Math.max(10,200*f),10,5,"#5bd68a");txt(G.ph==="weg"?Math.max(0,Math.ceil((G.ziel-G.px)/12))+" m bis zum Bett":"Daheim!",195,y+32,13,"#fff",{r:4})}
+  const f=Math.min(1,G.px/G.ziel);kasten(95,y+8,200,10,5,"#0008");kasten(95,y+8,Math.max(10,200*f),10,5,"#5bd68a");if(G.rad>0){kasten(95,y+46,200,12,6,"#0009");kasten(95,y+46,Math.max(12,200*G.rad/6.5),12,6,"#ffcf1f");txt(G.pol?"Schlangenlinien fahren!":"Turbo!",195,y+72,15,G.pol&&Math.floor(S.t*4)%2?"#8fc7ff":"#fff",{r:4})}txt(G.ph==="weg"?Math.max(0,Math.ceil((G.ziel-G.px)/12))+" m bis zum Bett":"Daheim!",195,y+32,13,"#fff",{r:4})}
  if(G.ph==="tuer"||G.ph==="drin")schloss()
 }});
 function tuer(){const d=Math.abs(G.kx-195);if(d<13){const b=[500,300,150,50][G.ver]||20;G.pkt+=b;G.ph="drin";G.kt=2.2;G.txt="Drin! +"+b;S.folge([523,659,784,1047,1319])}else{G.ver++;S.ton(160,.15,"square",.06,110);G.txt=W(["Knapp daneben.","Das war die Klingel.","Falscher Schlüssel?","Pscht, die Nachbarn!"])}}
@@ -67,8 +71,17 @@ function schloss(){const y=S.H*.4;kasten(35,y-92,320,190,20,"#5a3218");kasten(45
  const x=G.ph==="drin"?195:G.kx,ky=G.ph==="drin"?y+14:y+38;X.fillStyle="#e8e8f0";kasten(x-4,ky-26,8,34,2,"#e8e8f0");kasten(x+2,ky-24,8,5,1,"#e8e8f0");kasten(x+2,ky-15,6,5,1,"#e8e8f0");X.strokeStyle="#e8e8f0";X.lineWidth=6;X.beginPath();X.arc(x,ky+17,10,0,7);X.stroke();
  txt(G.ph==="drin"?G.txt:G.txt&&G.ver?G.txt:"Tippen, wenn der Schlüssel passt!",195,y-66,16,"#fff",{r:4})}
 function haus(y){kasten(40,y-400,310,400,0,"#7b3b2b");kasten(40,y-8,310,12,0,"#d8c9a4");kasten(160,y-88,70,82,6,"#3b2312");kasten(167,y-81,56,75,4,"#5a3218");kreis(214,y-42,4,"#ffcf1f");for(const x of[66,262]){kasten(x,y-80,62,48,4,"#ffd97a");kasten(x+29,y-80,4,48,0,"#7b3b2b");}kasten(150,y-4,90,14,3,"#a8442f")}
+// Turbo auf dem Rad, die Streife hinterher: wer Schlangenlinien faehrt, haengt sie ab
+function fahrt(dt){if(G.rad<=0)return;const a=G.rad;G.rad-=dt;const k=Math.floor(a*7.5);if(k!==G.kl){G.kl=k;S.ton([523,659,784,1047,784,659][(k%6+6)%6],.09,"square",.028)}
+ if(!G.pol&&G.rad<5.4){G.pol={x:195,d:140};sag("Polizei?! Ich bin's nicht!",1.6)}
+ const p=G.pol;if(p){const q=Math.floor(S.t*2);if(q!==G.si){G.si=q;S.ton(q%2?585:440,.42,"triangle",.06)}const d=G.x-p.x;p.x+=Math.sign(d)*Math.min(Math.abs(d)*3,72)*dt;p.d=Math.min(140,p.d+(Math.abs(d)<34?-27:15)*dt);
+  if(p.d<54){G.rad=0;G.pol=null;G.wuerde--;G.inv=1.8;G.wd=.8;G.beben=1;G.zul="Wachtmeister Schulz";S.ton(90,.3,"sawtooth",.12,50);S.vib(90);sag(W(["Welches Fahrrad?","Pusten? Ich puste immer!"]),2.2);plus("Erwischt!",G.x,S.H-230,"#8fc7ff");if(G.wuerde<=0){G.ph="aus";S.ende({titel:"Kalle schläft auf der Wache",p:G.pkt,einheit:"Punkte",text:`Abend ${G.n}, noch ${Math.max(0,Math.ceil((G.ziel-G.px)/12))} Meter bis nach Hause. Das Fahrrad ist beschlagnahmt.`,warte:1100})}return}}
+ if(G.rad<=0){G.pol=null;G.inv=1.4;G.pkt+=200;plus("Abgehängt! +200",G.x,S.H-230,"#7df0a6");sag("War das mein Rad?",1.8);S.folge([784,988,1175])}}
+function polizei(x,y){const b=Math.floor(S.t*7)%2;for(const[a,c]of[[-1,"#2f7bff"],[1,"#7fb6ff"]]){const g=X.createRadialGradient(x+a*12,y-22,2,x+a*12,y-22,(b===(a>0?1:0))?90:20);g.addColorStop(0,c+"99");g.addColorStop(1,c+"00");X.fillStyle=g;X.fillRect(x-110,y-120,220,200)}
+ X.fillStyle="#fff3";X.beginPath();X.moveTo(x-18,y-40);X.lineTo(x-46,y-120);X.lineTo(x+46,y-120);X.lineTo(x+18,y-40);X.fill();
+ for(const a of[-1,1]){kasten(x+a*25-5,y-30,10,20,3,"#111");kasten(x+a*25-5,y+24,10,20,3,"#111")}kasten(x-25,y-44,50,96,13,"#e9edf2");kasten(x-25,y-8,50,16,0,"#1f5fbf");kasten(x-19,y-26,38,16,5,"#22303f");kasten(x-19,y+26,38,12,4,"#22303f");kasten(x-20,y-44,10,5,2,"#fff6b0");kasten(x+10,y-44,10,5,2,"#fff6b0");kasten(x-20,y-7,19,10,4,b?"#2f7bff":"#1b3f80");kasten(x+1,y-7,19,10,4,b?"#1b3f80":"#2f7bff");txt("POLIZEI",x,y+15,9,"#1f5fbf")}
 function hut(x,y,s=1){X.fillStyle="#ffcf1f";X.beginPath();X.moveTo(x-10*s,y+8*s);X.lineTo(x+10*s,y+8*s);X.lineTo(x,y-15*s);X.fill();kreis(x,y-15*s,4*s,"#d8322a")}
-function kalle(x,y){const g=Math.sin(S.t*9),n=(G.vx||0)/420+Math.sin(S.t*2.3)*.09*(G.prom||1);X.save();if(G.inv>0&&S.an&&G.inv<1.45&&Math.floor(S.t*12)%2)X.globalAlpha=.45;X.fillStyle="#0005";X.beginPath();X.ellipse(x,y+18,17,6,0,0,7);X.fill();X.translate(x,y+16);X.rotate(n);
+function kalle(x,y){const g=Math.sin(S.t*9),n=(G.vx||0)/420+Math.sin(S.t*2.3)*.09*(G.prom||1);X.save();if(G.inv>0&&S.an&&G.inv<1.45&&Math.floor(S.t*12)%2)X.globalAlpha=.45;X.fillStyle="#0005";X.beginPath();X.ellipse(x,y+18,17,6,0,0,7);X.fill();X.translate(x,y+16);X.rotate(n);if(G.rad>0){const f=["#ffcf1f","#ff7a5a","#7df0a6","#8fc7ff"][Math.floor(S.t*12)%4];X.globalAlpha=.35;kreis(0,-26,44,f);X.globalAlpha=1;X.strokeStyle="#fff8";X.lineWidth=3;X.beginPath();for(let i=0;i<5;i++){const a=-34+i*17,l=20+(Math.sin(S.t*30+i*2)+1)*12;X.moveTo(a,14);X.lineTo(a,14+l)}X.stroke();kasten(-3,-22,6,40,3,"#111");kasten(-3,4,6,22,3,"#111");kasten(-2,-16,4,26,2,"#e25a9b");X.strokeStyle="#ccd";X.lineWidth=4;X.beginPath();X.moveTo(-19,-20);X.lineTo(19,-20);X.stroke()}
  kasten(-9,-14+Math.max(0,g)*-5,7,16,3,"#28406e");kasten(2,-14+Math.max(0,-g)*-5,7,16,3,"#28406e");kasten(-12,-38,24,27,9,"#3f9a5a");
  X.strokeStyle="#3f9a5a";X.lineWidth=7;X.lineCap="round";X.beginPath();X.moveTo(-10,-32);X.lineTo(-20,-22+g*5);X.moveTo(10,-32);X.lineTo(20,-24-g*5);X.stroke();kreis(-20,-20+g*5,4,"#f0c39a");kreis(20,-22-g*5,4,"#f0c39a");
  kreis(0,-47,11,"#f0c39a");kasten(-14,-56,28,5,2,"#6b4423");kasten(-9,-66,18,12,4,"#6b4423");X.restore()}
@@ -79,7 +92,7 @@ function ding(o){const{x,y,a}=o;if(a!=="gully"&&a!=="pfuetze"){X.fillStyle="#000
  else if(a==="gully"){X.fillStyle="#0a0b14";X.beginPath();X.ellipse(x,y,19,12,0,0,7);X.fill();X.strokeStyle="#777b94";X.lineWidth=3;X.stroke();X.fillStyle="#777b94";X.beginPath();X.ellipse(x+24,y-8,14,8,.3,0,7);X.fill()}
  else if(a==="pfuetze"){X.fillStyle="#7fb4e8aa";X.beginPath();X.ellipse(x,y,26,12,0,0,7);X.fill();X.fillStyle="#ffffff66";X.beginPath();X.ellipse(x-7,y-3,8,3,0,0,7);X.fill()}
  else if(a==="hund"){const w=Math.sin(S.t*12);kasten(x-15,y-8,26,15,7,"#a86a35");kasten(x-13,y+4,5,9,2,"#8a5427");kasten(x+4,y+4,5,9,2,"#8a5427");kreis(x+13,y-12,9,"#a86a35");kasten(x+15,y-13,11,7,3,"#c58a52");kreis(x+25,y-11,2.5,"#111");kasten(x+5,y-20,6,12,3,"#6b3f1a");kreis(x+14,y-14,1.8,"#111");X.strokeStyle="#a86a35";X.lineWidth=4;X.beginPath();X.moveTo(x-14,y-4);X.lineTo(x-23,y-12+w*4);X.stroke()}
- else if(a==="rad"){X.strokeStyle="#111";X.lineWidth=3;for(const d of[-13,13]){X.beginPath();X.arc(x+d,y+3,10,0,7);X.stroke()}X.strokeStyle="#e25a9b";X.lineWidth=4;X.beginPath();X.moveTo(x-13,y+3);X.lineTo(x-4,y-12);X.lineTo(x+9,y-12);X.lineTo(x,y+3);X.closePath();X.moveTo(x+13,y+3);X.lineTo(x+8,y-19);X.lineTo(x+15,y-20);X.stroke();kasten(x-10,y-17,12,4,2,"#111")}
+ else if(a==="rad"){const q=1+Math.sin(S.t*6)*.12;kreis(x,y-4,30*q,"#ffcf1f55");kreis(x,y-4,22*q,"#ffcf1f77");X.strokeStyle="#111";X.lineWidth=3;for(const d of[-13,13]){X.beginPath();X.arc(x+d,y+3,10,0,7);X.stroke()}X.strokeStyle="#e25a9b";X.lineWidth=4;X.beginPath();X.moveTo(x-13,y+3);X.lineTo(x-4,y-12);X.lineTo(x+9,y-12);X.lineTo(x,y+3);X.closePath();X.moveTo(x+13,y+3);X.lineTo(x+8,y-19);X.lineTo(x+15,y-20);X.stroke();kasten(x-10,y-17,12,4,2,"#111")}
  else if(a==="ex"){kasten(x-9,y-4,7,18,3,"#33254d");kasten(x+2,y-4,7,18,3,"#33254d");kasten(x-12,y-24,24,25,8,"#8d4bb8");kreis(x,y-33,10,"#f0c39a");X.fillStyle="#7a2f1c";X.beginPath();X.arc(x,y-36,11,Math.PI,0);X.lineTo(x+12,y-24);X.lineTo(x+7,y-33);X.lineTo(x-7,y-33);X.lineTo(x-12,y-24);X.fill();kreis(x-4,y-32,1.6,"#111");kreis(x+4,y-32,1.6,"#111");if(y>60&&y<S.H-210)S.blase("Kalle! Wir müssen reden!",x,y-66)}
  else{const h=Math.sin(S.t*4+o.p)*3;kreis(x,y+h-4,19,"#ffffff2e");if(a==="bier"){kasten(x-9,y-14+h,17,22,3,"#ffb71f");kasten(x-10,y-19+h,19,8,4,"#fff");X.strokeStyle="#ffe7a0";X.lineWidth=3;X.beginPath();X.arc(x+10,y-3+h,6,-1.4,1.4);X.stroke()}else if(a==="wasser"){kasten(x-6,y-14+h,12,23,4,"#9fdcff");kasten(x-3,y-20+h,6,7,2,"#2f7fc4");kasten(x-6,y-6+h,12,7,0,"#2f7fc4")}else{X.fillStyle="#e2b56b";X.beginPath();X.moveTo(x-13,y-8+h);X.lineTo(x+13,y-8+h);X.lineTo(x,y+12+h);X.fill();kasten(x-13,y-14+h,26,7,3,"#6fb04a");kreis(x-5,y-13+h,4,"#d8322a");kreis(x+5,y-14+h,4,"#fff")}}}
 window.__g=()=>G;
