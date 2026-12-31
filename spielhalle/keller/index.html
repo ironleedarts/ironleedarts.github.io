@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Kalle im Keller</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/spielhalle/symbol.png"><link rel="icon" href="/spielhalle/symbol.png"><link rel="stylesheet" href="/spielhalle/s.css"></head><body class="spiel"><canvas id="c" aria-label="Kalle im Keller"></canvas><script src="/spielhalle/s.js"></script>
+<script>
+"use strict";
+// Kalle im Keller: Raum fuer Raum durch den Kneipenkeller, eigene Figuren, eigene Geschichte.
+const {X,txt,kasten,kreis}=S;let G={};
+const T=32,BW=11,BH=13,RW=352,RH=416,RX=19,R=(a,b)=>a+Math.random()*(b-a),W=a=>a[Math.random()*a.length|0],M=(tx,ty)=>[tx*T+16,ty*T+16];
+const RAUM={
+"1,2":{n:"Kellertreppe",npc:[5,3],schild:"Betreten des Kellers nur für Personal und Betrunkene.",k:["###########","#R.......R#","#.........#","#.........#","#.........#","#.........#","#.........#","#.........#","#.S.......#","#.........#","#F.......F#","#FF.....FF#","###########"]},
+"1,1":{n:"Bierlager",g:[["maus",2,2],["maus",8,3],["maus",3,9],["maus",8,9]],schild:"Technikraum. Zutritt nur mit Kronkorken.",k:["###########","#..S......#","#.........#","#..F...F..#","#.........#","#.........#","#....F....#","#.........#","#.........#","#..F...F..#","#.........#","#.........#","###########"]},
+"0,1":{n:"Leergut",g:[["krug",2,2],["krug",8,10],["krug",3,10],["maus",8,2]],k:["###########","#.........#","#.R.....R.#","#.........#","#.........#","#....F....#","#...FKF...#","#.........#","#.........#","#.........#","#.R.....R.#","#.........#","###########"]},
+"2,1":{n:"Hinterster Keller",dunkel:1,g:[["assel",3,2],["assel",8,3],["assel",5,6],["assel",2,10],["assel",8,10]],k:["###########","#.........#","#..#...#..#","#.........#","#.........#","#....F....#","#.........#","#.........#","#.........#","#.........#","#..#...#..#","#.........#","###########"]},
+"1,0":{n:"Technikraum",g:[["boss",5,3]],k:["###########","#.........#","#.........#","#.........#","#.........#","#.........#","#..#...#..#","#.........#","#.........#","#.........#","#.........#","#.........#","###########"]}};
+const TUER={N:[5,0,0,-1],S:[5,12,0,1],W:[0,6,-1,0],O:[10,6,1,0]};
+const nachbar=(s)=>{const[x,y]=G.rk.split(",").map(Number),t=TUER[s];return (x+t[2])+","+(y+t[3])};
+const hat=s=>!!RAUM[nachbar(s)];
+function offen(s){if(!hat(s)||G.zu)return false;return !(G.rk==="1,1"&&s==="N"&&!G.auf)}
+function fest(tx,ty,feind){
+ for(const s in TUER){const t=TUER[s];if(tx===t[0]+t[2]&&ty===t[1]+t[3]||tx===t[0]&&ty===t[1])return feind||!offen(s)}
+ if(tx<0||ty<0||tx>=BW||ty>=BH)return true;const c=G.def.k[ty][tx];
+ if(c==="F")return !G.zs.f[tx+","+ty];if(G.def.npc&&G.def.npc[0]===tx&&G.def.npc[1]===ty)return true;return c!=="."}
+function block(x,y,r,feind){for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(fest(Math.floor((x+a)/T),Math.floor((y+b)/T),feind))return true;return false}
+function geh(o,dx,dy,feind){let h=0;if(!block(o.x+dx,o.y,o.r,feind))o.x+=dx;else h|=1;if(!block(o.x,o.y+dy,o.r,feind))o.y+=dy;else h|=2;return h}
+const sag=(w,t,z=4.2)=>{G.msg={w,t,z}};
+const SPR={maus:["Flusig, aber frech.","Die war ja größer als mein Hund."],krug:["Prost!","Schade ums Bier."],assel:["Ih.","Die hatte zu viele Beine."]};
+function betritt(rk,x,y){G.rk=rk;G.def=RAUM[rk];G.zs=G.z[rk]=G.z[rk]||{f:{},d:[],klar:!RAUM[rk].g};G.gegner=[];G.puff=[];G.k.x=x;G.k.y=y;G.nahe={};
+ if(!G.zs.klar)for(const[a,tx,ty]of G.def.g){const[ex,ey]=M(tx,ty);G.gegner.push(a==="boss"?{a,x:ex,y:ey,r:22,hp:5,st:"wart",t:1.8,w:Math.PI/2,akt:.8,inv:0}:{a,x:ex,y:ey,r:a==="krug"?11:9,hp:a==="krug"?2:1,akt:.9,inv:0,t:R(0,1),vx:0,vy:0,p:R(0,6),w:W([1,3,5,7])*Math.PI/4})}
+ G.zu=G.gegner.length>0;if(G.zu)S.ton(160,.25,"square",.06,90);
+ if(rk==="1,0"&&G.zu)sag("Saugbert 3000","SCHMUTZ ERKANNT. REINIGUNG BEGINNT.",3.5);else if(G.def.dunkel&&G.zu)sag("Kalle","Wer hat denn hier das Licht ausgemacht?",3)}
+S.start({id:"keller",titel:"Kalle im Keller",grund:"#14121a",text:"Kalles Hausschlüssel ist weg, und irgendwas im Kneipenkeller hat ihn. Zieh mit dem Finger in die Richtung, in die Kalle laufen soll (oder nimm die Pfeiltasten). Zuhauen tut er von allein.",
+modi:[{n:"Runter in den Keller"}],
+neu(){G={z:{},k:{x:0,y:0,r:9,w:-Math.PI/2,inv:0},wuerde:4,key:0,auf:false,buerste:false,reich:46,cd:0,hau:0,zeit:0,pkt:0,beben:0,fx:[],anker:null,msg:null};betritt("1,2",5*T+16,10*T+16);sag("Kalle","Schlüssel weg. Der muss hier unten irgendwo sein.",3.5)},
+tipp(x,y){G.anker={x,y}},
+taste(k){if(k===" ")schlag(G.k.w,true)},
+schritt(dt){
+ if(G.ph==="sieg"){G.st-=dt;if(G.st<0){G.ph="aus";const s=Math.round(G.zeit);S.ende({titel:"Schlüssel gefunden!",p:1000+G.wuerde*150+Math.max(0,420-s)*2+G.pkt,einheit:"Punkte",text:`Kalle war ${Math.floor(s/60)} Min ${s%60} s im Keller und hat noch ${G.wuerde} von 4 Würde. Die Bürste bringt er zurück. Vielleicht.`,warte:200})}return}
+ G.zeit+=dt;const K=G.k;K.inv-=dt;G.cd-=dt;G.hau-=dt;G.beben=Math.max(0,G.beben-dt*2.5);if(G.msg&&(G.msg.z-=dt)<0)G.msg=null;
+ G.fx=G.fx.filter(f=>(f.z-=dt)>0);G.puff=G.puff.filter(p=>(p.z-=dt)>0);
+ // laufen
+ let dx=0,dy=0;if(S.ptr.an&&G.anker){dx=S.ptr.x-G.anker.x;dy=S.ptr.y-G.anker.y;if(Math.hypot(dx,dy)<9)dx=dy=0}else G.anker=S.ptr.an?G.anker:null;
+ const t=S.tasten;if(t.ArrowLeft||t.a)dx=-1;if(t.ArrowRight||t.d)dx=1;if(t.ArrowUp||t.w)dy=-1;if(t.ArrowDown||t.s)dy=1;
+ const l=Math.hypot(dx,dy);K.lauf=l>0;if(l){K.w=Math.atan2(dy,dx);geh(K,dx/l*118*dt,dy/l*118*dt)}
+ if(K.sx||K.sy){geh(K,K.sx*dt,K.sy*dt);K.sx*=.86;K.sy*=.86;if(Math.abs(K.sx)+Math.abs(K.sy)<8)K.sx=K.sy=0}
+ // Raumwechsel
+ if(K.y<-4)return betritt(nachbar("N"),5*T+16,11*T+16);if(K.y>RH+4)return betritt(nachbar("S"),5*T+16,1*T+16);if(K.x<-4)return betritt(nachbar("W"),9*T+16,6*T+16);if(K.x>RW+4)return betritt(nachbar("O"),1*T+16,6*T+16);
+ // Naehe: Klofrau, Schild, Schloss
+ const nah=(n,x,y,d,f)=>{const a=Math.hypot(K.x-x,K.y-y)<d;if(a&&!G.nahe[n])f();G.nahe[n]=a};
+ if(G.def.npc){const[x,y]=M(...G.def.npc);nah("npc",x,y,48,()=>{if(!G.buerste){G.buerste=true;S.folge([523,659,784]);sag("Klofrau","Dein Schlüssel? Den hat der Saugbert gefressen. Hier, nimm die Bürste. Die bringst du aber wieder!",6)}else sag("Klofrau",W(["Was stehst du hier rum? Der Keller putzt sich nicht von allein.","Und wehe, die Bürste kommt dreckig zurück.","Ich hab hier seit 1987 Schicht. Mich wundert nichts mehr."]),4)})}
+ for(let y=0;y<BH;y++)for(let x=0;x<BW;x++)if(G.def.k[y][x]==="S"){const[a,b]=M(x,y);nah("s"+x,a,b,44,()=>sag("Schild",G.def.schild,4))}
+ if(G.rk==="1,1"&&!G.auf&&!G.zu)nah("schloss",5*T+16,20,34,()=>{if(G.key){G.key=0;G.auf=true;S.folge([330,494,659]);sag("Kalle","Klick. Kronkorken passt.",2.5)}else sag("Kalle","Abgeschlossen. Da fehlt ein Kronkorken.",3)});
+ // hauen
+ if(G.buerste&&G.cd<=0){let b=null,bd=1e9;for(const e of G.gegner){if(e.akt>0)continue;const d=Math.hypot(e.x-K.x,e.y-K.y)-e.r;if(d<G.reich&&d<bd){bd=d;b=e}}
+  if(!b)for(let y=1;y<BH-1;y++)for(let x=1;x<BW-1;x++)if(G.def.k[y][x]==="F"&&!G.zs.f[x+","+y]){const[a,c]=M(x,y),d=Math.hypot(a-K.x,c-K.y)-12;if(d<G.reich-14&&d<bd){bd=d;b={x:a,y:c}}}
+  if(b)schlag(Math.atan2(b.y-K.y,b.x-K.x))}
+ // Gegner
+ for(const e of G.gegner){e.inv-=dt;if(e.akt>0){e.akt-=dt;continue}const ax=K.x-e.x,ay=K.y-e.y,d=Math.hypot(ax,ay)||1;
+  if(e.a==="maus"){e.t-=dt;if(e.t<0){e.t=R(.7,1.1);e.h=.34;const w=Math.atan2(ay,ax)+R(-.5,.5);e.vx=Math.cos(w)*105;e.vy=Math.sin(w)*105}if(e.h>0){e.h-=dt;geh(e,e.vx*dt,e.vy*dt,true)}}
+  else if(e.a==="krug"){const h=geh(e,Math.cos(e.w)*88*dt,Math.sin(e.w)*88*dt,true);if(h&1)e.w=Math.PI-e.w;if(h&2)e.w=-e.w;if(h)S.ton(700,.04,"sine",.03)}
+  else if(e.a==="assel"){e.p+=dt*7;const s=Math.sin(e.p)*.9,w=Math.atan2(ay,ax)+s;geh(e,Math.cos(w)*96*dt,Math.sin(w)*96*dt,true);e.w=w}
+  else boss(e,dt,ax,ay,d);
+  if(e.kx||e.ky){geh(e,e.kx*dt,e.ky*dt,true);e.kx*=.8;e.ky*=.8}
+  if(d<e.r+K.r+1&&K.inv<=0&&!(e.a==="boss"&&e.st==="benommen")&&!G.gott){G.wuerde--;K.inv=1.3;K.sx=-ax/d*260;K.sy=-ay/d*260;G.beben=1;S.ton(110,.25,"sawtooth",.11,55);S.vib(70);
+   sag("Kalle",e.a==="boss"?"Der hat mich überfahren!":W(["Au! Nicht die Frisur!","Das war unnötig.","Aua. Wer zahlt das?"]),2.2);
+   if(G.wuerde<=0){G.ph="aus";const n=Object.values(G.z).filter(z=>z.klar).length-1;S.ende({titel:"Kalle bleibt im Keller",p:Math.max(0,n)*100+G.pkt,einheit:"Punkte",text:"Ohne Würde und ohne Schlüssel. Die Klofrau findet ihn morgen früh.",warte:900});return}}}
+ const vor=G.gegner.length;G.gegner=G.gegner.filter(e=>e.hp>0);
+ if(G.zu&&!G.gegner.length){G.zu=false;G.zs.klar=true;S.folge([523,659,784,1047]);const[cx,cy]=M(5,7);
+  if(G.rk==="0,1"){G.zs.d.push({a:"key",x:cx,y:cy+8});sag("Kalle","In der Kiste klappert was.",3)}
+  else if(G.rk==="2,1"){G.zs.d.push({a:"poempel",x:cx,y:cy},{a:"brezel",x:cx+40,y:cy});sag("Kalle","Da liegt was im Dunkeln.",3)}
+  else if(G.rk==="1,0"){G.zs.d.push({a:"haus",x:cx,y:5*T});sag("Saugbert 3000","AKKU ... LEER ... BITTE ... BEUTEL ... WECHSELN.",5)}
+  else sag("Kalle","Ruhe im Karton.",2.5)}
+ // einsammeln
+ for(const d of G.zs.d){if(d.weg||Math.hypot(d.x-K.x,d.y-K.y)>18)continue;d.weg=1;
+  if(d.a==="key"){G.key=1;S.folge([659,880,1175]);sag("Kalle","Ein Kronkorken! Der passt bestimmt irgendwo.",3.5)}
+  else if(d.a==="brezel"){G.wuerde=Math.min(4,G.wuerde+1);S.folge([440,660]);plus("+1 Würde",d.x,d.y,"#7df0a6")}
+  else if(d.a==="bon"){G.pkt+=25;S.ton(990,.08,"sine",.07);plus("Pfandbon +25",d.x,d.y,"#ffcf1f")}
+  else if(d.a==="poempel"){G.reich=66;S.folge([392,523,659,784]);sag("Kalle","Der Pömpel! Mehr Reichweite, weniger Würde.",4)}
+  else if(d.a==="haus"){G.ph="sieg";G.st=2.6;S.folge([523,659,784,1047,1319,1568]);sag("Kalle","Mein Schlüssel! Und er klebt nur ein bisschen.",5)}}
+ G.zs.d=G.zs.d.filter(d=>!d.weg)},
+bild(){const H=S.H,ry=G.ry=Math.max(108,(H-RH)/2+20);if(!G.def){txt("Kalle im Keller",195,H/2,26,"#fff",{b:1});return}
+ const K=G.k,b=G.beben;X.save();X.translate(RX+(b?Math.sin(S.t*70)*5*b:0),ry+(b?Math.cos(S.t*60)*4*b:0));
+ // Boden und Waende
+ for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const c=G.def.k[y][x],px=x*T,py=y*T;let tuer=null;for(const s in TUER)if(TUER[s][0]===x&&TUER[s][1]===y&&hat(s))tuer=s;
+  if(c==="#"&&!tuer){kasten(px,py,T,T,0,"#25232e");kasten(px+1,py+1,T-2,13,2,"#34313f");kasten(px+1,py+17,14,13,2,"#2e2b38");kasten(px+17,py+17,14,13,2,"#2e2b38")}
+  else{kasten(px,py,T,T,0,(x+y)%2?"#4a4856":"#444250");
+   if(tuer){kasten(px,py,T,T,0,"#2c2a35");if(!offen(tuer)){if(G.zu){X.fillStyle="#9a9aa8";for(let i=0;i<4;i++)(tuer==="N"||tuer==="S")?X.fillRect(px+3+i*8,py,3,T):X.fillRect(px,py+3+i*8,T,3)}else{kasten(px+1,py+1,T-2,T-2,3,"#6b4423");kasten(px+4,py+4,T-8,T-8,2,"#7d5230");korken(px+16,py+16,7)}}}
+   if(c==="F"&&!G.zs.f[x+","+y])fass(px+16,py+16);else if(c==="F"){X.fillStyle="#5a3a1c";X.fillRect(px+6,py+20,8,3);X.fillRect(px+17,py+12,9,3)}
+   if(c==="R"){kasten(px+2,py+2,T-4,T-4,2,"#5a3a1c");for(let i=0;i<3;i++)for(let j=0;j<2;j++)kreis(px+8+i*8,py+10+j*12,3,["#2f6b3f","#8a3b22","#c98a12"][(i+j)%3])}
+   if(c==="S"){kasten(px+14,py+14,4,16,1,"#6b4423");kasten(px+3,py+4,26,15,2,"#e9d9a8");X.fillStyle="#5a4a2a";X.fillRect(px+7,py+8,18,2);X.fillRect(px+7,py+13,12,2)}
+   if(c==="K")kiste(px+16,py+16,G.zs.klar)}}
+ for(const d of G.zs.d)ding(d);
+ for(const p of G.puff){X.globalAlpha=p.z*2;for(let i=0;i<6;i++){const a=i*1.05+p.x;kreis(p.x+Math.cos(a)*(1-p.z*2)*-22,p.y+Math.sin(a)*(1-p.z*2)*-22,5,"#cfcfd8")}X.globalAlpha=1}
+ const fig=[...G.gegner.map(e=>[e.y,()=>feind(e)]),[K.y,()=>kalle(K)]];if(G.def.npc){const[x,y]=M(...G.def.npc);fig.push([y,()=>klofrau(x,y)])}
+ fig.sort((a,b)=>a[0]-b[0]).forEach(f=>f[1]());
+ if(G.def.dunkel&&!G.zs.klar){const g=X.createRadialGradient(K.x,K.y,26,K.x,K.y,118);g.addColorStop(0,"#0000");g.addColorStop(1,"#05040af2");X.fillStyle=g;X.fillRect(0,0,RW,RH);for(const e of G.gegner)if(e.akt<=0){kreis(e.x-3,e.y-2,1.6,"#ff5a4a");kreis(e.x+3,e.y-2,1.6,"#ff5a4a")}}
+ for(const f of G.fx){X.globalAlpha=Math.min(1,f.z*2);txt(f.t,f.x,f.y-(1-f.z)*26,14,f.f,{r:4});X.globalAlpha=1}
+ X.restore();
+ // Anzeige
+ for(let i=0;i<4;i++){X.globalAlpha=i<G.wuerde?1:.22;hut(30+i*22,84);X.globalAlpha=1}txt("Würde",20,104,12,"#fff",{a:"left",r:3});
+ if(G.buerste){X.save();X.translate(70,106);X.rotate(-.6);waffe(0,0,20);X.restore()}if(G.key)korken(104,101,8);
+ txt(G.def.n,195,82,15,"#ffe7c2",{r:4});
+ for(const k in RAUM){const[x,y]=k.split(",").map(Number);if(!G.z[k])continue;kasten(322+x*15,66+y*15,13,13,3,k===G.rk?"#ffcf1f":G.z[k].klar?"#8a8a99":"#c0564a")}
+ if(G.msg){const z=zeilen(G.msg.t,326,15),h=28+z.length*19,y=Math.min(ry+RH+10,H-h-8);kasten(RX,y,RW,h,12,"#0b0a10e6");txt(G.msg.w,RX+13,y+15,13,"#ffcf1f",{a:"left"});z.forEach((l,i)=>txt(l,RX+13,y+35+i*19,15,"#fff",{a:"left"}))}
+ if(S.ptr.an&&G.anker&&S.an){X.strokeStyle="#fff5";X.lineWidth=3;X.beginPath();X.arc(G.anker.x,G.anker.y,34,0,7);X.stroke();const dx=S.ptr.x-G.anker.x,dy=S.ptr.y-G.anker.y,l=Math.max(1,Math.hypot(dx,dy)),m=Math.min(l,30);kreis(G.anker.x+dx/l*m,G.anker.y+dy/l*m,13,"#fff6")}
+}});
+function plus(t,x,y,f){G.fx.push({t,x,y:y-14,f,z:1})}
+function zeilen(t,max,g){X.font="700 "+g+"px Rubik,system-ui,sans-serif";const z=[];let a="";for(const w of t.split(" ")){const b=a?a+" "+w:w;if(a&&X.measureText(b).width>max){z.push(a);a=w}else a=b}z.push(a);return z}
+function schlag(w,leer){if(!G.buerste||G.cd>0)return;const K=G.k;G.cd=.45;G.hau=.2;G.hw=w;S.ton(300,.09,"triangle",.07,140);let tr=0;
+ for(const e of G.gegner){if(e.akt>0||e.inv>0)continue;const d=Math.hypot(e.x-K.x,e.y-K.y),a=Math.atan2(e.y-K.y,e.x-K.x);let da=Math.abs(a-w);if(da>Math.PI)da=2*Math.PI-da;if(d-e.r>G.reich||da>1.25)continue;tr=1;
+  if(e.a==="boss"&&e.st!=="benommen"){S.ton(900,.06,"square",.05);if(!G.klonk){G.klonk=1;sag("Kalle","Klonk. Der ist ja aus Blech! Den muss ich erst gegen die Wand laufen lassen.",5)}continue}
+  e.hp--;e.inv=.3;e.kx=Math.cos(a)*240;e.ky=Math.sin(a)*240;S.ton(200,.1,"square",.08,90);
+  if(e.a==="boss"){e.st="ziel";e.t=.9;G.beben=.6;sag("Saugbert 3000",W(["FEHLER. FEHLER.","BÜRSTE IM GETRIEBE.","DAS MELDE ICH DEM WIRT."]),2.5)}
+  if(e.hp<=0){G.puff.push({x:e.x,y:e.y,z:.5});G.pkt+=e.a==="boss"?300:20;if(e.a!=="boss"&&Math.random()<.3)sag("Kalle",W(SPR[e.a]),2)}}
+ for(let y=1;y<BH-1;y++)for(let x=1;x<BW-1;x++)if(G.def.k[y][x]==="F"&&!G.zs.f[x+","+y]){const[a,c]=M(x,y),d=Math.hypot(a-K.x,c-K.y);let da=Math.abs(Math.atan2(c-K.y,a-K.x)-w);if(da>Math.PI)da=2*Math.PI-da;if(d-12>G.reich-14||da>1.25)continue;
+  G.zs.f[x+","+y]=1;G.puff.push({x:a,y:c,z:.5});S.ton(150,.12,"sawtooth",.07,70);const z=Math.random();if(z<.34&&G.wuerde<4)G.zs.d.push({a:"brezel",x:a,y:c});else if(z<.75)G.zs.d.push({a:"bon",x:a,y:c})}}
+function boss(e,dt,ax,ay,d){e.t-=dt;
+ if(e.st==="wart"){if(e.t<0){e.st="ziel";e.t=1.1}}
+ else if(e.st==="ziel"){let z=Math.atan2(ay,ax)-e.w;while(z>Math.PI)z-=2*Math.PI;while(z<-Math.PI)z+=2*Math.PI;e.w+=z*Math.min(1,dt*6);if(e.t<0){e.st="sturm";const v=215+(5-e.hp)*22;e.vx=Math.cos(e.w)*v;e.vy=Math.sin(e.w)*v;S.ton(120,.5,"sawtooth",.07,420)}}
+ else if(e.st==="sturm"){if(geh(e,e.vx*dt,e.vy*dt,true)){e.st="benommen";e.t=2.3;G.beben=1;S.ton(80,.3,"square",.12,40);S.vib(50);if(G.gegner.length<3){G.gegner.push({a:"maus",x:e.x,y:e.y,r:9,hp:1,akt:.5,inv:0,t:.3,vx:0,vy:0});plus("Pfft!",e.x,e.y-20,"#cfcfd8")}}}
+ else if(e.t<0){e.st="ziel";e.t=.9}}
+function hut(x,y){X.fillStyle="#ffcf1f";X.beginPath();X.moveTo(x-8,y+7);X.lineTo(x+8,y+7);X.lineTo(x,y-11);X.fill();kreis(x,y-11,3,"#d8322a")}
+function korken(x,y,r){X.fillStyle="#d9b04a";X.beginPath();for(let i=0;i<20;i++){const a=i*Math.PI/10,q=i%2?r:r*.8;X.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}X.fill();kreis(x,y,r*.55,"#b3261e")}
+function fass(x,y){kreis(x,y,13,"#8a5a2b");X.strokeStyle="#5a3a1c";X.lineWidth=3;X.beginPath();X.arc(x,y,13,0,7);X.stroke();X.lineWidth=2;X.beginPath();X.arc(x,y,7,0,7);X.stroke();kreis(x,y,2,"#3a2412")}
+function kiste(x,y,auf){kasten(x-14,y-12,28,24,3,"#d9a520");kasten(x-14,y-2,28,4,0,"#a87a10");if(!auf)for(let i=0;i<3;i++)for(let j=0;j<2;j++)kreis(x-8+i*8,y-6+j*12,3,"#3d2a12");else{kasten(x-11,y-9,22,6,2,"#3d2a12");kasten(x-11,y+4,22,6,2,"#3d2a12")}}
+function waffe(x,y,l){const p=G.reich>50;kasten(x,y-1.5,l-7,3,1,"#c9a56a");if(p){X.fillStyle="#c0392b";X.beginPath();X.arc(x+l-7,y,8,-Math.PI/2,Math.PI/2);X.fill()}else{kasten(x+l-9,y-5,9,10,3,"#fff");X.fillStyle="#9fd0ff";for(let i=0;i<3;i++)X.fillRect(x+l-1,y-4+i*3.5,3,1.5)}}
+function ding(d){const h=Math.sin(S.t*4)*2;kreis(d.x,d.y+h,15,"#ffffff24");
+ if(d.a==="key")korken(d.x,d.y+h,9);
+ else if(d.a==="brezel"){X.strokeStyle="#b9712a";X.lineWidth=4;X.beginPath();X.arc(d.x-4,d.y+h-1,5,0,7);X.arc(d.x+4,d.y+h-1,5,0,7);X.stroke();X.beginPath();X.arc(d.x,d.y+h+1,9,.3,Math.PI-.3);X.stroke()}
+ else if(d.a==="bon"){kasten(d.x-6,d.y+h-9,12,18,2,"#fff");X.fillStyle="#888";X.fillRect(d.x-4,d.y+h-5,8,1.5);X.fillRect(d.x-4,d.y+h-1,8,1.5);X.fillRect(d.x-4,d.y+h+3,5,1.5)}
+ else if(d.a==="poempel"){kasten(d.x-1.5,d.y+h-14,3,18,1,"#c9a56a");X.fillStyle="#c0392b";X.beginPath();X.arc(d.x,d.y+h+8,9,Math.PI,0);X.fill()}
+ else{const q=1+Math.sin(S.t*6)*.15;kreis(d.x,d.y,22*q,"#ffcf1f44");X.strokeStyle="#e8e8f0";X.lineWidth=4;X.beginPath();X.arc(d.x,d.y-7,6,0,7);X.stroke();kasten(d.x-2,d.y-2,4,15,1,"#e8e8f0");kasten(d.x+2,d.y+6,5,3,1,"#e8e8f0");kasten(d.x+2,d.y+11,4,3,1,"#e8e8f0")}}
+function kalle(K){const x=K.x,y=K.y,g=K.lauf?Math.sin(S.t*14):0;if(K.inv>0&&Math.floor(S.t*14)%2&&G.ph!=="sieg")X.globalAlpha=.4;
+ X.fillStyle="#0005";X.beginPath();X.ellipse(x,y+9,11,4,0,0,7);X.fill();
+ if(G.buerste){X.save();X.translate(x,y-4);const s=G.hau>0?G.hw-1.1+(1-G.hau/.2)*2.2:K.w+.5;X.rotate(s);if(G.hau>0){X.strokeStyle="#fff4";X.lineWidth=7;X.beginPath();X.arc(0,0,G.reich-6,-.9,0);X.stroke()}waffe(6,0,G.hau>0?G.reich-2:22);X.restore()}
+ kasten(x-6,y+1+Math.max(0,g)*-3,5,9,2,"#28406e");kasten(x+1,y+1+Math.max(0,-g)*-3,5,9,2,"#28406e");kasten(x-8,y-13,16,16,6,"#3f9a5a");kreis(x,y-18,8,"#f0c39a");kasten(x-10,y-25,20,4,2,"#6b4423");kasten(x-6,y-32,12,9,3,"#6b4423");
+ const ex=Math.cos(K.w)*2,ey=Math.sin(K.w)*1.5;if(ey>-1){kreis(x-3+ex,y-18+ey,1.3,"#222");kreis(x+3+ex,y-18+ey,1.3,"#222")}
+ if(G.ph==="sieg"){const q=Math.sin(S.t*8)*2;X.strokeStyle="#e8e8f0";X.lineWidth=3;X.beginPath();X.arc(x,y-48+q,5,0,7);X.stroke();kasten(x-1.5,y-44+q,3,10,1,"#e8e8f0")}X.globalAlpha=1}
+function klofrau(x,y){X.fillStyle="#0005";X.beginPath();X.ellipse(x,y+11,12,4,0,0,7);X.fill();kasten(x+11,y-22,3,34,1,"#c9a56a");kasten(x+6,y+8,13,6,3,"#e8e8f0");kasten(x-9,y-10,18,22,6,"#5b8fd6");kasten(x-9,y-2,18,3,0,"#fff");kreis(x,y-16,8,"#f0c39a");X.fillStyle="#d8322a";X.beginPath();X.arc(x,y-18,9,Math.PI,0);X.fill();kreis(x-3,y-15,1.2,"#222");kreis(x+3,y-15,1.2,"#222")}
+function feind(e){const x=e.x,y=e.y;if(e.akt>0){X.globalAlpha=.25+.5*Math.abs(Math.sin(S.t*12))}else if(e.inv>0&&Math.floor(S.t*20)%2)X.globalAlpha=.4;
+ X.fillStyle="#0004";X.beginPath();X.ellipse(x,y+e.r*.8,e.r,e.r*.35,0,0,7);X.fill();
+ if(e.a==="maus"){const h=e.h>0?-Math.sin((1-e.h/.34)*Math.PI)*9:0;for(let i=0;i<7;i++){const a=i*.9+e.p;kreis(x+Math.cos(a)*5,y+h+Math.sin(a)*4,6,i%2?"#9a9aa6":"#b4b4c0")}kreis(x-3,y+h-1,2,"#fff");kreis(x+3,y+h-1,2,"#fff");kreis(x-3,y+h-1,1,"#111");kreis(x+3,y+h-1,1,"#111")}
+ else if(e.a==="krug"){const s=Math.sin(S.t*9)*1.5;kasten(x-9,y-12,17,22,3,"#ffb71f");kasten(x-10+s,y-17,19,8,4,"#fff");X.strokeStyle="#ffe7a0";X.lineWidth=3;X.beginPath();X.arc(x+9,y-1,6,-1.4,1.4);X.stroke();X.strokeStyle="#3a2412";X.lineWidth=2;X.beginPath();X.moveTo(x-7,y-6);X.lineTo(x-2,y-3);X.moveTo(x+6,y-6);X.lineTo(x+1,y-3);X.stroke();kreis(x-4,y-1,1.5,"#3a2412");kreis(x+3,y-1,1.5,"#3a2412");kasten(x-4,y+4,7,2,1,"#3a2412")}
+ else if(e.a==="assel"){X.save();X.translate(x,y);X.rotate(e.w||0);X.strokeStyle="#1a1820";X.lineWidth=1.5;X.beginPath();for(let i=-2;i<=2;i++){const w=Math.sin(S.t*30+i)*2;X.moveTo(i*4,-6);X.lineTo(i*4+w,-11);X.moveTo(i*4,6);X.lineTo(i*4-w,11)}X.stroke();X.fillStyle="#3b3846";X.beginPath();X.ellipse(0,0,11,7,0,0,7);X.fill();X.strokeStyle="#57536a";X.beginPath();for(let i=-1;i<=1;i++){X.moveTo(i*5,-6);X.lineTo(i*5,6)}X.stroke();X.restore()}
+ else{X.save();X.translate(x,y);if(e.st==="benommen")X.rotate(Math.sin(S.t*5)*.15);else X.rotate(e.w);
+  X.strokeStyle="#9fd0ff";X.lineWidth=3;for(const s of[-1,1]){X.save();X.translate(16,s*16);X.rotate(S.t*(e.st==="sturm"?30:8)*s);X.beginPath();for(let i=0;i<3;i++){X.moveTo(0,0);X.lineTo(Math.cos(i*2.1)*9,Math.sin(i*2.1)*9)}X.stroke();X.restore()}
+  kreis(0,0,22,"#2a2d38");kreis(0,0,19,"#e9edf2");kreis(0,0,11,"#c9cfd8");kasten(-20,-3,8,6,2,"#2a2d38");
+  const rot=e.st==="ziel"&&Math.floor(S.t*10)%2||e.st==="sturm";kreis(12,0,5,e.st==="benommen"?"#777":rot?"#ff3b2f":"#35b566");X.restore();
+  if(e.st==="benommen")for(let i=0;i<3;i++){const a=S.t*5+i*2.1;txt("✦",x+Math.cos(a)*20,y-30+Math.sin(a)*6,14,"#ffcf1f")}
+  for(let i=0;i<5;i++)kasten(x-24+i*10,y-40,8,5,2,i<e.hp?"#ff5a4a":"#0006")}
+ X.globalAlpha=1}
+window.__g=()=>G;window.__fest=fest;window.__R=RAUM;
+</script></body></html>
