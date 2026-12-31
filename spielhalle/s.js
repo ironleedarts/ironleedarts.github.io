@@ -25,7 +25,10 @@ const tb=document.getElementById("to"),tz=()=>{tb.style.opacity=ton?1:.4;tb.setA
 tb.onclick=()=>{ton=!ton;tz();try{localStorage.halleTon=ton?"1":"0"}catch(e){}tb.blur()};
 const pz=p=>{if(!an&&p)return;pause=p;Q.classList.toggle("an",p);S.ptr.an=false};document.getElementById("pa").onclick=e=>{e.currentTarget.blur();pz(true)};Q.querySelector("#wt").onclick=()=>pz(false);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pz(true)});
-function los(m){modus=m;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}A.classList.remove("an");E.classList.remove("an");pause=false;for(const k in tasten)delete tasten[k];S.ptr.an=false;S.t=0;an=true;g.neu(m);document.activeElement&&document.activeElement.blur()}
+// iPhone: Ton auch bei Stummschalter, und nach einem Anruf wieder aufwecken
+function wach(){try{if(navigator.audioSession)navigator.audioSession.type="playback";ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){}}
+addEventListener("pointerdown",wach,true);addEventListener("keydown",wach,true);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ac&&ac.state!=="running")ac.resume().catch(()=>{})});
+function los(m){modus=m;wach();A.classList.remove("an");E.classList.remove("an");pause=false;for(const k in tasten)delete tasten[k];S.ptr.an=false;S.t=0;an=true;g.neu(m);document.activeElement&&document.activeElement.blur()}
 function mass(){const d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;c.width=w*d;c.height=h*d;S.s=Math.min(w/390,h/640);S.H=h/S.s;S.ox=(w-390*S.s)/2;S.d=d;S.VW=w/S.s;g&&g.mass&&g.mass()}
 addEventListener("resize",mass);
 const wo=e=>{S.ptr.x=(e.clientX-S.ox)/S.s;S.ptr.y=e.clientY/S.s};
