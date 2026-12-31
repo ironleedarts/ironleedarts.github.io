@@ -6,13 +6,24 @@
 const {X,txt,kasten,kreis}=S;let G={};const W=a=>a[Math.random()*a.length|0];
 const MELDE=["Bleib startbereit!","Gleich geht's los.","Letzte Vorbereitungen …","Daumen schon mal lockern.","Level 1 wird aufgebaut …","Nur noch 1 Minute.","Nicht weggehen!","Der Toast wärmt sich auf.","Verbinde mit anderen Spielern … 0 gefunden.","Gleich. Wirklich.","Anschnallen!","Grafik wird verbessert …","Du stehst auf Platz 1. Von 1.","Es kann jeden Moment losgehen.","Jetzt bloß nicht blinzeln.","Endgegner zieht sich noch um.","Bleib startbereit!","Schwierigkeit wird erhöht …","Nur noch 1 Minute."];
 const TIPP=["Noch nicht! Gleich.","Super Reflexe. Merk dir das für gleich.","Sehr gut, genau so.","Steuerung getestet: funktioniert.","Heb dir die Kraft auf.","Geduld!","Nicht so doll.","Perfekt. Und jetzt warten."];
-const M=[0,4,7,4,0,4,7,4,2,5,9,5,2,5,9,5,-1,2,7,2,-1,2,7,2,0,4,7,12,7,4,0,-99],B=[-12,-5,-12,-5,-10,-3,-10,-3,-13,-5,-13,-5,-12,-5,-12,-12],hz=n=>392*Math.pow(2,n/12);
+const M=[0,0,4,0,7,7,4,-99,0,0,4,0,9,7,-99,-99,5,5,9,5,12,12,9,-99,7,5,4,2,0,-99,0,-99],BA=[0,7,0,7,0,7,0,7,5,0,5,0,7,2,0,7],hz=n=>261.63*Math.pow(2,n/12);
+// Absichtlich daemliche Musik: Tröte, Umtata, Boing, Ente, ab und zu ein schiefer Ton
+function musik(dt){const cd=G.cd>=0,hoch=cd&&G.cd>1.6;G.lei=Math.max(0,(G.lei||0)-dt);
+ if(cd&&!hoch){if(!G.pf){G.pf=1;S.ton(420,1.1,"sawtooth",.07,70);G.lei=3}return}G.pf=0;
+ const tempo=hoch?.115:.2*(1+G.lei*.25),st=(hoch?Math.round((4.6-G.cd)*1.3):0)-G.lei*.7;
+ G.nt-=dt;if(G.nt>0)return;G.nt+=tempo;const i=G.n%32,rd=Math.floor(G.n/32);let a=M[i];
+ if(a>-99){if(i===28&&rd%3===2)a=1;const f=hz(a+12+st);S.ton(f*.9,tempo*.85,"sawtooth",.035,f);S.ton(f*2.01,tempo*.5,"square",.012)}
+ if(i===30&&rd%3===2)S.ton(1400,.5,"sine",.05,300);
+ if(G.n%2===0)S.ton(hz(BA[(G.n>>1)%16]-12+st),.17,"square",.06);else{S.ton(hz(4+st),.06,"triangle",.04);S.ton(hz(7+st),.06,"triangle",.04)}
+ if(i===15)S.ton(160,.28,"sine",.08,640);
+ if(i===7||(i===23&&rd%2)){S.ton(340,.07,"sawtooth",.05,230);setTimeout(()=>S.ton(340,.09,"sawtooth",.05,210),110)}
+ G.n++}
 const zeit=s=>{const m=Math.floor(s/60);return m?m+" Min "+String(Math.floor(s%60)).padStart(2,"0")+" s":Math.floor(s)+" Sekunden"};
 S.start({id:"toast",titel:"Toast Turbo 3000",grund:"#f6c95c",text:"Das schnellste Toastbrot der Welt. Reaktion, Tempo, Nervenkitzel! Mach dich bereit, es geht jeden Moment los.",modi:[{n:"Spiel starten",u:"Halt dich gut fest"}],
 neu(){G={z:0,i:0,mt:5,m:"Bleib startbereit!",bal:0,ziel:.4,tip:0,tt:"",cd:-1,nc:16,n:0,nt:.4,s:0,blick:0,best:S.best("toast")}},
 tipp(){G.tt=W(TIPP);G.tip=1.7;S.ton(520,.07,"sine",.05)},taste(k){if(k===" "||k==="Enter"||k.startsWith("Arrow"))this.tipp()},
 schritt(dt){G.z+=dt;G.tip-=dt;G.blick-=dt;
- G.nt-=dt;if(G.nt<0){G.nt+=.235;const a=M[G.n%M.length];if(a>-99)S.ton(hz(a),.17,"triangle",.05);if(G.n%2===0)S.ton(hz(B[(G.n>>1)%B.length])/2,.2,"sine",.09);G.n++}
+ musik(dt);
  if((G.mt-=dt)<0){G.i=(G.i+1)%MELDE.length;G.m=MELDE[G.i];G.mt=5.5}
  // Ladebalken: kommt nie an
  G.bal+=(G.ziel-G.bal)*dt*.7;if(Math.abs(G.ziel-G.bal)<.012)G.ziel=G.bal>.93?.35+Math.random()*.3:Math.min(.99,G.ziel+.08+Math.random()*.3);
