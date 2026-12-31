@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Tresen-Mikado</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/spielhalle/symbol.png"><link rel="icon" href="/spielhalle/symbol.png"><link rel="stylesheet" href="/spielhalle/s.css"></head><body class="spiel"><canvas id="c" aria-label="Tresen-Mikado"></canvas><script src="/spielhalle/s.js"></script>
+<script>
+"use strict";
+// Tresen-Mikado: Staebchen einzeln aus dem Haufen ziehen, ohne dass etwas wackelt.
+const {X,txt,kasten,kreis}=S;let G={};
+const R=(a,b)=>a+Math.random()*(b-a),W=a=>a[Math.random()*a.length|0],L=170,TR=160;
+const ART={mik:{n:"Mikado",p:20},man:{n:"Mandarin",p:10},bon:{n:"Bonze",p:5},sam:{n:"Samurai",p:3},kul:{n:"Kuli",p:2}};
+const BAND={man:["#2456c9","#f2c21a","#2456c9"],bon:["#1f8a4c","#d8322a","#1f8a4c"],sam:["#d8322a","#f2c21a","#2456c9"],kul:["#d8322a","#2456c9"]};
+const GRUND=["Der Wirt wischt den Tisch!","Kalle muss niesen!","Einer drängelt zum Klo!","Der Dackel will unter den Tisch!","Nebenan wird angestoßen!"];
+const E2=(s,dx=0,dy=0)=>{const c=Math.cos(s.w)*L/2,q=Math.sin(s.w)*L/2;return[s.x+dx-c,s.y+dy-q,s.x+dx+c,s.y+dy+q]};
+function sn(a,b){const o=(x1,y1,x2,y2,x3,y3)=>Math.sign((x2-x1)*(y3-y1)-(y2-y1)*(x3-x1));return o(a[0],a[1],a[2],a[3],b[0],b[1])!==o(a[0],a[1],a[2],a[3],b[2],b[3])&&o(b[0],b[1],b[2],b[3],a[0],a[1])!==o(b[0],b[1],b[2],b[3],a[2],a[3])}
+function abst(s,px,py){const e=E2(s),vx=e[2]-e[0],vy=e[3]-e[1],t=Math.max(0,Math.min(1,((px-e[0])*vx+(py-e[1])*vy)/(L*L)));return Math.hypot(px-e[0]-vx*t,py-e[1]-vy*t)}
+const drueber=s=>G.st.filter(o=>o.z>s.z&&sn(E2(s),E2(o))),drunter=s=>G.st.filter(o=>o.z<s.z&&sn(E2(s),E2(o)));
+function haufen(){const n=G.duo?21:Math.min(12+3*G.runde,24),a=["mik"],nm=Math.round(n*.13),nb=Math.round(n*.15);for(let i=0;i<nm;i++)a.push("man");for(let i=0;i<nb;i++)a.push("bon");while(a.length<n)a.push(a.length%2?"sam":"kul");
+ for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}G.st=[];
+ a.forEach((art,z)=>{let s;for(let v=0;v<40;v++){const r=Math.pow(Math.random(),.7)*54,q=R(0,7);s={art,z,x:Math.cos(q)*r,y:Math.sin(q)*r,w:R(0,Math.PI),wk:0};
+  if(!G.st.some(o=>{let d=Math.abs(o.w-s.w);d=Math.min(d,Math.PI-d);return d<.14&&Math.abs((s.x-o.x)*-Math.sin(o.w)+(s.y-o.y)*Math.cos(o.w))<10}))break}G.st.push(s)});
+ G.n0=n;G.geholt=0;G.zeit=G.zmax=n*5.5+8;G.lim=G.duo?95:Math.max(55,103-8*G.runde);G.zit=G.duo?0:Math.min(5,(G.runde-1)*1.3);G.m=0;G.hand=null}
+const sag=(t,z=2.6)=>{G.msg={t,z}};
+S.start({id:"mikado",titel:"Tresen-Mikado",grund:"#1b130d",text:"Zieh ein Stäbchen mit dem Finger langsam aus dem Haufen. Nimm nur eins, auf dem kein anderes liegt, und zieh es am besten der Länge nach raus. Wird der Balken rot, wackelt es. Und wenn einer an den Tisch rempelt: stillhalten!",
+modi:[{n:"Allein am Tresen",u:"gegen die Sperrstunde"},{n:"Zu zweit",u:"abwechselnd an einem Handy",d:1}],
+neu(m){G={duo:!!m.d,runde:1,pkt:0,pk:[0,0],sp:0,leben:3,m:0,summe:0,hand:null,fx:[],flug:[],sperr:.3,rem:{ph:"ruhe",t:R(7,10)},beben:0,msg:null,tick:0,wechsel:0,aus:0,dran:0};haufen();if(G.duo){G.dran=1.3;G.sperr=1.3}},
+tipp(x,y){if(G.sperr>0||G.hand||G.wechsel>0||G.aus>0)return;const px=x-195,py=y-G.cy,b=greif(px,py);
+ if(!b)return;G.hand={s:b,ax:px,ay:py,lx:px,ly:py,dx:0,dy:0,v:0,B:drunter(b),D:drueber(b)};S.ton(520,.04,"sine",.05)},
+schritt(dt){
+ G.fx=G.fx.filter(f=>(f.z-=dt)>0);G.flug=G.flug.filter(f=>(f.t+=dt/.45)<1);for(const s of G.st)s.wk=Math.max(0,s.wk-dt);G.beben=Math.max(0,G.beben-dt*2);G.sperr-=dt;G.dran-=dt;if(G.msg&&(G.msg.z-=dt)<0)G.msg=null;
+ if(G.aus>0){if((G.aus-=dt)<=0)schluss();return}
+ if(G.wechsel>0){if((G.wechsel-=dt)<=0){G.runde++;G.leben=Math.min(3,G.leben+1);haufen();sag("Runde "+G.runde+". Die Hand wird nicht ruhiger.",3)}return}
+ // Rempler
+ const r=G.rem;r.t-=dt;if(r.t<0){if(r.ph==="ruhe"){r.ph="warn";r.t=.95;r.g=W(GRUND);S.folge([880,880],"square",.05)}else if(r.ph==="warn"){r.ph="stoss";r.t=.55;G.beben=1;S.ton(90,.35,"sawtooth",.12,45);S.vib(60)}else{r.ph="ruhe";r.t=G.duo?R(8,13):R(Math.max(4,9-G.runde),Math.max(7,13-G.runde))}}
+ if(!G.duo&&(G.zeit-=dt)<=0){G.zeit=0;G.hand=null;G.grund="zeit";G.aus=.6;S.ton(196,.5,"sawtooth",.09,98);return}
+ const h=G.hand;if(!h){G.m=Math.max(0,G.m-1.5*dt);return}
+ if(!S.ptr.an){G.hand=null;return}
+ const px=S.ptr.x-195,py=S.ptr.y-G.cy,s=h.s,c=Math.cos(s.w),q=Math.sin(s.w);
+ if(dt>0){const vx=(px-h.lx)/dt,vy=(py-h.ly)/dt,eff=Math.abs(-vx*q+vy*c)+.4*Math.abs(vx*c+vy*q);h.v+=(eff-h.v)*Math.min(1,dt*14)}h.lx=px;h.ly=py;
+ h.dx=px-h.ax;h.dy=py-h.ay;const weit=Math.hypot(h.dx,h.dy);
+ if(h.D.length){if(weit>8)wackel(h.D,"Da lag noch einer drauf.");return}
+ const drin=h.B.some(o=>sn(E2(s,h.dx,h.dy),E2(o)));
+ if(!drin){if(weit>10)hol(s,h);return}
+ const e=h.v/(r.ph==="stoss"?14:G.lim)-1;
+ if(e>0){G.m+=(.8+1.5*Math.min(e,2))*dt;if((G.tick-=dt)<0){G.tick=.09;S.ton(300+G.m*700,.03,"square",.04)}}else G.m=Math.max(0,G.m-.45*dt);
+ if(G.m>=1){let n=h.B[0],nd=1e9;for(const o of h.B){const d=Math.hypot(o.x-s.x-h.dx,o.y-s.y-h.dy);if(d<nd){nd=d;n=o}}wackel([n],r.ph==="stoss"?"Beim Rempler bewegt. Pech.":W(["Gewackelt! Das hat jeder gesehen.","Zitterhand.","Der Haufen lebt.","Zu hastig."]))}},
+bild(){const H=S.H,cy=G.cy=Math.max(306,Math.min(H*.45,H-340));if(!G.st){return}
+ const b=G.beben,r=G.rem;X.save();X.translate(195+(b?Math.sin(S.t*75)*6*b:0),cy+(b?Math.cos(S.t*63)*4*b:0));
+ kreis(0,6,TR+14,"#0006");kreis(0,0,TR+12,r.ph==="stoss"?"#b3261e":r.ph==="warn"&&Math.floor(S.t*8)%2?"#e08a1e":"#4a2c14");kreis(0,0,TR+4,"#8a5a2b");
+ X.strokeStyle="#7a4e24";X.lineWidth=2;for(let i=0;i<7;i++){X.beginPath();X.ellipse(-30+i*9,10-i*4,TR-12-i*22>0?TR-12-i*22:4,(TR-30-i*20>0?TR-30-i*20:3),.3,0,7);X.stroke()}
+ kasten(-128,96,44,44,7,"#f4e7c6");kasten(-124,100,36,36,5,"#b3261e");kreis(-106,118,15,"#fff8");kreis(-106,118,12,"#e8a21a");kreis(-106+(b?Math.sin(S.t*40)*3:0),118,9,"#fff3d0");
+ const h=G.hand;for(const s of G.st){if(h&&h.s===s)continue;X.save();X.translate(s.x,s.y);X.rotate(s.w+(s.wk>0?Math.sin(S.t*42)*.07*s.wk:0));schatten(2,3);stab(s.art,L,s.wk>0);X.restore()}
+ if(h){const s=h.s,z=G.zit*Math.sin(S.t*31)+(h.D.length?0:G.m*2*Math.sin(S.t*55));X.save();X.translate(s.x+h.dx-Math.sin(s.w)*z,s.y+h.dy+Math.cos(s.w)*z);X.rotate(s.w);schatten(5,8);stab(s.art,L);X.restore()}
+ for(const f of G.flug){const e=f.t*f.t;X.save();X.translate(f.x+(0-f.x)*e,f.y+(H-34-cy-f.y)*e);X.rotate(f.w);X.scale(1-e*.7,1-e*.7);X.globalAlpha=1-e*.6;stab(f.art,L);X.restore()}
+ for(const f of G.fx){X.globalAlpha=Math.min(1,f.z*2);txt(f.t,Math.max(-120,Math.min(120,f.x)),f.y-(1.2-f.z)*30,17,f.f,{r:5});X.globalAlpha=1}
+ X.restore();
+ // Anzeige oben
+ if(G.duo){for(let i=0;i<2;i++){const an=G.sp===i;kasten(i?205:15,68,170,30,10,an?"#ffcf1f":"#0006");txt("Spieler "+(i+1)+": "+G.pk[i],(i?205:15)+85,84,15,an?"#2a1a0e":"#f4e7c6")}}
+ else{for(let i=0;i<3;i++){kreis(26+i*22,80,8,i<G.leben?"#f4e7c6":"#fff2");if(i<G.leben)kreis(26+i*22,80,5,"#b3261e")}txt("Wackler frei",16,97,11,"#f4e7c6",{a:"left"});
+  txt(String(G.pkt),195,82,26,"#ffcf1f",{b:1,r:4});const z=Math.ceil(G.zeit);txt(Math.floor(z/60)+":"+String(z%60).padStart(2,"0"),374,80,20,z<=10&&Math.floor(S.t*4)%2?"#ff5a4a":"#fff",{a:"right",r:3});txt("bis Sperrstunde",374,97,11,"#f4e7c6",{a:"right"})}
+ ["mik","man","bon","sam","kul"].forEach((a,i)=>{X.save();X.translate(16+i*74+27,120);X.scale(.55,.55);stab(a,96);X.restore();txt(String(ART[a].p),16+i*74+58,121,12,"#f4e7c6",{a:"left"})});
+ // Wackel-Balken und Meldungen
+ const my=cy+TR+24,m=Math.min(1,G.m);kasten(45,my,300,12,6,"#0009");if(m>0)kasten(45,my,Math.max(12,300*m),12,6,m<.5?"#35b566":m<.8?"#f2c21a":"#e2402f");
+ if(r.ph==="stoss")txt("STILLHALTEN!",195,my+34,22,Math.floor(S.t*10)%2?"#ff5a4a":"#fff",{b:1,r:4});
+ else if(r.ph==="warn"){txt("Achtung!",195,my+30,18,"#ffb21f",{b:1,r:4});txt(r.g,195,my+52,14,"#fff",{r:3})}
+ else if(G.msg)txt(G.msg.t,195,my+34,15,"#fff",{r:3});
+ else txt("Wackel-Gefahr",195,my+28,12,"#f4e7c699");
+ txt((G.duo?"":"Runde "+G.runde+"  ·  ")+G.geholt+" von "+G.n0+" geholt",195,H-26,13,"#f4e7c6",{r:3});
+ if(G.dran>0){X.globalAlpha=Math.min(1,G.dran*2);kasten(55,cy-34,280,68,16,"#0b0a10e6");txt("Spieler "+(G.sp+1)+" ist dran",195,cy,24,"#ffcf1f",{b:1});X.globalAlpha=1}
+ if(G.wechsel>0){kasten(55,cy-40,280,80,16,"#0b0a10e6");txt("Tisch leer!",195,cy-14,24,"#ffcf1f",{b:1});txt("+"+G.bonus+" für die Restzeit",195,cy+18,15,"#fff")}
+}});
+function greif(px,py){const k=G.st.map(s=>[abst(s,px,py),s]).filter(a=>a[0]<22);if(!k.length)return null;const m=Math.min(...k.map(a=>a[0]));return k.filter(a=>a[0]<=m+7).sort((a,b)=>b[1].z-a[1].z)[0][1]}
+function schatten(x,y){X.fillStyle="#0000003a";X.fillRect(-L/2+4+x*.2,-3+y,L-8,6)}
+function stab(art,len,rot){const h=len/2;X.fillStyle=rot?"#ff3b2f":"#2a1a0e";X.beginPath();X.moveTo(-h-1,0);X.lineTo(-h+9,-4.3);X.lineTo(h-9,-4.3);X.lineTo(h+1,0);X.lineTo(h-9,4.3);X.lineTo(-h+9,4.3);X.fill();
+ X.fillStyle="#efdcaa";X.beginPath();X.moveTo(-h+1.5,0);X.lineTo(-h+10,-3);X.lineTo(h-10,-3);X.lineTo(h-1.5,0);X.lineTo(h-10,3);X.lineTo(-h+10,3);X.fill();
+ if(art==="mik"){X.fillStyle="#2456c9";for(let x=-h+13;x<h-19;x+=9){X.beginPath();X.moveTo(x,3);X.lineTo(x+4,3);X.lineTo(x+8,-3);X.lineTo(x+4,-3);X.fill()}}
+ else{BAND[art].forEach((c,i)=>{X.fillStyle=c;X.fillRect(-h+13+i*10,-3,7,6);X.fillRect(h-20-i*10,-3,7,6)});if(art==="man"){X.fillStyle="#2456c9";X.fillRect(-8,-3,16,6)}}
+ X.fillStyle="#ffffff55";X.fillRect(-h+10,-3,len-20,1.3)}
+function wackel(liste,t){G.hand=null;G.m=0;for(const o of [...liste].sort((a,b)=>b.z-a.z).slice(0,3))o.wk=.9;G.beben=Math.max(G.beben,.35);S.ton(140,.3,"sawtooth",.1,70);S.vib(80);sag(t,2.4);
+ if(G.duo){G.sp^=1;G.sperr=1.6;G.dran=1.6}else{G.sperr=.7;if(--G.leben<=0){G.grund="wackel";G.aus=1.1}}}
+function hol(s,h){const a=ART[s.art];G.st=G.st.filter(o=>o!==s);G.hand=null;G.m=0;G.geholt++;G.summe++;if(G.duo)G.pk[G.sp]+=a.p;else G.pkt+=a.p;
+ G.flug.push({art:s.art,w:s.w,x:s.x+h.dx,y:s.y+h.dy,t:0});G.fx.push({t:"+"+a.p+" "+a.n,x:s.x+h.dx,y:s.y+h.dy-16,f:a.p>=10?"#ffcf1f":"#fff",z:1.2});
+ if(a.p>=10)S.folge(a.p===20?[523,659,784,1047,1319]:[523,659,784]);else S.ton(660+a.p*60,.09,"triangle",.08);
+ if(s.art==="mik")sag("Der Mikado! Kalle verneigt sich.",3);
+ if(!G.st.length){if(G.duo){G.aus=1}else{G.bonus=Math.ceil(G.zeit);G.pkt+=G.bonus;G.wechsel=2;S.folge([523,659,784,1047])}}}
+function schluss(){if(G.duo){const[a,b]=G.pk;S.ende({key:"mikado2",titel:a===b?"Unentschieden!":"Spieler "+(a>b?1:2)+" gewinnt!",p:Math.max(a,b),einheit:"Punkte",text:`Endstand ${a} zu ${b}. Der Verlierer zahlt die nächste Runde.`,warte:300});return}
+ S.ende({titel:G.grund==="zeit"?"Sperrstunde!":"Zu viel gewackelt",p:G.pkt,einheit:"Punkte",text:(G.grund==="zeit"?"Der Wirt räumt den Tisch ab. ":"Drei Wackler, und der Wirt nimmt dir die Stäbchen weg. ")+`Du hast ${G.summe} Stäbchen geholt und bist bis Runde ${G.runde} gekommen.`,warte:300})}
+window.__g=()=>G;window.__greif=greif;window.__frei=s=>!drueber(s).length;window.__drunter=drunter;window.__E2=E2;window.__sn=sn;
+</script></body></html>
