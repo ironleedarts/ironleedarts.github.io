@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Checkout-Blitz</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/spielhalle/symbol.png"><link rel="icon" href="/spielhalle/symbol.png"><link rel="stylesheet" href="/spielhalle/s.css"></head><body class="spiel"><canvas id="c" aria-label="Checkout-Blitz"></canvas><script src="/spielhalle/s.js"></script>
+<style>#wahl{position:fixed;z-index:2;left:50%;transform:translateX(-50%);display:none;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}#wahl.an{display:grid}#wahl button{border-radius:14px;background:#f4e7c6;color:#2a1a0e;font-weight:700;min-height:60px;padding:4px 6px;line-height:1.15}#wahl button.r{background:#35b566;color:#fff}#wahl button.f{background:#d8322a;color:#fff}#wahl button:disabled{opacity:1;cursor:default}#wahl button.x{opacity:.35}</style><div id="wahl"></div>
+<script>
+"use strict";
+const {X,txt,kasten,kreis}=S;let G={};const WA=document.getElementById("wahl"),ZA=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const w=s=>s==="Bull"?50:s==="25"?25:s[0]==="T"?3*s.slice(1):s[0]==="D"?2*s.slice(1):+s,dop=s=>s==="Bull"||s[0]==="D";
+// bester Weg: wenige Darts, dann uebliche Doppel und hohe Triples
+const DP=["D20","D16","D18","D12","D10","D8","D14","D6","D4","D17","D19","D15","D13","D11","D2","D9","D7","D5","D3","D1","Bull"],AL=[...[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1].map(n=>"T"+n),"Bull","25",...[20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1].map(n=>""+n)];
+function weg(r){const d1=DP.filter(d=>w(d)===r);if(d1.length)return[d1[0]];let b=null,bp=1e9;const pd=d=>DP.indexOf(d)*3,pa=a=>a==="Bull"?26:a==="25"?22:a[0]==="T"?20-a.slice(1)+2:4;
+ for(const a of AL)for(const d of DP)if(w(a)+w(d)===r){const p=pa(a)+pd(d);if(p<bp){bp=p;b=[a,d]}}if(b)return b;
+ for(const a of AL){if(w(a)<30&&r>120)continue;for(const c of AL){const x=r-w(a)-w(c);if(x<2||x>50)continue;for(const d of DP)if(w(d)===x){const p=pa(a)+pa(c)*1.1+pd(d);if(p<bp){bp=p;b=w(a)>=w(c)?[a,c,d]:[c,a,d]}}}}return b}
+const MOEG=[];for(let r=2;r<=170;r++)if(weg(r))MOEG.push(r);
+const guelt=(p,r)=>p.length<=3&&dop(p[p.length-1])&&p.reduce((s,x)=>s+w(x),0)===r;
+const R=(a,b)=>a+Math.random()*(b-a),W=a=>a[Math.random()*a.length|0];
+function falsch(p,r){const out=new Set,k=x=>x.join(" ");for(let i=0;i<300&&out.size<3;i++){const q=[...p],j=Math.random()*q.length|0,s=q[j];let n=s;if(s==="Bull"||s==="25")n=j===q.length-1?W(["D20","D16","D18"]):W(["T20","T19","25"]);else{const z=+s.replace(/\D/g,""),t=/\D/.test(s)?s[0]:"",m=Math.max(1,Math.min(20,z+W([-3,-2,-1,1,2,3])));n=t+m;if(j<q.length-1&&Math.random()<.25)n=(t==="T"?"":"T")+z}q[j]=n;if(guelt(q,r)||k(q)===k(p)||[...out].some(o=>o===k(q)))continue;out.add(k(q))}return[...out].map(o=>o.split(" "))}
+function neueZahl(){const s=G.nr++,mx=s<4?40:s<9?100:170,mn=s<4?2:s<9?41:s<14?61:81;let r;do r=W(MOEG.filter(x=>x>=mn&&x<=mx&&(mx!==40||x%2===0)));while(r===G.rest);G.rest=r;G.weg=weg(r);G.wurf=[];G.ph="frage";G.erg="";
+ const n=G.weg.length,f=Math.max(.6,1-s*.018);G.zeit=G.zmax=(G.pro?[6,9,12][n-1]:[3.4,5,6.5][n-1])*f;
+ if(!G.pro){const o=[G.weg,...falsch(G.weg,r)].sort(()=>Math.random()-.5);WA.innerHTML="";for(const p of o){const b=document.createElement("button");b.textContent=p.join(" · ");b.onclick=()=>G.ph==="frage"&&!S.pause&&antwort(guelt(p,r),b);b.p=p;WA.append(b)}WA.classList.add("an");mass()}}
+function antwort(ok,b,grund){const s=G.zeit;G.ph="zeig";G.zt=ok?.75:2.6;for(const k of WA.children){k.disabled=true;k.classList.add(guelt(k.p,G.rest)?"r":k===b?"f":"x")}
+ if(ok){G.ser++;G.ok++;const p=Math.round((10*G.weg.length+s*8)*Math.min(5,1+Math.floor(G.ser/3)));G.pkt+=p;G.erg="+"+p;G.ef="#7df0a6";S.folge(G.weg.length>2?[659,880,1175]:[659,988])}
+ else{G.ser=0;G.leben--;G.erg=grund||"Falsch";G.ef="#ff9c8f";S.ton(140,.3,"sawtooth",.1,70);S.vib(70)}}
+S.start({id:"checkout",titel:"Checkout-Blitz",grund:"#08261a",text:"Eine Restzahl, wenig Zeit: Finde den Weg zum Finish. Der letzte Dart muss ein Doppel oder das Bull sein. Drei Fehler sind erlaubt.",
+modi:[{n:"Blitz",u:"Aus vier Wegen den richtigen tippen",k:"checkout"},{n:"Profi",u:"Den Weg selbst auf die Scheibe tippen",k:"checkoutPro",pro:1}],
+mass(){mass()},
+neu(m){G={pro:!!m.pro,key:m.k,nr:0,pkt:0,leben:3,ser:0,ok:0,rest:0};WA.classList.remove("an");neueZahl()},
+tipp(x,y){if(!G.pro||G.ph!=="frage")return;const p=scheibe(),d=Math.hypot(x-p.x,y-p.y)/p.r;if(d>1.06)return;let s;if(d<.09)s="Bull";else if(d<.19)s="25";else{const z=""+ZA[Math.round((Math.atan2(y-p.y,x-p.x)+Math.PI/2)/(Math.PI/10)+20)%20];s=d>.8?"D"+z:d>.42&&d<.58?"T"+z:z}
+ G.wurf.push({s,x,y});S.ton(200,.06,"triangle",.14,90);const l=G.wurf.map(a=>a.s),re=G.rest-l.reduce((a,b)=>a+w(b),0);if(re===0)antwort(dop(s),null,"Letzter Dart: kein Doppel");else if(re<2)antwort(false,null,"Überworfen");else if(l.length===3)antwort(false,null,"Noch "+re+" Rest")},
+taste(k){if(!G.pro&&G.ph==="frage"&&k>="1"&&k<="4"){const b=WA.children[k-1];b&&b.click()}},
+schritt(dt){if(G.ph==="frage"){const v=G.zeit;G.zeit-=dt;if(v>1.5&&G.zeit<=1.5)S.ton(700,.05,"square",.04);if(G.zeit<=0){G.zeit=0;antwort(false,null,"Zeit um")}}
+ else if(G.ph==="zeig"){G.zt-=dt;if(G.zt<0){if(G.leben<=0){G.ph="aus";WA.classList.remove("an");S.ende({titel:"Game Over",key:G.key,p:G.pkt,einheit:"Punkte im Modus "+(G.pro?"Profi":"Blitz"),text:`${G.ok} Finishes gefunden. ${G.rest} geht mit ${G.weg.join(", ")}.`,warte:100})}else neueZahl()}}},
+bild(){const H=S.H,sw=(S.VW-390)/2,p=scheibe();const g=X.createRadialGradient(195,p.y,40,195,p.y,420);g.addColorStop(0,"#17603f");g.addColorStop(1,"#08261a");X.fillStyle=g;X.fillRect(-sw,0,S.VW,H);
+ brett(p);if(!G.rest)return;
+ for(const a of G.wurf)dart(a.x,a.y);if(G.ph==="zeig"&&!(G.pro&&G.erg[0]==="+"))G.weg.forEach((s,i)=>{const q=ort(s,p);kreis(q.x,q.y,11,"#fff");txt(i+1,q.x,q.y+1,14,"#1c7a45")});
+ txt(G.pkt.toLocaleString("de-DE"),195,34,22,"#ffcf1f",{b:1,r:5});if(G.ser>2)txt("Serie "+G.ser+" · ×"+Math.min(5,1+Math.floor(G.ser/3)),195,58,14,"#fff",{r:4});
+ for(let i=0;i<3;i++){X.globalAlpha=i<G.leben?1:.22;dart(38+i*24,104,.8);X.globalAlpha=1}
+ const ry=G.pro?112:116;txt(G.rest,195,ry,64,"#fff",{b:1,r:9});if(G.pro){const re=G.rest-G.wurf.reduce((a,b)=>a+w(b.s),0);txt(G.wurf.length?G.wurf.map(a=>a.s).join(" · ")+(G.ph==="frage"?"  noch "+re:""):"Tipp den Weg auf die Scheibe",195,p.y+p.r*1.18+26,17,"#fff",{r:4})}
+ const f=Math.max(0,G.zeit/G.zmax),by=ry+46;kasten(45,by,300,12,6,"#0009");kasten(45,by,Math.max(12,300*f),12,6,f<.3?"#ff5a4a":"#ffcf1f");
+ if(G.ph==="zeig"){const y=p.y;txt(G.erg,195,y-8,G.erg.length>12?22:34,G.ef,{b:1,r:8});if(G.erg[0]!=="+")txt(G.weg.join(" · "),195,y+26,20,"#fff",{r:6})}}});
+function scheibe(){const H=S.H;if(G.pro){const r=Math.min(158,(H-275)/2.36);return{x:195,y:178+r*1.18+(H-178-r*2.36-50)/2,r}}const r=Math.max(60,Math.min(140,(H-190-190)/2.4));return{x:195,y:186+(H-186-170)/2,r}}
+function mass(){const u=S.s;WA.style.width=390*u+"px";WA.style.bottom=18*u+"px";for(const b of WA.children){b.style.fontSize=17*u+"px";b.style.minHeight=Math.max(44,60*u)+"px"}}
+function ort(s,p){if(s==="Bull")return{x:p.x,y:p.y};if(s==="25")return{x:p.x+p.r*.14,y:p.y};const z=+s.replace(/\D/g,""),a=ZA.indexOf(z)*Math.PI/10-Math.PI/2,d=s[0]==="D"?.9:s[0]==="T"?.5:.69;return{x:p.x+Math.cos(a)*d*p.r,y:p.y+Math.sin(a)*d*p.r}}
+function brett(p){kreis(p.x,p.y,p.r*1.18,"#101010");const ring=(i,a,b,f)=>{const m=i*Math.PI/10-Math.PI/2,h=Math.PI/20;X.fillStyle=f;X.beginPath();X.arc(p.x,p.y,p.r*b,m-h,m+h);X.arc(p.x,p.y,p.r*a,m+h,m-h,true);X.fill()};for(let i=0;i<20;i++){const e=i%2===0;ring(i,.19,1,e?"#191919":"#f0dfb8");ring(i,.42,.58,e?"#c62f27":"#1c8a4d");ring(i,.8,1,e?"#c62f27":"#1c8a4d");const a=i*Math.PI/10-Math.PI/2;txt(ZA[i],p.x+Math.cos(a)*p.r*1.09,p.y+Math.sin(a)*p.r*1.09,p.r*.11,"#fff")}kreis(p.x,p.y,p.r*.19,"#1c8a4d");kreis(p.x,p.y,p.r*.09,"#c62f27")}
+function dart(x,y,s=1){X.save();X.translate(x,y);X.scale(s,s);X.rotate(-.6);kasten(-1,-3,2,8,1,"#ddd");kasten(-3,-24,6,22,2,"#c9ccd6");X.fillStyle="#ffcf1f";X.beginPath();X.moveTo(0,-26);X.lineTo(-8,-40);X.lineTo(0,-36);X.lineTo(8,-40);X.fill();X.restore()}
+window.__g=()=>G;window.__weg=weg;window.__M=MOEG;window.__gu=guelt;window.__fa=falsch;window.__ort=s=>ort(s,scheibe());
+</script></body></html>

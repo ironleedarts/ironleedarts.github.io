@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Bierdeckel-Schnipsen</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#14100c"><link rel="apple-touch-icon" href="/spielhalle/symbol.png"><link rel="icon" href="/spielhalle/symbol.png"><link rel="stylesheet" href="/spielhalle/s.css"></head><body class="spiel"><canvas id="c" aria-label="Bierdeckel-Schnipsen"></canvas><script src="/spielhalle/s.js"></script>
+<script>
+"use strict";
+const {X,txt,kasten,kreis}=S;let G={};const R=(a,b)=>a+Math.random()*(b-a),W=a=>a[Math.random()*a.length|0];
+const F=["#f4e7c6","#efdcb0","#f8efd8","#ead3a2"],RF=["#b3261e","#1c7a45","#c98a12","#2b4f8a"];
+function runde(){const r=++G.r;G.ph="kraft";G.pt=R(0,6);G.zo=r<3?.62:R(.3,.8);G.zw=Math.max(.075,.15-r*.005);G.sp=Math.min(4.6,1.9+r*.15);G.dunkel=r>=8&&Math.random()<.45;G.stoss=r>=5&&Math.random()<.4;G.w=0}
+const nad=()=>.5+.5*Math.sin(G.pt);
+S.start({id:"deckel",titel:"Bierdeckel-Schnipsen",grund:"#2a1a0e",text:"Der Stapel liegt über der Tischkante. Erster Tipp: schnipsen, wenn der Zeiger im Grünen ist. Zweiter Tipp: fangen, wenn der Ring die Hand berührt. Jeder gute Fang macht den Stapel höher.",
+modi:[{n:"Schnipsen"}],
+neu(){G={r:0,n:3,leben:3,pkt:0,hoch:0,fl:[],ser:0,fx:[],msg:"",mt:0};runde()},
+tipp(){los()},taste(k){if(k===" "||k==="Enter")los()},
+schritt(dt){G.mt-=dt;for(const f of G.fl){f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.w+=f.vw*dt}G.fl=G.fl.filter(f=>f.y<S.H+60);
+ if(G.ph==="kraft"){G.pt+=dt*G.sp*(G.stoss?1+.7*Math.sin(S.t*2.3):1)}
+ else if(G.ph==="flug"){G.f+=dt;if(G.f>G.tc+.2)fang(9)}
+ else if(G.ph==="gut"||G.ph==="weg"){G.w-=dt;if(G.w<0){if(G.leben<=0){G.ph="aus";S.ende({titel:"Alles auf dem Boden",p:G.hoch,einheit:G.hoch===1?"Deckel im höchsten Fang":"Deckel im höchsten Fang",text:`${G.pkt} Deckel insgesamt gefangen, ${G.r} Runden. Der Wirt holt den Besen.`,warte:300})}else runde()}}},
+bild(){const H=S.H,ty=H*.68,sw=(S.VW-390)/2;
+ // Kneipe
+ kasten(-sw,0,S.VW,ty,0,"#4a2f1b");for(let x=-sw;x<390+sw;x+=52)kasten(x,0,3,ty,0,"#3d2615");kasten(-sw,ty*.36,S.VW,9,0,"#2a1a0e");
+ for(let i=0,x=-sw+18;x<390+sw-10;x+=31,i++){const c=["#2f6b3f","#8a3b22","#c98a12","#5a6a72"][i%4];kasten(x,ty*.36-44,14,44,4,c);kasten(x+4,ty*.36-60,6,18,2,c)}
+ const lx=195+Math.sin(S.t*.9)*6;X.fillStyle="#1a100a";X.fillRect(lx-1.5,0,3,86);X.beginPath();X.moveTo(lx-34,106);X.lineTo(lx+34,106);X.lineTo(lx+12,82);X.lineTo(lx-12,82);X.fill();const g=X.createRadialGradient(lx,112,8,lx,150,250);g.addColorStop(0,"#ffe6a055");g.addColorStop(1,"#ffe6a000");X.fillStyle=g;X.fillRect(-sw,60,S.VW,ty);
+ // Tisch
+ kasten(-sw,ty,S.VW,H-ty,0,"#1f130a");kasten(-sw,ty,sw+214,22,0,"#a4672f");kasten(-sw,ty,sw+214,5,0,"#c5823f");kasten(-sw,ty+22,sw+206,H,0,"#6b3f1c");
+ // Glas
+ kasten(46,ty-66,44,66,6,"#ffb71fcc");kasten(43,ty-76,50,16,8,"#fff");X.strokeStyle="#ffe7a0";X.lineWidth=7;X.beginPath();X.arc(93,ty-34,15,-1.4,1.4);X.stroke();
+ for(const f of G.fl||[]){X.save();X.translate(f.x,f.y);X.rotate(f.w);deckel(0,0,f.i);X.restore()}
+ const n=G.n||3,cx=218,fy=ty-3,hy=ty-118;
+ if(!G.ph||G.ph==="kraft"){for(let i=0;i<n;i++)deckel(cx,fy-3-i*5,i);const z=G.ph?0:0;hand(cx+34,ty+34+z,-.5,0)}
+ else if(G.ph==="flug"){const p=G.f/G.tc,y=fy+(hy-fy)*p-4*G.h*p*(1-p);hand(cx+72,hy+4,0,0);X.save();X.translate(cx+20*p,y);X.rotate(p*Math.PI);for(let i=0;i<n;i++)deckel(0,(n/2-i)*5,i);X.restore();const r=16+Math.max(0,1-p)*120;if(p>.35){X.strokeStyle=Math.abs(G.f-G.tc)<.06?"#5bd68a":"#fff";X.lineWidth=5;X.beginPath();X.arc(cx+20,hy,r+12,0,7);X.stroke();X.strokeStyle="#ffcf1f";X.lineWidth=3;X.setLineDash([7,6]);X.beginPath();X.arc(cx+20,hy,28,0,7);X.stroke();X.setLineDash([])}}
+ else if(G.ph==="gut"){for(let i=0;i<G.gef;i++)deckel(cx+20,hy+(G.gef/2-i)*5,i);hand(cx+72,hy+4,0,1,G.gef*2.5)}
+ else hand(cx+72,hy+30,.3,0);
+ if(G.dunkel&&G.ph==="flug"&&Math.sin(S.t*23)>-.2){X.fillStyle="#000b";X.fillRect(-sw,0,S.VW,H)}
+ if(G.ph==="kraft"){const x=338,y0=ty-250,h=190;kasten(x-15,y0-8,30,h+16,12,"#0009");kasten(x-9,y0,18,h,6,"#b3261e");const zy=v=>y0+h*(1-v);const z=(w,f)=>{const a=Math.min(1,G.zo+w),b=Math.max(0,G.zo-w);kasten(x-9,zy(a),18,zy(b)-zy(a),3,f)};z(G.zw*1.9,"#ffcf1f");z(G.zw,"#35b566");const ny=zy(nad());X.fillStyle="#fff";X.beginPath();X.moveTo(x-12,ny);X.lineTo(x-30,ny-10);X.lineTo(x-30,ny+10);X.fill();kasten(x-13,ny-2,26,4,2,"#fff");txt("Schnips!",x-6,y0-24,14,"#fff",{r:4})}
+ if(G.ph){txt(n+" Deckel",195,34,20,"#fff",{b:1,r:5});txt("Höchster Fang: "+G.hoch,195,60,15,"#ffcf1f",{r:4});for(let i=0;i<3;i++){X.globalAlpha=i<G.leben?1:.25;kreis(30+i*24,92,10,"#f4e7c6");kreis(30+i*24,92,6,"#b3261e");X.globalAlpha=1}if(G.stoss&&G.ph==="kraft")txt("Der Kellner rempelt!",195,150,17,"#ff9c8f",{r:4});if(G.dunkel&&G.ph==="kraft")txt("Das Licht flackert …",195,G.stoss?172:150,17,"#ffe6a0",{r:4});if(G.mt>0){X.globalAlpha=Math.min(1,G.mt*3);txt(G.msg,195,ty*.5,30,G.mf,{b:1,r:7});if(G.ms)txt(G.ms,195,ty*.5+32,16,"#fff",{r:4});X.globalAlpha=1}}
+}});
+function los(){if(G.ph==="kraft"){const e=Math.abs(nad()-G.zo);G.q=e<G.zw?1.15:e<G.zw*1.9?.85:.6;G.ph="flug";G.f=0;const h=G.r<3?1:R(.8,1.35);G.h=Math.min(S.H*.3,150*h);G.tc=.95*Math.sqrt(h)*(G.q<.7?.8:1);S.ton(220,.12,"triangle",.12,520);if(G.q>1)S.ton(880,.08,"sine",.06);if(G.q<.7)sag("Verzogen!","Jetzt schnell sein","#ff9c8f",.6)}
+ else if(G.ph==="flug"&&G.f>G.tc*.5)fang(Math.abs(G.f-G.tc))}
+function sag(m,s,f,t=1.1){G.msg=m;G.ms=s;G.mf=f;G.mt=t}
+function fallen(k,y){for(let i=0;i<k;i++)G.fl.push({x:238+R(-10,10),y:y+R(-20,20),vx:R(-190,190),vy:R(-260,-40),w:R(0,6),vw:R(-9,9),i})}
+function fang(d){const f=Math.max(.55,1-G.r*.018)*G.q,n=G.n,hy=S.H*.68-118;let v=d<.05*f?0:d<.105*f?Math.ceil(n*.12):d<.165*f?Math.ceil(n*.4):n;const g=n-v;
+ if(g<=0){G.leben--;G.ser=0;G.ph="weg";G.w=1.3;fallen(n,hy);S.ton(110,.3,"sawtooth",.1,60);S.vib(70);sag("Daneben!",d>1?"Zu spät":"","#ff9c8f");return}
+ G.gef=g;G.pkt+=g;G.hoch=Math.max(G.hoch,g);G.ph="gut";G.w=1.05;fallen(v,hy);
+ if(v===0){G.ser++;G.n+=2;S.folge([523,784,1047]);sag(G.ser>2?G.ser+"× perfekt!":"Perfekt!","Zwei Deckel dazu","#7df0a6")}else if(v<n*.3){G.ser=0;G.n+=1;S.folge([440,660]);sag("Gefangen!",v+(v===1?" Deckel":" Deckel")+" verloren, einer dazu","#ffcf1f")}else{G.ser=0;S.ton(330,.15);sag("Gerade so!",v+" Deckel verloren","#ffcf1f")}}
+function deckel(x,y,i){kasten(x-37,y-2.5,74,4.6,2,F[i%4]);kasten(x-37,y+.6,74,1.5,1,RF[i%4])}
+function hand(x,y,w,zu,h=8){X.save();X.translate(x,y);X.rotate(w);kasten(8,-15,120,30,8,"#2b4f8a");kasten(-6,-14,30,28,10,"#f0c39a");const o=zu?h+4:20;kasten(-42,-o-6,50,11,6,"#f0c39a");kasten(-42,o-4,50,11,6,"#e3b088");kasten(-6,-o-4,14,2*o+8,6,"#f0c39a");X.restore()}
+window.__g=()=>G;window.__n=nad;
+</script></body></html>

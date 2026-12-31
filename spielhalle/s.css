@@ -1,0 +1,21 @@
+@font-face{font-family:Bungee;src:url(/klo/bungee.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:500;src:url(/klo/rubik-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:700;src:url(/klo/rubik-700.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14100c;color:#fff;font:500 16px/1.45 Rubik,system-ui,sans-serif}
+button,a{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body.spiel{overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#leiste{position:fixed;z-index:3;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+#leiste>*{pointer-events:auto;min-width:46px;height:46px;border-radius:12px;background:#0009;display:grid;place-items:center;text-decoration:none;font-size:19px;font-weight:700}
+#leiste span{display:flex;gap:8px;background:none}#leiste span button{width:46px;height:46px;border-radius:12px;background:#0009;font-size:18px}
+.blatt{position:fixed;inset:0;z-index:4;display:none;overflow:auto;padding:calc(70px + env(safe-area-inset-top)) 18px 24px;background:#0a0806c9;touch-action:auto}
+.blatt.an{display:grid;align-content:safe center;justify-items:center}
+.karte{width:min(420px,100%);background:#f4e7c6;color:#2a1a0e;border-radius:22px;padding:24px 22px;text-align:center}
+.karte h1{font:400 clamp(25px,8.4vw,36px)/1.08 Bungee,Impact,sans-serif;margin:0 0 10px;color:#b3261e;text-wrap:balance}
+.karte p{margin:0 0 12px;color:#4a3523}.karte .gross{font:400 52px/1 Bungee,Impact,sans-serif;color:#2a1a0e;margin:6px 0}
+.karte button{display:block;width:100%;min-height:54px;margin-top:10px;border-radius:14px;background:#1c7a45;color:#fff;font-weight:700;font-size:18px;padding:10px}
+.karte button small{display:block;font-weight:500;font-size:14px}.karte button.zwei{background:#2a1a0e}
+.karte a{display:inline-block;margin-top:14px;padding:8px 12px;color:#4a3523}
+.karte .neu{display:inline-block;background:#ffcf1f;border-radius:8px;padding:3px 12px;font-weight:700;color:#2a1a0e}
