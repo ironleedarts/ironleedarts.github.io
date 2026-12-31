@@ -24,4 +24,14 @@ footer{margin-top:26px;font-size:13px;color:#f0dcbb}footer a{display:inline-bloc
 </ul>
 <p class="bl"><a href="bestenliste/">Zur Bestenliste</a></p>
 <footer>Reiner Spaß, werbefrei. Dein bester Wert je Spiel kommt ohne Namen in die Bestenliste.<br><a href="/#impressum">Impressum</a> · <a href="/#datenschutz">Datenschutz</a></footer></main>
-<script>try{const o=JSON.parse(localStorage.halle||"{}");document.querySelectorAll("[data-k]").forEach(e=>{const v=+o[e.dataset.k]||0;if(v)e.textContent=e.dataset.e==="zeit"?"Gewartet: "+(v>59?Math.floor(v/60)+" Min ":"")+v%60+" s":"Rekord: "+v.toLocaleString("de-DE")+" "+e.dataset.e})}catch(e){}</script></body></html>
+<script>
+// Auf jedem Deckel: der beste Wert aller Spieler, darunter der eigene
+const fmt=(v,e)=>e==="zeit"?(v>3599?Math.floor(v/3600)+" Std ":"")+(v>59?Math.floor(v%3600/60)+" Min ":"")+v%60+" s":v.toLocaleString("de-DE")+" "+e;
+function zeig(welt){let o={},m={};try{o=JSON.parse(localStorage.halle||"{}")||{};m=JSON.parse(localStorage.halleWelt||"{}")||{}}catch(e){}
+ document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k,e=el.dataset.e,v=+o[k]||0,w=welt&&welt[k];el.textContent="";
+  if(w){const f=x=>fmt(x,e).replace(" Punkte","");el.append("Rekord: "+f(w.punkte),document.createElement("br"),m[k]&&m[k].id===w.id?"Das bist du!":v?"Du: "+f(v):"Noch frei für dich")}
+  else el.textContent=v?(e==="zeit"?"Gewartet: ":"Rekord: ")+fmt(v,e):el.dataset.t})}
+document.querySelectorAll("[data-k]").forEach(el=>el.dataset.t=el.textContent);zeig();
+fetch("https://znxfhfaivzetylajmyhn.supabase.co/rest/v1/rekorde?select=id,spiel,punkte&order=punkte.desc,am.asc",{headers:{apikey:"sb_publishable_crxBjex-ph-3bSpMYcUHGw_ZCmHdPf-"},cache:"no-store",credentials:"omit"}).then(r=>r.ok?r.json():null).then(d=>{if(!Array.isArray(d))return;const w={};for(const r of d)if(!w[r.spiel])w[r.spiel]=r;zeig(w)}).catch(()=>{});
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+</script></body></html>
