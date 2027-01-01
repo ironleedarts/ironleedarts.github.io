@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Vorschau Klar: Darts-WM 2027</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ffffff"><link href="/fonts.css" rel="stylesheet">
+<style>
+/* Klar: ernst und übersichtlich. Weiß, Schwarz, ein Grün für "weiter". Keine Karten, keine Schatten, keine Rundungen: nur Raster, Haarlinien und Zahlen, die in Spalten stehen. */
+:root{--tinte:#121212;--grau:#5d5d58;--hell:#8b8b85;--linie:#dcdad3;--flaeche:#f5f4f0;--gruen:#0b6b3e;--gelb:#ffd21f;--rot:#c8102e}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:#fff;color:var(--tinte);font:16px/1.45 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--gruen);outline-offset:3px}
+.wahl{display:flex;gap:4px;background:#ffd21f;padding:6px 10px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:9}.wahl a{flex:none;font:700 15px/1 "Barlow Condensed",Archivo,sans-serif;color:#14110f;padding:8px 10px;text-decoration:none;white-space:nowrap}.wahl a:first-child{font-weight:800;text-decoration:underline}.wahl a[aria-current]{background:#14110f;color:#ffd21f}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.breit{max-width:1200px;margin:0 auto;padding:0 18px}
+/* Kopf */
+.kopf{border-bottom:1px solid var(--tinte)}
+.kopf .breit{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;padding-bottom:13px}
+.wort{display:flex;align-items:center;gap:12px;font:700 21px/1 Archivo,sans-serif;letter-spacing:-.01em}
+.marke{background:var(--gelb);color:#121212;font:800 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;padding:4px 8px 3px;transform:skewX(-12deg)}
+.kopf .alle{font:600 15px/1 Archivo,sans-serif;color:var(--grau);white-space:nowrap}
+nav.register{border-bottom:1px solid var(--linie);position:sticky;top:0;background:#fff;z-index:5}
+nav.register .breit{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
+nav.register a{flex:none;font:600 16px/1 Archivo,sans-serif;color:var(--grau);padding:14px 0 12px;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav.register a[aria-current]{color:var(--tinte);border-color:var(--tinte)}
+/* Turnierverlauf */
+.stand{margin:18px 0 8px;font-size:14px;color:var(--grau)}.stand b{color:var(--gruen)}
+.weg{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0;padding:0}
+.weg li{border-top:3px solid var(--linie);padding-top:6px;font:600 12px/1.15 Archivo,sans-serif;color:var(--hell)}
+.weg li span{display:none}
+.weg .fertig{border-color:var(--tinte);color:var(--grau)}.weg .jetzt{border-color:var(--gruen);color:var(--gruen)}
+/* Als Nächstes */
+.naechst{display:grid;grid-template-columns:auto 1fr;gap:2px 18px;align-items:start;margin-top:26px;padding:16px 0 15px;border-top:1px solid var(--tinte);border-bottom:1px solid var(--tinte)}
+.naechst .zeit{font:700 clamp(46px,13vw,64px)/.92 Archivo,sans-serif;letter-spacing:-.04em;grid-row:1/4}
+.naechst h2{margin:2px 0 0;font:700 18px/1.2 Archivo,sans-serif}.naechst h2 span{display:block;font-weight:500;font-size:15px;color:var(--grau)}.naechst p{margin-top:6px!important}
+.naechst p{margin:0;font-size:15px;color:var(--tinte)}.naechst .tv{color:var(--grau);font-size:14px;margin-top:4px}.naechst #noch{color:var(--gruen);font-weight:700}
+/* Tage */
+.tage{display:flex;gap:0;margin:22px -18px 0;padding:0 18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--linie)}
+.tage a{flex:1 0 80px;padding:8px 4px 9px;font:500 14px/1.15 Archivo,sans-serif;color:var(--grau);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tage b{font-weight:700;font-size:17px;color:var(--tinte)}.tage small{display:block;font-size:12px;color:var(--hell);margin-top:1px;white-space:nowrap}
+.tage a[aria-current]{border-color:var(--tinte)}.tage a[aria-current] small{color:var(--tinte)}
+/* Sessions */
+.sess{margin-top:34px}
+.sess header{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:baseline}
+.sess header b{font:700 34px/1 Archivo,sans-serif;letter-spacing:-.03em;grid-row:1/3;align-self:center}
+.sess h2{margin:0;font:700 18px/1.15 Archivo,sans-serif}.sess header p{margin:0;font-size:14px;color:var(--grau)}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+thead th{font:600 12px/1.1 Archivo,sans-serif;color:var(--hell);text-align:right;padding:0 0 6px 8px;border-bottom:1px solid var(--tinte);white-space:nowrap}
+thead th:nth-child(2){text-align:right}
+tbody{border-bottom:1px solid var(--tinte)}
+tbody tr+tr th,tbody tr+tr td{border-top:1px solid var(--linie)}
+tbody th{text-align:left;font-weight:500;padding:13px 0 12px;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.fl{width:22px;height:15px;flex:none;outline:1px solid #0002}
+.name{font-size:17px;overflow:hidden;text-overflow:ellipsis}.setz{font-size:12px;color:var(--hell)}
+td{text-align:right;padding:0 0 0 8px;font-size:15px;color:var(--grau);white-space:nowrap}
+td.vorn{color:var(--tinte);font-weight:700}
+.saetze b{font:700 26px/1 Archivo,sans-serif;display:inline-block;min-width:.7em;color:var(--hell)}
+.pips{display:none;gap:3px;margin-right:10px;vertical-align:middle}.pips i{width:9px;height:9px;border:1px solid var(--hell)}.pips i.an{background:var(--hell)}
+.sieg .name{font-weight:700}.sieg .saetze b{color:var(--tinte)}.sieg .pips i{border-color:var(--gruen)}.sieg .pips i.an{background:var(--gruen)}
+.sieg th::after{content:"weiter";font:700 11px/1 Archivo,sans-serif;color:var(--gruen);border:1px solid var(--gruen);padding:3px 5px 2px;margin-left:2px}
+.verl .name{color:var(--grau)}
+.lang{display:none}
+/* Handy: Sätze oben rechts, die vier Zahlen als zweite Zeile */
+@media(max-width:719px){
+ thead{display:none}table,tbody,tr{display:block}
+ tbody tr{display:grid;grid-template-columns:repeat(4,1fr);column-gap:8px;padding:11px 0 10px}
+ tbody tr+tr{border-top:1px solid var(--linie)}tbody tr+tr th,tbody tr+tr td{border-top:0}
+ tbody th{grid-column:1/4;padding:0 0 7px}
+ td.saetze{grid-column:4;grid-row:1;padding:0;align-self:center}.saetze b{font-size:30px}
+ td.n{text-align:left;padding:0;font-size:15px}
+ td.n::before{display:block;font:600 11px/1.2 Archivo,sans-serif;color:var(--hell)}
+ td.n:nth-of-type(2)::before{content:"Schnitt"}td.n:nth-of-type(3)::before{content:"180er"}td.n:nth-of-type(4)::before{content:"Checkout"}td.n:nth-of-type(5)::before{content:"Höchstes Finish"}
+}
+@media(min-width:720px){
+ .pips{display:inline-flex}.kurz{display:none}.lang{display:inline}
+ td,thead th{padding-left:22px}td{font-size:16px}.name{font-size:18px}tbody th{padding:15px 0 14px}
+ .seite{display:grid;grid-template-columns:300px 1fr;gap:56px;align-items:start}
+ .rand{position:sticky;top:60px}.rand .naechst{grid-template-columns:1fr}.rand .naechst .zeit{grid-row:auto;font-size:72px;margin-bottom:6px}
+ .tage{display:block;margin:22px 0 0;padding:0;border-bottom:0}.tage a{display:grid;grid-template-columns:30px 34px 1fr;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--linie);margin:0}
+ .tage small{font-size:14px;margin:0}.tage a[aria-current]{border-bottom:2px solid var(--tinte)}
+ .sess:first-child{margin-top:26px}.weg li{font-size:13px}.weg li span{display:block}.stand{display:none}.weg{margin-top:20px}
+}
+.fuss{margin-top:40px;border-top:1px solid var(--tinte)}.fuss a{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--linie);font:600 16px/1 Archivo,sans-serif}
+.klein{padding:18px 0 46px;font-size:13px;color:var(--grau)}
+</style></head><body>
+<nav class="wahl" aria-label="Vorschau wählen"><a href="/neu/">Vorschau</a><a href="/neu/klar/" aria-current="page">1 Klar</a><a href="/neu/tafel/">2 Anzeigetafel</a><a href="/neu/kreide/">3 Kreide</a><a href="/neu/scheibe/">4 Scheibe</a><a href="/neu/plakat/">5 Plakat</a></nav>
+<header class="kopf"><div class="breit"><a class="wort" href="#"><span class="marke">IRONLEE</span>Darts-WM 2027</a><a class="alle" href="#">Alle Turniere</a></div></header>
+<nav class="register" aria-label="Bereiche"><div class="breit"><a href="#" aria-current="page">Spielplan</a><a href="#">Turnierbaum</a><a href="#">Spieler und Zahlen</a><a href="#">Order of Merit</a></div></nav>
+<main class="breit">
+<div class="verlauf"><p class="stand">Runde 6 von 7: <b>Halbfinale</b></p><ol class="weg" aria-label="Turnierverlauf"><li class="fertig"><span>1. Runde</span></li><li class="fertig"><span>2. Runde</span></li><li class="fertig"><span>3. Runde</span></li><li class="fertig"><span>Achtelfinale</span></li><li class="fertig"><span>Viertelfinale</span></li><li class="jetzt" aria-current="step"><span>Halbfinale</span></li><li class=""><span>Finale</span></li></ol></div>
+<div class="seite">
+<div class="rand">
+<a class="naechst" href="#"><span class="zeit">20:30</span><h2>Halbfinale<span>Samstag, 2. Januar</span></h2><p>Luke Littler – Luke Humphries<br>Ross Smith – Ryan Joyce</p><p class="tv">Sport1, DAZN. <span id="noch">Samstag, 20:30 Uhr</span></p></a>
+<nav class="tage" aria-label="Spieltage"><a href="#"><span>Mo</span> <b>28.</b><small>3. Runde</small></a><a href="#"><span>Di</span> <b>29.</b><small>3. Runde</small></a><a href="#"><span>Mi</span> <b>30.</b><small>Achtelfinale</small></a><a href="#" aria-current="date"><span>Fr</span> <b>1.</b><small>Viertelfinale</small></a><a href="#"><span>Sa</span> <b>2.</b><small>Halbfinale</small></a><a href="#"><span>So</span> <b>3.</b><small>Finale</small></a></nav>
+</div>
+<div class="haupt"><section class="sess"><header><b>13:30</b><h2>Viertelfinale</h2><p>Freitag, 1. Januar. Best of 9 Sätze</p></header><table><thead><tr><th scope="col"><span class="vh">Spieler</span></th><th scope="col">Sätze</th><th scope="col">Schnitt</th><th scope="col">180er</th><th scope="col"><span class="lang">Checkout</span><span class="kurz">Ch.</span></th><th scope="col"><span class="lang">Höchstes Finish</span><span class="kurz">Finish</span></th></tr></thead><tbody><tr class="verl"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="Schottland"><rect width="30" height="20" fill="#0065bd"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/></svg><span class="name">Alan Soutar</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>1</b></td><td class="n">91,7</td><td class="n">2</td><td class="n">36,0 %</td><td class="n">96</td></tr><tr class="sieg"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="England"><rect width="30" height="20" fill="#fff"/><path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#ce1124"/></svg><span class="name">Ryan Joyce</span><span class=setz>27</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i></span><b>5</b></td><td class="n vorn">95,5</td><td class="n vorn">8</td><td class="n vorn">60,7 %</td><td class="n vorn">116</td></tr></tbody><tbody><tr class="verl"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="Schottland"><rect width="30" height="20" fill="#0065bd"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/></svg><span class="name">Gary Anderson</span><span class=setz>18</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class="an"></i><i class=""></i><i class=""></i><i class=""></i></span><b>2</b></td><td class="n">99,7</td><td class="n vorn">14</td><td class="n">40,9 %</td><td class="n">81</td></tr><tr class="sieg"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="England"><rect width="30" height="20" fill="#fff"/><path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#ce1124"/></svg><span class="name">Ross Smith</span><span class=setz>7</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i></span><b>5</b></td><td class="n vorn">102,5</td><td class="n">10</td><td class="n vorn">48,7 %</td><td class="n vorn">152</td></tr></tbody></table></section><section class="sess"><header><b>20:00</b><h2>Viertelfinale</h2><p>Freitag, 1. Januar. Best of 9 Sätze</p></header><table><thead><tr><th scope="col"><span class="vh">Spieler</span></th><th scope="col">Sätze</th><th scope="col">Schnitt</th><th scope="col">180er</th><th scope="col"><span class="lang">Checkout</span><span class="kurz">Ch.</span></th><th scope="col"><span class="lang">Höchstes Finish</span><span class="kurz">Finish</span></th></tr></thead><tbody><tr class="sieg"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="England"><rect width="30" height="20" fill="#fff"/><path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#ce1124"/></svg><span class="name">Luke Humphries</span><span class=setz>4</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i></span><b>5</b></td><td class="n vorn">101,8</td><td class="n vorn">17</td><td class="n vorn">44,7 %</td><td class="n vorn">170</td></tr><tr class="verl"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="England"><rect width="30" height="20" fill="#fff"/><path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#ce1124"/></svg><span class="name">Andrew Gilding</span><span class=setz>28</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><b>1</b></td><td class="n">93,8</td><td class="n">9</td><td class="n">37,5 %</td><td class="n">156</td></tr></tbody><tbody><tr class="sieg"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="England"><rect width="30" height="20" fill="#fff"/><path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#ce1124"/></svg><span class="name">Luke Littler</span><span class=setz>1</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i><i class="an"></i></span><b>5</b></td><td class="n vorn">106,0</td><td class="n">13</td><td class="n vorn">41,3 %</td><td class="n">130</td></tr><tr class="verl"><th scope="row"><svg class="fl" viewBox="0 0 30 20" role="img" aria-label="England"><rect width="30" height="20" fill="#fff"/><path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#ce1124"/></svg><span class="name">Rob Cross</span><span class=setz>24</span></th><td class="saetze"><span class="pips" aria-hidden="true"><i class="an"></i><i class="an"></i><i class="an"></i><i class=""></i><i class=""></i></span><b>3</b></td><td class="n">103,6</td><td class="n vorn">15</td><td class="n">37,5 %</td><td class="n vorn">137</td></tr></tbody></table></section></div>
+</div>
+<nav class="fuss" aria-label="Mehr"><a href="#">Kommentare <span>3</span></a><a href="#">Begriffe <span>+</span></a><a href="#">Datenstand und TV <span>+</span></a><a href="/#impressum">Impressum <span>+</span></a><a href="/#datenschutz">Datenschutz <span>+</span></a></nav>
+<p class="klein">Privates, werbefreies Fanprojekt, kein offizielles Angebot der PDC. Angaben ohne Gewähr.</p>
+</main><script>(function(){var z=new Date("2027-01-02T20:30:00+01:00"),e=document.getElementById("noch");if(!e)return;function t(){var m=Math.round((z-Date.now())/60000);e.textContent=m>0?"Noch "+(m>=60?Math.floor(m/60)+" Std ":"")+m%60+" Min":"Läuft jetzt"}t();setInterval(t,30000)})();</script></body></html>
