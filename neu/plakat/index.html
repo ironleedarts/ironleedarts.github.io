@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Vorschau Plakat: Darts-WM 2027</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#b3121c"><link href="/fonts.css" rel="stylesheet">
+<style>
+/* Plakat: der Abend im Ally Pally wird angekündigt wie ein Kampfabend. Rot, Gelb, Schwarz, Namen so groß wie die Breite hergibt, Rasterpunkte wie im Druck. */
+:root{--rot:#b3121c;--rot2:#8e0d15;--schwarz:#14110f;--creme:#f7ecd0;--gelb:#ffd21f}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--rot);color:var(--creme);font:16px/1.45 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.wahl{display:flex;gap:4px;background:#ffd21f;padding:6px 10px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:9}.wahl a{flex:none;font:700 15px/1 "Barlow Condensed",Archivo,sans-serif;color:#14110f;padding:8px 10px;text-decoration:none;white-space:nowrap}.wahl a:first-child{font-weight:800;text-decoration:underline}.wahl a[aria-current]{background:#14110f;color:#ffd21f}
+.breit{max-width:1120px;margin:0 auto;padding:0 16px}
+.oben{background:var(--schwarz)}.oben .breit{display:flex;align-items:center;gap:18px;overflow-x:auto;scrollbar-width:none}
+.marke{flex:none;background:var(--gelb);color:#14110f;font:800 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;padding:4px 9px 3px;transform:skewX(-12deg)}
+.oben a{flex:none;font:700 18px/1 "Barlow Condensed",sans-serif;color:#cfc5ad;padding:13px 0 11px;border-bottom:3px solid transparent}.oben a[aria-current]{color:var(--creme);border-color:var(--gelb)}
+.plakat{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,#d41b27 0,var(--rot) 55%,var(--rot2) 100%);padding:22px 0 26px}
+.plakat::before{content:"";position:absolute;inset:0;background:radial-gradient(#0000002e 1.3px,transparent 1.6px) 0 0/7px 7px;mask:linear-gradient(180deg,transparent 15%,#000 95%);-webkit-mask:linear-gradient(180deg,transparent 15%,#000 95%)}
+.plakat .breit{position:relative}
+.wm{font:800 17px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;margin:0}
+.runde{display:inline-block;background:var(--gelb);color:var(--schwarz);font:900 clamp(30px,9vw,54px)/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;padding:4px 12px 2px;margin:10px 0 0;transform:rotate(-2deg)}
+.kampf{margin:14px 0 0;font:900 19.6vw/.82 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:-.01em;text-shadow:4px 4px 0 var(--schwarz)}
+.kampf span{display:block}.kampf .g{font:800 clamp(17px,4.6vw,24px)/1 "Barlow Condensed",sans-serif;letter-spacing:.2em;color:var(--gelb);text-shadow:none;display:flex;align-items:center;gap:10px;margin:.5em 0 .42em}
+.kampf .g::before,.kampf .g::after{content:"";height:3px;background:var(--gelb);flex:1}.kampf .g::before{flex:0 0 26px}
+.kampf.zwei{font-size:14.4vw;margin-top:26px;text-shadow:3px 3px 0 var(--schwarz)}
+.wann{margin:22px 0 0;border-top:3px solid var(--creme);border-bottom:3px solid var(--creme);padding:9px 0 7px;display:flex;flex-wrap:wrap;gap:2px 18px;font:800 clamp(20px,5.6vw,30px)/1.1 "Barlow Condensed",sans-serif}
+.wann span:last-child{color:var(--gelb)}
+.ptage{display:flex;background:var(--schwarz);overflow-x:auto;scrollbar-width:none}
+.ptage a{flex:1 0 72px;padding:9px 10px 8px;border-right:1px solid #3a342d;display:grid;color:#a89f8c}.ptage small{font:600 13px/1 "Barlow Condensed",sans-serif}.ptage b{font:900 30px/1 "Big Shoulders Display",sans-serif}.ptage span{font:600 13px/1.1 "Barlow Condensed",sans-serif}
+.ptage .heute{background:var(--gelb);color:var(--schwarz)}
+.band{padding:22px 16px 6px;max-width:1120px;margin:0 auto}
+.band h2{margin:0 0 4px;font:700 17px/1.1 "Barlow Condensed",sans-serif;display:flex;align-items:baseline;gap:10px;border-bottom:3px solid var(--creme);padding-bottom:4px}.band h2 b{font:900 44px/.9 "Big Shoulders Display",sans-serif}
+.erg{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 10px;padding:12px 0 11px;border-bottom:1px solid #f7ecd066}
+.sieger{font:700 clamp(17px,4.6vw,22px)/1 "Barlow Condensed",sans-serif}.sieger b{display:block;font:900 clamp(40px,12.5vw,66px)/.86 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin-top:2px}
+.stand{font:900 clamp(50px,15vw,78px)/.8 "Big Shoulders Display",sans-serif;color:var(--gelb);text-shadow:3px 3px 0 var(--schwarz);font-variant-numeric:tabular-nums}.stand i{font-style:normal;color:var(--creme);margin:0 .03em}
+.rest{grid-column:1/-1;font-size:14px;margin-top:8px;color:#f7ecd0d9}
+.fuss{margin:30px auto 0;max-width:1120px;padding:0 16px}.fuss a{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f7ecd066;font:700 19px/1 "Barlow Condensed",sans-serif}.fuss a:first-child{border-top:3px solid var(--creme)}
+.klein{max-width:1120px;margin:0 auto;padding:18px 16px 44px;font-size:13px;color:#f7ecd0cc}
+@media(min-width:900px){.kampf{font-size:118px}.kampf.zwei{font-size:84px;margin-top:0}.paar{display:grid;grid-template-columns:1.45fr 1fr;gap:60px;align-items:end}.baender{display:grid;grid-template-columns:1fr 1fr;max-width:1120px;margin:0 auto}.ptage{justify-content:center}.ptage a{flex:0 0 120px}}
+@media(prefers-reduced-motion:no-preference){.kampf span:not(.g){animation:rein .5s cubic-bezier(.2,.8,.2,1) both}.kampf span:last-child{animation-delay:.12s}@keyframes rein{from{transform:translateX(-28px);opacity:0}}}
+</style></head><body>
+<nav class="wahl" aria-label="Vorschau wählen"><a href="/neu/">Vorschau</a><a href="/neu/tafel/">1 Anzeigetafel</a><a href="/neu/kreide/">2 Kreide</a><a href="/neu/scheibe/">3 Scheibe</a><a href="/neu/plakat/" aria-current="page">4 Plakat</a></nav>
+<div class="oben"><div class="breit"><span class="marke">IRONLEE</span><a href="#" aria-current="page">Spielplan</a><a href="#">Turnierbaum</a><a href="#">Spieler und Zahlen</a><a href="#">Order of Merit</a><a href="#">Alle Turniere</a></div></div>
+<header class="plakat"><div class="breit"><p class="wm">DARTS-WM 2027</p><p class="runde">Halbfinale</p>
+<div class="paar"><h1 class="kampf"><span>Littler</span><span class="g">gegen</span><span>Humphries</span></h1>
+<p class="kampf zwei"><span>Ross Smith</span><span class="g">gegen</span><span>Joyce</span></p></div>
+<p class="wann"><span>Samstag, 2. Januar</span><span>20:30 Uhr</span><span>Sport1, DAZN</span><span id="noch">Samstag, 20:30 Uhr</span></p></div></header>
+<nav class="ptage" aria-label="Spieltage"><a href="#" class=""><small>Mo</small><b>28.</b><span>3. Runde</span></a><a href="#" class=""><small>Di</small><b>29.</b><span>3. Runde</span></a><a href="#" class=""><small>Mi</small><b>30.</b><span>Achtelfinale</span></a><a href="#" class="heute"><small>Fr</small><b>1.</b><span>Viertelfinale</span></a><a href="#" class=""><small>Sa</small><b>2.</b><span>Halbfinale</span></a><a href="#" class=""><small>So</small><b>3.</b><span>Finale</span></a></nav>
+<div class="baender"><section class="band"><h2><b>13:30</b> Viertelfinale, Freitag, 1. Januar</h2><a class="erg" href="#"><span class="sieger">Ryan <b>Joyce</b></span><span class="stand">5<i>:</i>1</span><span class="rest">gegen Alan Soutar. Schnitt 95,5 zu 91,7, 180er 8 zu 2</span></a><a class="erg" href="#"><span class="sieger">Ross <b>Smith</b></span><span class="stand">5<i>:</i>2</span><span class="rest">gegen Gary Anderson. Schnitt 102,5 zu 99,7, 180er 10 zu 14</span></a></section><section class="band"><h2><b>20:00</b> Viertelfinale, Freitag, 1. Januar</h2><a class="erg" href="#"><span class="sieger">Luke <b>Humphries</b></span><span class="stand">5<i>:</i>1</span><span class="rest">gegen Andrew Gilding. Schnitt 101,8 zu 93,8, 180er 17 zu 9</span></a><a class="erg" href="#"><span class="sieger">Luke <b>Littler</b></span><span class="stand">5<i>:</i>3</span><span class="rest">gegen Rob Cross. Schnitt 106,0 zu 103,6, 180er 13 zu 15</span></a></section></div>
+<nav class="fuss" aria-label="Mehr"><a href="#">Kommentare <span>3</span></a><a href="#">Begriffe <span>+</span></a><a href="#">Datenstand und TV <span>+</span></a><a href="/#impressum">Impressum <span>+</span></a><a href="/#datenschutz">Datenschutz <span>+</span></a></nav>
+<p class="klein">Privates, werbefreies Fanprojekt, kein offizielles Angebot der PDC. Angaben ohne Gewähr.</p>
+<script>(function(){var z=new Date("2027-01-02T20:30:00+01:00"),e=document.getElementById("noch");if(!e)return;function t(){var m=Math.round((z-Date.now())/60000);e.textContent=m>0?"Noch "+(m>=60?Math.floor(m/60)+" Std ":"")+m%60+" Min":"Läuft jetzt"}t();setInterval(t,30000)})();</script></body></html>
